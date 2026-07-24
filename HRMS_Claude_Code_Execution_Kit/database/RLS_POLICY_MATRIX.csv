@@ -1,0 +1,13 @@
+Domain,Employee self,Line manager,Company HR,Group HR,Payroll,Finance,IT admin,Auditor,AI tool
+Basic employee profile,Own permitted fields,Direct reports permitted fields,Company scope,Assigned companies,Minimum required fields,Minimum required fields,Account linkage only,Approved read-only,Permission scoped
+Compensation,Policy-controlled own view,No by default,Restricted company,Restricted companies,Required payroll scope,Approved finance scope,No,Explicit read-only,Explicit sensitive permission
+Bank details,Own masked/full per policy,No,Restricted,Restricted,Required payroll scope,Approved payment scope,No,Explicit read-only,Normally denied
+Leave,Own,Direct reports,Company,Assigned companies,Approved payroll effects,Summary if approved,No,Approved read-only,Permission scoped
+Attendance,Own,Direct reports,Company,Assigned companies,Approved payroll effects,Summary if approved,No,Approved read-only,Permission scoped
+Payroll,Own payslips,No by default,Summary if permitted,Summary if permitted,Assigned payrolls,Approved finance scope,No,Approved read-only,Aggregate only with permission
+Performance,Own approved records,Direct reports,Company HR,Assigned companies,No,No,No,Approved read-only,Permission scoped with evidence
+Discipline,Own approved outcome,Assigned case only,Restricted cases,Restricted cases,No,No,No,Explicit assigned read-only,Normally denied
+Grievance/whistleblowing,Own policy-limited view,Assigned case only,Restricted cases,Restricted cases,No,No,No,Explicit assigned read-only,Normally denied
+Medical,Own approved records,No by default,Highly restricted,Highly restricted,Minimum payroll effect,Minimum benefit effect,No,Explicit assigned read-only,Normally denied
+Documents,Own permitted documents,Direct-report permitted documents,Company permitted,Assigned companies,Payroll documents only,Finance documents only,No content by default,Approved read-only,Permission scoped
+Audit,Own security history if offered,No,Restricted HR audit,Assigned scope,Payroll audit,Finance audit,Security audit,Assigned read-only,AI audit service only

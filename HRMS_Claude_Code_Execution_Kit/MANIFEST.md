@@ -1,0 +1,61 @@
+# Package Manifest
+
+Total files: 56
+
+| File | Bytes |
+|---|---:|
+| `.env.example` | 1,193 |
+| `ALL_IN_ONE_HRMS_EXECUTION_GUIDE.md` | 125,491 |
+| `CLAUDE.md` | 4,266 |
+| `MASTER_HRMS_CLAUDE_PROMPT.md` | 27,875 |
+| `README.md` | 238 |
+| `START_HERE.md` | 3,514 |
+| `api/API_CONTRACT.md` | 1,557 |
+| `checklists/DEFINITION_OF_DONE.md` | 1,043 |
+| `checklists/PROJECT_STATUS.md` | 3,253 |
+| `database/ENTITY_INVENTORY.md` | 5,250 |
+| `database/INDEXING_AND_REPORTING_PLAN.md` | 1,432 |
+| `database/RLS_POLICY_MATRIX.csv` | 2,087 |
+| `docs/01_PRODUCT_REQUIREMENTS_DOCUMENT.md` | 3,889 |
+| `docs/02_FUNCTIONAL_REQUIREMENTS.md` | 7,627 |
+| `docs/03_SYSTEM_ARCHITECTURE.md` | 3,920 |
+| `docs/04_DATABASE_BLUEPRINT.md` | 3,743 |
+| `docs/05_SECURITY_RLS_AND_PRIVACY.md` | 3,653 |
+| `docs/06_LEAVE_ATTENDANCE_RULES.md` | 4,045 |
+| `docs/07_PAYROLL_SPECIFICATION.md` | 2,544 |
+| `docs/08_AI_ASSISTANT_SPECIFICATION.md` | 3,029 |
+| `docs/09_UI_UX_SPECIFICATION.md` | 2,685 |
+| `docs/10_REPORTING_AND_ANALYTICS.md` | 3,276 |
+| `docs/11_INTEGRATION_SPECIFICATION.md` | 1,778 |
+| `docs/12_DATA_MIGRATION_PLAN.md` | 2,316 |
+| `docs/13_TEST_AND_ACCEPTANCE_PLAN.md` | 2,219 |
+| `docs/14_DEPLOYMENT_RUNBOOK.md` | 1,711 |
+| `docs/15_OPERATIONS_BACKUP_AND_SUPPORT.md` | 1,579 |
+| `docs/16_IMPLEMENTATION_ROADMAP.md` | 2,176 |
+| `docs/17_REQUIREMENTS_TRACEABILITY.md` | 1,332 |
+| `docs/18_RISK_REGISTER.md` | 2,226 |
+| `docs/19_DECISIONS_LOG.md` | 1,635 |
+| `docs/20_CHANGELOG.md` | 326 |
+| `docs/21_ZIMBABWE_CONFIGURATION_CHECKLIST.md` | 2,291 |
+| `docs/22_GLOSSARY.md` | 1,470 |
+| `docs/23_USER_ROLES_AND_PERMISSIONS.md` | 2,094 |
+| `docs/24_PROJECT_INPUTS_REQUIRED.md` | 2,029 |
+| `docs/25_UAT_SCRIPTS.md` | 2,314 |
+| `docs/26_FINAL_COMPLETION_REPORT_TEMPLATE.md` | 1,535 |
+| `prompts/PHASE_01_FOUNDATION.md` | 1,109 |
+| `prompts/PHASE_02_CORE_HR.md` | 722 |
+| `prompts/PHASE_03_LEAVE_ATTENDANCE.md` | 954 |
+| `prompts/PHASE_04_PAYROLL.md` | 865 |
+| `prompts/PHASE_05_TALENT.md` | 695 |
+| `prompts/PHASE_06_EMPLOYEE_RELATIONS.md` | 636 |
+| `prompts/PHASE_07_SUPPORTING_OPERATIONS.md` | 534 |
+| `prompts/PHASE_08_INTELLIGENCE_ANALYTICS.md` | 593 |
+| `prompts/PHASE_09_PRODUCTION_READINESS.md` | 822 |
+| `templates/imports/assets_import_template.csv` | 184 |
+| `templates/imports/attendance_import_template.csv` | 137 |
+| `templates/imports/employees_import_template.csv` | 376 |
+| `templates/imports/leave_opening_balances_template.csv` | 125 |
+| `templates/imports/organisation_import_template.csv` | 130 |
+| `templates/imports/payroll_inputs_template.csv` | 168 |
+| `templates/imports/performance_history_template.csv` | 157 |
+| `templates/imports/training_history_template.csv` | 153 |

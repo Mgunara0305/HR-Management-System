@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes must be recorded.
+
+## Unreleased
+
+### Added
+
+- Initial HRMS Claude Code execution kit.
+- **2026-07-24 — Phase 1 Foundation implemented:**
+  - Next.js 16 + strict TypeScript + Tailwind v4 + shadcn/ui application scaffold with lockfile.
+  - Nine database migrations: app helpers, multi-company organisation structure (organisations → companies → branches/locations/divisions/departments/teams/cost centres/job families/grades/positions/headcount/reporting lines/calendars/holidays), identity & access (profiles, roles, permissions, role_permissions, user_roles, company/branch/department scopes, delegated approvals, login history, security events), immutable audit log, workflow foundation, notifications (+preferences, deliveries), scheduled-job ledger, effective-dated system settings, numbering sequences, public RPC surface, and the seeded permission catalogue (57 permissions) with 20 default system roles.
+  - RLS enabled with deny-by-default policies on all 39 Phase 1 tables; access decisions centralised in `app.*` SECURITY DEFINER helpers.
+  - Authentication: sign-in, sign-out, forgot/reset password, invite acceptance (`/welcome`), email-link verification route, session-refresh proxy, active-user enforcement, login history recording, deactivated-account blocking.
+  - Responsive shell: permission-aware sidebar navigation, mobile sheet nav, company switcher (validated httpOnly cookie), notification bell with always-visible unread count, profile menu, light/dark theme.
+  - Organisation management: companies (+group organisation bootstrap), branches & locations, departments/divisions/teams/cost centres, job grades & families, positions with effective-dated approved headcount, working calendars and public holidays — all with validation, permission checks, audit, and archive-not-delete.
+  - Users & access administration: invitations (Supabase admin invite), role assignment with optional company binding, company scope grants, deactivation/reactivation with auth ban, all audited.
+  - Audit log viewer with filters, pagination, and detail dialogs.
+  - Notifications centre with mark-as-read/mark-all-read; per-category notification preferences.
+  - Effective-dated system settings UI; scheduled-jobs registry view; own-profile management.
+  - Fictional development seed (1 group, 3 companies, structure, 8 role-assigned users) and pgTAP RLS test suites.
+  - Unit tests (validation, permission-filtered navigation, log redaction, error mapping) — 19 passing.
+
+### Quality gate — 2026-07-24 (Phase 1)
+
+- `npm run lint` — pass (0 problems)
+- `npm run typecheck` — pass (0 errors)
+- `npm test` — pass (4 files, 19 tests)
+- `npm run build` — pass (20 routes; data routes dynamic, shell routes static)
+- Runtime smoke test — unconfigured deployment redirects to `/setup-required` (307→200) as designed
+- `npx supabase test db` (pgTAP RLS suites) — **Blocked (BLK-001: no Supabase credentials / no Docker)**; suites written in `supabase/tests/`
+
+### Changed
+
+### Fixed
+
+### Security
+
+- All Phase 1 tables protected by RLS; audit/login/security-event tables are append-only (trigger-enforced).
+- Service-role usage confined to `src/lib/database/admin.ts` (`server-only`); redacted structured logging masks identity/bank/salary/medical/case keys.
+
+## Release template
+
+## [Version] — YYYY-MM-DD
+
+### Added
+### Changed
+### Fixed
+### Security
+### Database migrations
+### Configuration changes
+### Known limitations
