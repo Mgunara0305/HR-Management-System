@@ -61,6 +61,35 @@
 - **Decision:** `docs/`, `prompts/`, `checklists/`, `database/`, `api/`, `templates/`, and `.env.example` are copied to the root as the working copies; the kit folder is preserved as the pristine original. Root copies are authoritative.
 - **Consequences:** Status/traceability updates happen in the root copies only.
 
+## ADR-009 — Explicit, deny-by-default database privileges
+
+- **Status:** Accepted
+- **Date:** 2026-07-25
+- **Context:** Live verification showed the hosted project grants no table
+  privileges to API roles by default, and PostgreSQL grants EXECUTE on
+  functions to PUBLIC — two opposite failure modes (everything broken vs.
+  anon-callable functions).
+- **Decision:** Privileges are explicit in migrations: `authenticated` gets
+  select/insert/update/delete on tables (RLS filters rows; TRUNCATE never
+  granted), `service_role` gets all, `anon` gets nothing; all function
+  EXECUTE is revoked from PUBLIC/anon and re-granted per function. Default
+  privileges make future tables/functions inherit these rules.
+- **Consequences:** New tables/functions in later phases are covered
+  automatically; suite 04 guards the anon boundary.
+
+## ADR-010 — uuid validation matches PostgreSQL, not RFC-4122
+
+- **Status:** Accepted
+- **Date:** 2026-07-25
+- **Context:** zod v4's `z.uuid()` enforces RFC-4122 version/variant bits and
+  rejected the development seed's synthetic ids (e.g. `22222222-…`), breaking
+  every form referencing seeded rows.
+- **Decision:** `uuidSchema` uses `z.guid()` — any 8-4-4-4-12 hex string —
+  matching what the PostgreSQL `uuid` type accepts. Regression unit test in
+  `tests/unit/validation.test.ts`.
+- **Consequences:** Application ids (gen_random_uuid) are unaffected; seed
+  and imported historical ids validate consistently with the database.
+
 ## Decision template
 
 ### ADR-XXX — Title

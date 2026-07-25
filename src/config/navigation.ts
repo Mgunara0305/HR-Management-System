@@ -1,24 +1,27 @@
-import type { LucideIcon } from "lucide-react";
-import {
-  Bell,
-  Building2,
-  FolderTree,
-  Landmark,
-  LayoutDashboard,
-  Briefcase,
-  CalendarDays,
-  Layers,
-  ScrollText,
-  Settings,
-  Users,
-} from "lucide-react";
-
 import { PERMISSIONS, type PermissionKey } from "@/lib/permissions/keys";
+
+/**
+ * Icons are referenced by name so nav config can cross the server→client
+ * boundary (React components cannot be serialised to client components).
+ * The name→component map lives in src/components/shell/nav-icons.ts.
+ */
+export type NavIconName =
+  | "dashboard"
+  | "bell"
+  | "building"
+  | "landmark"
+  | "folder-tree"
+  | "layers"
+  | "briefcase"
+  | "calendar"
+  | "users"
+  | "scroll"
+  | "settings";
 
 export interface NavItem {
   title: string;
   href: string;
-  icon: LucideIcon;
+  icon: NavIconName;
   /** Item is shown only when the user holds this permission (undefined = everyone). */
   permission?: PermissionKey;
 }
@@ -32,8 +35,8 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: "Overview",
     items: [
-      { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-      { title: "Notifications", href: "/notifications", icon: Bell },
+      { title: "Dashboard", href: "/dashboard", icon: "dashboard" },
+      { title: "Notifications", href: "/notifications", icon: "bell" },
     ],
   },
   {
@@ -42,37 +45,37 @@ export const NAV_SECTIONS: NavSection[] = [
       {
         title: "Companies",
         href: "/organisation/companies",
-        icon: Building2,
+        icon: "building",
         permission: PERMISSIONS.ORGANISATION_READ,
       },
       {
         title: "Branches",
         href: "/organisation/branches",
-        icon: Landmark,
+        icon: "landmark",
         permission: PERMISSIONS.ORGANISATION_READ,
       },
       {
         title: "Departments",
         href: "/organisation/departments",
-        icon: FolderTree,
+        icon: "folder-tree",
         permission: PERMISSIONS.ORGANISATION_READ,
       },
       {
         title: "Job grades",
         href: "/organisation/grades",
-        icon: Layers,
+        icon: "layers",
         permission: PERMISSIONS.ORGANISATION_READ,
       },
       {
         title: "Positions",
         href: "/organisation/positions",
-        icon: Briefcase,
+        icon: "briefcase",
         permission: PERMISSIONS.ORGANISATION_READ,
       },
       {
         title: "Calendars & holidays",
         href: "/organisation/calendars",
-        icon: CalendarDays,
+        icon: "calendar",
         permission: PERMISSIONS.ORGANISATION_READ,
       },
     ],
@@ -83,19 +86,19 @@ export const NAV_SECTIONS: NavSection[] = [
       {
         title: "Users & access",
         href: "/admin/users",
-        icon: Users,
+        icon: "users",
         permission: PERMISSIONS.USERS_READ,
       },
       {
         title: "Audit log",
         href: "/admin/audit",
-        icon: ScrollText,
+        icon: "scroll",
         permission: PERMISSIONS.AUDIT_READ,
       },
       {
         title: "Settings",
         href: "/settings",
-        icon: Settings,
+        icon: "settings",
         permission: PERMISSIONS.SETTINGS_READ,
       },
     ],

@@ -79,6 +79,16 @@ npm run build
 npx supabase test db   # RLS/pgTAP tests; requires the local Docker stack
 ```
 
+Without Docker, the same pgTAP suites run against the linked hosted project,
+and two HTTP harnesses verify per-role access against a running dev server
+(see `docs/27_PHASE1_LIVE_VERIFICATION_REPORT.md`):
+
+```bash
+node scripts/run-pgtap.mjs
+node scripts/verify-live.mjs
+node scripts/verify-live2.mjs
+```
+
 ## Repository map
 
 | Path | Purpose |

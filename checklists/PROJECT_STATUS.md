@@ -2,21 +2,20 @@
 
 Allowed states: `Not started`, `In progress`, `Implemented`, `Tested`, `Completed`, `Blocked`.
 
-Last updated: 2026-07-24 (Phase 1 implementation batch).
+Last updated: 2026-07-25 (Phase 1 live verification — see
+docs/27_PHASE1_LIVE_VERIFICATION_REPORT.md).
 
 ## Blockers
 
-- **BLK-001 — No Supabase project credentials.** `.env.local` has no
-  `NEXT_PUBLIC_SUPABASE_URL` / keys, and Docker is not installed on this
-  machine, so the local Supabase stack cannot start either. Migrations,
-  seed, pgTAP RLS suites, and end-to-end auth flows are written but cannot
-  execute against a live database. **Missing input:** Supabase project URL,
-  anon key, service-role key (or Docker Desktop for the local stack).
-  **Safe temporary behaviour:** the app detects missing configuration and
-  serves an operational `/setup-required` page instead of failing.
-- **BLK-002 — Email delivery unconfigured.** Password reset and invitation
-  emails require Supabase Auth SMTP (or provider keys in `.env`). Flows are
-  implemented and degrade with clear error messages.
+- **BLK-001 — RESOLVED 2026-07-25.** Development Supabase project linked;
+  all 12 migrations applied via CLI; seed loaded; 70/70 pgTAP assertions and
+  46/46 HTTP live-verification checks pass against the hosted database.
+  Docker remains unavailable, so `supabase test db` runs are substituted by
+  `scripts/run-pgtap.mjs` against the hosted dev project.
+- **BLK-002 — Email delivery unconfigured (open, non-blocking for dev).**
+  Supabase built-in SMTP only delivers to project-team addresses. Reset and
+  invite flows verified end-to-end with admin-generated links. Configure
+  production SMTP before UAT.
 
 ## Phase 0 — Discovery
 
@@ -30,21 +29,21 @@ Last updated: 2026-07-24 (Phase 1 implementation batch).
 
 ## Phase 1 — Foundation
 
-- [x] Architecture and repository standards — strict TS, domain folders, stable error codes, redacted logging, quality-gate scripts (Implemented)
-- [x] Authentication and profiles — sign-in/out, reset, invite acceptance, session proxy, active-user checks, login history (Implemented; live-flow verification Blocked on BLK-001)
-- [x] Roles, permissions, and scopes — 57-permission catalogue, 20 system roles, company/branch/department scopes, delegated-approvals table (Implemented)
-- [x] Multi-company organisation — group, companies, locations, branches, divisions, departments, teams, cost centres, job families, grades, positions, headcount, reporting lines, calendars, holidays (Implemented)
-- [x] RLS framework and tests — policies on all 39 tables; pgTAP suites written (Implemented; execution Blocked on BLK-001)
-- [x] Audit framework — append-only `audit_logs` + definer writer; wired into every mutating action (Implemented)
-- [x] Workflow foundation — definitions/steps/instances/actions tables + RLS (Implemented; first consumer is leave in Phase 3)
-- [x] Notifications foundation — table, preferences, deliveries, unread badge, centre, mark-read (Implemented)
-- [x] Settings — effective-dated `system_settings` + resolution function + UI; numbering sequences (Implemented)
-- [x] Responsive shell and navigation — permission-aware sidebar, mobile nav, company switcher, notification bell, profile menu, dark mode (Implemented)
-- [x] CI/quality checks — lint, typecheck, vitest (19 tests), production build scripts (Implemented; see Phase 1 gate results in docs/20_CHANGELOG.md)
+- [x] Architecture and repository standards — strict TS, domain folders, stable error codes, redacted logging, quality-gate scripts (**Completed**)
+- [x] Authentication and profiles — sign-in/out, reset, invite acceptance, session proxy, active-user checks, login history (**Tested** live: browser + HTTP harnesses; report §5)
+- [x] Roles, permissions, and scopes — 57-permission catalogue, 20 system roles, company/branch/department scopes, delegated-approvals table (**Tested**: pgTAP suites 02/04, harness role-write checks)
+- [x] Multi-company organisation — full structure incl. calendars/holidays (**Tested**: UI CRUD + isolation checks; company scoping proven at SQL and HTTP levels)
+- [x] RLS framework and tests — policies on all 39 tables (**Tested**: 70/70 pgTAP on hosted dev DB; Docker run substituted, see BLK-001 note)
+- [x] Audit framework — append-only `audit_logs` (**Tested**: UI actions produced matching audit rows; append-only verified by pgTAP)
+- [x] Workflow foundation — tables + RLS (**Implemented**; first consumer is leave in Phase 3)
+- [x] Notifications foundation — badge, centre, mark-read (**Tested** live)
+- [x] Settings — effective-dated values + UI (**Tested** live: company-scoped value created via UI)
+- [x] Responsive shell and navigation (**Tested** live: desktop + mobile layouts, permission-filtered nav per role)
+- [x] CI/quality checks — lint, typecheck, vitest (21 tests), production build (**Tested**; generated DB types in use)
 
-Phase 1 exit criterion (foundation permission and cross-company tests pass)
-is **Blocked on BLK-001** for live execution; the test suites themselves are
-complete in `supabase/tests/`.
+Phase 1 exit criterion — foundation permission and cross-company tests pass —
+**met on the live development database** (2026-07-25). Residual UAT items in
+report §7. Phase 2 (Core HR) may begin.
 
 ## Phase 2 — Core HR
 

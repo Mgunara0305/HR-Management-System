@@ -36,11 +36,14 @@ const setPasswordSchema = z
     path: ["confirmPassword"],
   });
 
-async function requestMeta(): Promise<{ ip: string | null; userAgent: string | null }> {
+async function requestMeta(): Promise<{
+  ip: string | undefined;
+  userAgent: string | undefined;
+}> {
   const h = await headers();
   return {
-    ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
-    userAgent: h.get("user-agent"),
+    ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined,
+    userAgent: h.get("user-agent") ?? undefined,
   };
 }
 
@@ -78,6 +81,12 @@ export async function signInAction(
   });
 
   if (error || !data.user) {
+    log.warn("auth.signin_failed", {
+      status: error?.status,
+      code: error?.code,
+      name: error?.name,
+      message: error?.message,
+    });
     await recordFailedLogin(input.email);
     return fail("UNAUTHENTICATED", "Incorrect email or password.");
   }

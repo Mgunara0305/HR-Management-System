@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   codeSchema,
+  uuidSchema,
   emailSchema,
   formDataToObject,
   nameSchema,
@@ -67,5 +68,22 @@ describe("formDataToObject", () => {
     fd.set("b", "two");
     fd.set("file", new Blob(["x"]));
     expect(formDataToObject(fd)).toEqual({ a: "1", b: "two" });
+  });
+});
+
+describe("uuidSchema", () => {
+  it("accepts RFC-4122 UUIDs and Postgres-valid synthetic ids", () => {
+    expect(
+      uuidSchema.safeParse("6c84fb90-12c4-11e1-840d-7b25c5ee775a").success,
+    ).toBe(true);
+    // Development seed ids are valid Postgres uuids but not RFC-4122 v4.
+    expect(
+      uuidSchema.safeParse("22222222-2222-2222-2222-222222222212").success,
+    ).toBe(true);
+  });
+
+  it("rejects non-uuid strings", () => {
+    expect(uuidSchema.safeParse("not-a-uuid").success).toBe(false);
+    expect(uuidSchema.safeParse("22222222222222222222222222222212").success).toBe(false);
   });
 });

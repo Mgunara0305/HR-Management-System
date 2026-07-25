@@ -27,20 +27,18 @@ export async function writeAudit(entry: AuditEntry): Promise<void> {
     const supabase = await getServerSupabase();
     const headerList = await headers();
     const ip =
-      headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+      headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? undefined;
 
     const { error } = await supabase.rpc("write_audit_entry", {
       p_action: entry.action,
       p_entity_type: entry.entityType,
-      p_entity_id: entry.entityId ?? null,
-      p_company_id: entry.companyId ?? null,
-      p_previous_values: entry.previousValues ?? null,
-      p_new_values: entry.newValues ?? null,
-      p_reason: entry.reason ?? null,
-      p_approval_reference: entry.approvalReference ?? null,
+      p_entity_id: entry.entityId ?? undefined,
+      p_company_id: entry.companyId ?? undefined,
+      p_previous_values: entry.previousValues ?? undefined,
+      p_new_values: entry.newValues ?? undefined,
+      p_reason: entry.reason ?? undefined,
+      p_approval_reference: entry.approvalReference ?? undefined,
       p_ip_address: ip,
-      p_session_context: null,
-      p_correlation_id: null,
     });
     if (error) {
       log.error("audit.write_failed", { action: entry.action, error: error.message });

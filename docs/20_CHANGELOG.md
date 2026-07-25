@@ -30,11 +30,49 @@ All notable changes must be recorded.
 - Runtime smoke test — unconfigured deployment redirects to `/setup-required` (307→200) as designed
 - `npx supabase test db` (pgTAP RLS suites) — **Blocked (BLK-001: no Supabase credentials / no Docker)**; suites written in `supabase/tests/`
 
+### Live verification — 2026-07-25 (Phase 1, hosted dev project)
+
+- Linked the IHRMS Development Supabase project; applied all migrations via
+  CLI; loaded fictional seed; generated DB types from the live schema
+  (`database.types.ts` + alias shim, replacing hand-written types per ADR-006).
+- pgTAP suites (hosted): **70/70** — RLS on all 39 tables, cross-company
+  isolation, protected profile columns, sensitive-permission boundaries.
+- HTTP live harnesses (`scripts/verify-live*.mjs`): **46/46** — per-role nav
+  filtering, data scoping, direct-URL denial, deactivation enforcement,
+  recovery and invite flows, role-assignment RLS.
+- Browser UI walkthrough: login, live dashboards, company switching, branch
+  CRUD + archive/restore with audit rows, notifications mark-read, settings
+  creation, responsive layouts.
+- Auth config via Management API: site URL, redirect allow-list, public
+  signups disabled.
+- Full report: `docs/27_PHASE1_LIVE_VERIFICATION_REPORT.md`. Quality gate
+  re-run green (lint, typecheck, 21 unit tests, production build).
+
 ### Changed
+
+- `uuidSchema` now uses `z.guid()` (ADR-010).
+- Navigation config uses string icon names resolved client-side
+  (`nav-icons.ts`) — RSC serialisation fix.
+- Seed auth users include empty-string token columns for GoTrue
+  compatibility; `crypt`/`gen_salt` schema-qualified.
 
 ### Fixed
 
+- **D1:** Missing table privileges for API roles → migration
+  `20260724000011_grants.sql` (explicit grants + default privileges).
+- **D2:** Functions executable by `anon` via PUBLIC default → migration
+  `20260724000012_function_privileges.sql` (deny-by-default EXECUTE).
+- **D4:** Next 16 RSC error passing icon components from server layout to
+  client nav (broke all authenticated pages on first live run).
+- **D5:** zod v4 `z.uuid()` rejecting Postgres-valid seed ids (broke forms
+  referencing seeded rows).
+- Sign-in failures now logged with redacted structured context.
+
 ### Security
+
+- anon role: no table access, no function execution (verified by pgTAP).
+- Public signups disabled on the dev project; IHRMS is invite-only.
+- Database URL normaliser avoids credential exposure while fixing encoding.
 
 - All Phase 1 tables protected by RLS; audit/login/security-event tables are append-only (trigger-enforced).
 - Service-role usage confined to `src/lib/database/admin.ts` (`server-only`); redacted structured logging masks identity/bank/salary/medical/case keys.

@@ -10,16 +10,19 @@
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password,
   email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
-  created_at, updated_at
+  created_at, updated_at,
+  -- empty strings (not NULL) so GoTrue string scans never fail on login
+  confirmation_token, recovery_token, email_change, email_change_token_new
 )
 select
   '00000000-0000-0000-0000-000000000000',
   u.id, 'authenticated', 'authenticated', u.email,
-  crypt('Password!2345', gen_salt('bf')),
+  extensions.crypt('Password!2345', extensions.gen_salt('bf')),
   now(),
   '{"provider":"email","providers":["email"]}'::jsonb,
   jsonb_build_object('full_name', u.full_name),
-  now(), now()
+  now(), now(),
+  '', '', '', ''
 from (values
   ('11111111-1111-1111-1111-111111111101'::uuid, 'admin@zimgroup.example',    'Sibongile Ncube'),
   ('11111111-1111-1111-1111-111111111102'::uuid, 'grouphr@zimgroup.example',  'Tapiwa Moyo'),

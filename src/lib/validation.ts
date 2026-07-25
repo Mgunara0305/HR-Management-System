@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { AppError } from "@/lib/errors";
+import { log } from "@/lib/logging";
 
 /**
  * Validate arbitrary input against a zod schema, converting failures into a
@@ -17,6 +18,8 @@ export function parseOrThrow<S extends z.ZodType>(
       const path = issue.path.join(".") || "_root";
       (fieldErrors[path] ??= []).push(issue.message);
     }
+    // Field names and messages only — never input values.
+    log.debug("validation.failed", { fieldErrors });
     throw new AppError(
       "VALIDATION_ERROR",
       "Please correct the highlighted fields.",
@@ -37,7 +40,10 @@ export function formDataToObject(formData: FormData): Record<string, string> {
 
 // Shared field schemas -------------------------------------------------------
 
-export const uuidSchema = z.uuid({ message: "Invalid identifier" });
+// z.guid, not z.uuid: PostgreSQL's uuid type accepts any 8-4-4-4-12 hex
+// string, while zod's uuid() enforces RFC-4122 version bits and rejects
+// synthetic ids like the development seed's 22222222-… values.
+export const uuidSchema = z.guid({ message: "Invalid identifier" });
 
 export const codeSchema = z
   .string()

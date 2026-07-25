@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import type { NavSection } from "@/config/navigation";
+import { NAV_ICONS } from "@/components/shell/nav-icons";
 import { cn } from "@/lib/utils";
 
 export function SidebarNav({
@@ -26,6 +27,7 @@ export function SidebarNav({
             {section.items.map((item) => {
               const active =
                 pathname === item.href || pathname.startsWith(item.href + "/");
+              const Icon = NAV_ICONS[item.icon];
               return (
                 <li key={item.href}>
                   <Link
@@ -39,7 +41,7 @@ export function SidebarNav({
                         : "text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
-                    <item.icon className="size-4 shrink-0" aria-hidden />
+                    <Icon className="size-4 shrink-0" aria-hidden />
                     {item.title}
                   </Link>
                 </li>
