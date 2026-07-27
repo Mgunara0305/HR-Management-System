@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { FilePen } from "lucide-react";
 import { toast } from "sonner";
 
@@ -127,15 +127,13 @@ export function RequestChangeDialog({
       }
     }
     formData.set("requested_values", JSON.stringify(requested));
-    return submitChangeRequestAction(prev, formData);
-  }, undefined);
-
-  useEffect(() => {
-    if (state?.ok) {
-      setOpen(false);
+    const result = await submitChangeRequestAction(prev, formData);
+    if (result.ok) {
       toast.success("Change request submitted for approval.");
+      setOpen(false);
     }
-  }, [state]);
+    return result;
+  }, undefined);
 
   const failure = state && !state.ok ? state : undefined;
   const today = new Date().toISOString().slice(0, 10);

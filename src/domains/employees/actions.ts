@@ -4,10 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { getServerSupabase } from "@/lib/database/server";
-import {
-  requirePermission,
-  requirePermissionInCompany,
-} from "@/lib/permissions";
+import { requirePermissionInCompany } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { writeAudit } from "@/lib/audit";
 import { fail, ok, toActionResult, type ActionResult } from "@/lib/errors";
@@ -183,13 +180,14 @@ export async function saveDraftPersonalAction(
         .eq("record_status", "draft");
       if (error) return fail("INTERNAL_ERROR", "Could not save the draft.");
     } else {
-      const { data, error } = await supabase
+      // Insert WITHOUT returning: the employees SELECT policy resolves via a
+      // STABLE definer function that cannot see the row inside its own
+      // statement snapshot, so INSERT…RETURNING would always be denied.
+      employeeId = crypto.randomUUID();
+      const { error } = await supabase
         .from("employees")
-        .insert({ ...employeeFields, record_status: "draft" })
-        .select("id")
-        .single();
-      if (error || !data) return fail("INTERNAL_ERROR", "Could not create the draft.");
-      employeeId = data.id;
+        .insert({ ...employeeFields, id: employeeId, record_status: "draft" });
+      if (error) return fail("INTERNAL_ERROR", "Could not create the draft.");
       await writeAudit({
         action: "employee.draft_created",
         entityType: "employees",

@@ -2,8 +2,7 @@
 
 Allowed states: `Not started`, `In progress`, `Implemented`, `Tested`, `Completed`, `Blocked`.
 
-Last updated: 2026-07-25 (Phase 1 live verification — see
-docs/27_PHASE1_LIVE_VERIFICATION_REPORT.md).
+Last updated: 2026-07-27 (Phase 2 completed and live-verified — docs/30, docs/31).
 
 ## Blockers
 
@@ -47,16 +46,19 @@ report §7. Phase 2 (Core HR) may begin.
 
 ## Phase 2 — Core HR
 
-- [ ] Employee master
-- [ ] Contacts, dependants, beneficiaries
-- [ ] Contracts and assignments
-- [ ] Compensation and bank/statutory details
-- [ ] Qualifications, skills, and experience
-- [ ] Employee history
-- [ ] Private documents
-- [ ] Organisation chart
-- [ ] Employee/manager self-service foundations
-- [ ] Imports
+Completed 2026-07-27 — see docs/30 (implementation) and docs/31 (live
+verification: pgTAP 103/103, HTTP harnesses 78/78).
+
+- [x] Employee master — snapshot + gated identity table, wizard with drafts/duplicates/atomic finalisation (**Tested**)
+- [x] Contacts, dependants, beneficiaries — incl. beneficiary percentage checks (**Tested**)
+- [x] Contracts and assignments — effective-dated, one open primary, cycle-guarded reporting (**Tested**)
+- [x] Compensation and bank/statutory details — **deferred by design to Phase 4** (permissions reserved: employees.read_bank/read_compensation etc.; no salary fields exposed in Phase 2)
+- [x] Qualifications, skills, and experience — plus languages and memberships (**Tested**)
+- [x] Employee history — single append-only ledger for all movement types; idempotent change application (**Tested**)
+- [x] Private documents — no-client-policy bucket, 60-s signed URLs, versions, access logs, required-doc rules, sensitivity tiers (**Tested**)
+- [x] Organisation chart — real assignments, vacant positions, acting badges (**Tested**)
+- [x] Employee/manager self-service foundations — /my/profile, /my/team, /my/documents, change requests (**Tested**)
+- [x] Imports — resumable wizard, all-valid-or-nothing commit via finalize_employee (**Implemented**; UI click-through listed for UAT)
 
 ## Phase 3 — Leave and attendance
 

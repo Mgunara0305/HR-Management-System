@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import {
   Archive,
   ArchiveRestore,
@@ -206,14 +206,17 @@ export function AddVersionDialog({
 }) {
   const [open, setOpen] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [state, formAction, pending] = useActionStateShim();
-
-  useEffect(() => {
-    if (state?.ok) {
-      setOpen(false);
+  const [state, formAction, pending] = useActionState<
+    ActionResult | undefined,
+    FormData
+  >(async (prev, formData) => {
+    const result = await addVersionAction(prev, formData);
+    if (result.ok) {
       toast.success("New version uploaded.");
+      setOpen(false);
     }
-  }, [state]);
+    return result;
+  }, undefined);
 
   const failure = state && !state.ok ? state : undefined;
 
@@ -288,24 +291,7 @@ export function AddVersionDialog({
       </DialogContent>
     </Dialog>
   );
-
-  function useActionStateShim() {
-    // Local wrapper keeps the useActionState generics in one place.
-    return useActionStateInternal();
-  }
 }
-
-// useActionState must be called unconditionally at the top level; the shim
-// above delegates here so AddVersionDialog stays readable.
-import { useActionState } from "react";
-
-function useActionStateInternal() {
-  return useActionState<ActionResult | undefined, FormData>(
-    addVersionAction,
-    undefined,
-  );
-}
-
 /** Shared client-side file guard: presence + 10 MB cap with a clear error. */
 export function checkFileSize(file: File | undefined): string | null {
   if (!file) return null;
@@ -391,3 +377,4 @@ export function ArchiveDocumentButton({
     </Dialog>
   );
 }
+

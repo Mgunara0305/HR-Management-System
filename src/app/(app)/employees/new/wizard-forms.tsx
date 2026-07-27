@@ -302,6 +302,29 @@ export function StepPersonalForm({
 
 interface Option { id: string; name?: string; title?: string; label?: string }
 
+function SelectField({
+  label, name, options, defaultValue, labelKey = "name", errors,
+}: {
+  label: string; name: string; options: Option[];
+  defaultValue?: string | null; labelKey?: "name" | "title" | "label";
+  errors?: string[];
+}) {
+  return (
+    <div className="grid gap-1.5">
+      <Label htmlFor={`f-${name}`}>{label}</Label>
+      <select id={`f-${name}`} name={name} defaultValue={defaultValue ?? ""} className={selectClass}>
+        <option value="">—</option>
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o[labelKey] ?? o.name ?? o.title ?? o.label ?? o.id}
+          </option>
+        ))}
+      </select>
+      <FieldErrors errors={errors} />
+    </div>
+  );
+}
+
 export function StepAssignmentForm({
   employeeId, draft, assignment, contract,
   departments, branches, grades, positions, managers,
@@ -330,26 +353,6 @@ export function StepAssignmentForm({
   );
   const failure = state && !state.ok ? state : undefined;
 
-  const SelectField = ({
-    label, name, options, defaultValue, labelKey = "name",
-  }: {
-    label: string; name: string; options: Option[];
-    defaultValue?: string | null; labelKey?: "name" | "title" | "label";
-  }) => (
-    <div className="grid gap-1.5">
-      <Label htmlFor={`f-${name}`}>{label}</Label>
-      <select id={`f-${name}`} name={name} defaultValue={defaultValue ?? ""} className={selectClass}>
-        <option value="">—</option>
-        {options.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o[labelKey] ?? o.name ?? o.title ?? o.label ?? o.id}
-          </option>
-        ))}
-      </select>
-      <FieldErrors errors={failure?.fieldErrors?.[name]} />
-    </div>
-  );
-
   return (
     <Card>
       <CardHeader>
@@ -361,12 +364,12 @@ export function StepAssignmentForm({
           <input type="hidden" name="employee_id" value={employeeId} />
           <FormError message={failure?.message} />
           <div className="grid gap-4 sm:grid-cols-3">
-            <SelectField label="Branch" name="branch_id" options={branches} defaultValue={assignment?.branch_id} />
-            <SelectField label="Department" name="department_id" options={departments} defaultValue={assignment?.department_id} />
-            <SelectField label="Position" name="position_id" options={positions} defaultValue={assignment?.position_id} labelKey="title" />
-            <SelectField label="Job grade" name="job_grade_id" options={grades} defaultValue={assignment?.job_grade_id} />
+            <SelectField label="Branch" name="branch_id" errors={failure?.fieldErrors?.branch_id} options={branches} defaultValue={assignment?.branch_id} />
+            <SelectField label="Department" name="department_id" errors={failure?.fieldErrors?.department_id} options={departments} defaultValue={assignment?.department_id} />
+            <SelectField label="Position" name="position_id" errors={failure?.fieldErrors?.position_id} options={positions} defaultValue={assignment?.position_id} labelKey="title" />
+            <SelectField label="Job grade" name="job_grade_id" errors={failure?.fieldErrors?.job_grade_id} options={grades} defaultValue={assignment?.job_grade_id} />
             <Field label="Job title" name="job_title" defaultValue={assignment?.job_title} required errors={failure?.fieldErrors?.job_title} />
-            <SelectField label="Reporting manager" name="manager_employee_id" options={managers} defaultValue={assignment?.manager_employee_id} labelKey="label" />
+            <SelectField label="Reporting manager" name="manager_employee_id" errors={failure?.fieldErrors?.manager_employee_id} options={managers} defaultValue={assignment?.manager_employee_id} labelKey="label" />
             <div className="grid gap-1.5">
               <Label htmlFor="f-employment_type">Employment type</Label>
               <select id="f-employment_type" name="employment_type" defaultValue={draft.employment_type} className={selectClass}>

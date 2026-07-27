@@ -19,5 +19,7 @@
 | R-015 | No Supabase project/credentials and no Docker on the dev machine | High | High | **Closed 2026-07-25:** dev project linked, 12 migrations applied, 70/70 pgTAP + 46/46 HTTP checks pass on hosted DB. Docker-based `supabase test db` still outstanding for CI (suites run hosted via scripts/run-pgtap.mjs) | Project owner | Closed |
 | R-016 | Hand-written TS database types drift from SQL migrations | Medium | Medium | **Closed 2026-07-25:** types generated from the live schema (`npm run db:types`); `types.ts` is now a thin alias shim over generated `database.types.ts` |  | Closed |
 | R-017 | Platform privilege defaults differ from assumptions (live verification found missing table grants and PUBLIC-executable functions) | Medium | Critical | Explicit grants + function-privilege migrations (0011/0012) with default-privilege rules for future objects; pgTAP suite 04 asserts anon has no access; re-verify on every new environment | Project owner | Mitigated |
+| R-018 | STABLE definer-function SELECT policies deny INSERT…RETURNING (three occurrences found live) | High | High | Pattern documented (ADR-011): pre-generate UUIDs, never RETURNING on such tables; harness verify-live4 guards employees path | Engineering | Mitigated |
+| R-019 | Medical-document permission held only by super admin by default | Medium | Medium | Deliberate default; assign employees.read_medical before UAT and record who holds it | Project owner | Open |
 
 A critical open risk blocks production unless formally accepted in writing by authorised leadership.

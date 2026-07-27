@@ -128,19 +128,21 @@ export async function createDocumentAction(
     }
 
     // Insert with the USER client — RLS decides who may file documents here.
-    const { data: doc, error: insertError } = await supabase
-      .from("documents")
-      .insert({
-        company_id: employee.company_id,
-        employee_id: employee.id,
-        category_id: category.id,
-        title: input.title,
-        expiry_date: input.expiry_date ?? null,
-        created_by: ctx.userId,
-      })
-      .select("id")
-      .single();
-    if (insertError || !doc) {
+    // The id is generated up front instead of INSERT … RETURNING: the
+    // documents_select policy calls a STABLE helper that reads the table
+    // under the statement snapshot, so it cannot see the row being inserted
+    // and RETURNING would always fail with 42501.
+    const documentId = crypto.randomUUID();
+    const { error: insertError } = await supabase.from("documents").insert({
+      id: documentId,
+      company_id: employee.company_id,
+      employee_id: employee.id,
+      category_id: category.id,
+      title: input.title,
+      expiry_date: input.expiry_date ?? null,
+      created_by: ctx.userId,
+    });
+    if (insertError) {
       if (insertError?.code === "42501") {
         return fail(
           "DOCUMENT_ACCESS_DENIED",
@@ -151,7 +153,7 @@ export async function createDocumentAction(
     }
 
     try {
-      await storeDocumentVersion({ documentId: doc.id, file });
+      await storeDocumentVersion({ documentId, file });
     } catch (err) {
       // Best effort: remove the empty shell so it does not linger. The user
       // client has no delete policy, so the service role cleans up the row
@@ -159,7 +161,7 @@ export async function createDocumentAction(
       await getAdminSupabase()
         .from("documents")
         .delete()
-        .eq("id", doc.id)
+        .eq("id", documentId)
         .eq("current_version", 0);
       return toActionResult(err);
     }
@@ -167,7 +169,7 @@ export async function createDocumentAction(
     await writeAudit({
       action: "document.uploaded",
       entityType: "documents",
-      entityId: doc.id,
+      entityId: documentId,
       companyId: employee.company_id,
       newValues: { title: input.title, category: category.key },
     });

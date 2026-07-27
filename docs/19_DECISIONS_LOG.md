@@ -90,6 +90,22 @@
 - **Consequences:** Application ids (gen_random_uuid) are unaffected; seed
   and imported historical ids validate consistently with the database.
 
+## ADR-011 — No INSERT…RETURNING on tables with self-referential SELECT policies
+
+- **Status:** Accepted
+- **Date:** 2026-07-27
+- **Context:** RLS SELECT policies on `employees` and `documents` resolve
+  through STABLE SECURITY DEFINER functions that query the same table. Under
+  READ COMMITTED, those functions evaluate against the statement snapshot,
+  which cannot include the row being inserted — so `INSERT … RETURNING` is
+  always denied (42501) even for fully authorised writers. Found live three
+  times (documents, wizard drafts, import commits).
+- **Decision:** For any table whose SELECT policy self-queries, application
+  code pre-generates the UUID (`crypto.randomUUID()`) and inserts WITHOUT
+  RETURNING. Verified by scripts/verify-live4.mjs and the documents E2E.
+- **Consequences:** Later phases (leave, payroll) must follow the pattern for
+  ledger/case tables with hierarchy- or ownership-based visibility.
+
 ## Decision template
 
 ### ADR-XXX — Title

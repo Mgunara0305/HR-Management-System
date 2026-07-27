@@ -51,7 +51,11 @@ function TreeNode({
   const isCollapsed = collapsed.has(node.id);
 
   return (
-    <li role="treeitem" aria-expanded={hasChildren ? !isCollapsed : undefined}>
+    <li
+      role="treeitem"
+      aria-selected={false}
+      aria-expanded={hasChildren ? !isCollapsed : undefined}
+    >
       <div className="flex items-center gap-2 rounded-lg border bg-card p-3">
         {hasChildren ? (
           <Button

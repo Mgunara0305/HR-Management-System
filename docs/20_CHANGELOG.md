@@ -6,6 +6,22 @@ All notable changes must be recorded.
 
 ### Added
 
+- **2026-07-27 — Phase 2 Core HR implemented and live-verified** (docs/30,
+  docs/31): employee master + gated identity details, effective-dated
+  contracts/assignments with reporting-cycle guard, append-only movement
+  history, qualifications/skills/languages/memberships/experience/notes,
+  private document management (versions, 60-s signed URLs, access logs,
+  required-document rules, sensitivity tiers), creation wizard (drafts,
+  duplicate review, atomic finalisation), directory, org chart, Core HR
+  dashboard, employee/manager self-service, transactional idempotent
+  data-change workflow with notifications, CSV/XLSX imports with
+  all-valid-or-nothing commits. Migrations 0013–0020; permissions
+  +approve_changes/+import/+read_notes_confidential; company-wide
+  employees.read removed from reporting-line manager roles. Quality gate:
+  lint 0, types 0, unit 25/25, build 36 routes, pgTAP 103/103, live
+  harnesses 78/78 (+27 documents E2E). Fixed live: INSERT…RETURNING
+  snapshot denials ×3 (ADR-011), seed archive gap, dialog lint patterns.
+
 - Initial HRMS Claude Code execution kit.
 - **2026-07-24 — Phase 1 Foundation implemented:**
   - Next.js 16 + strict TypeScript + Tailwind v4 + shadcn/ui application scaffold with lockfile.
