@@ -16,7 +16,14 @@ export type NavIconName =
   | "calendar"
   | "users"
   | "scroll"
-  | "settings";
+  | "settings"
+  | "people"
+  | "id-card"
+  | "network"
+  | "inbox"
+  | "upload"
+  | "user-circle"
+  | "team";
 
 export interface NavItem {
   title: string;
@@ -37,6 +44,42 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { title: "Dashboard", href: "/dashboard", icon: "dashboard" },
       { title: "Notifications", href: "/notifications", icon: "bell" },
+    ],
+  },
+  {
+    title: "People",
+    items: [
+      {
+        title: "Employees",
+        href: "/employees",
+        icon: "people",
+        permission: PERMISSIONS.EMPLOYEES_READ,
+      },
+      {
+        title: "Organisation chart",
+        href: "/employees/org-chart",
+        icon: "network",
+        permission: PERMISSIONS.EMPLOYEES_READ,
+      },
+      {
+        title: "Change requests",
+        href: "/employees/change-requests",
+        icon: "inbox",
+        permission: PERMISSIONS.EMPLOYEES_APPROVE_CHANGES,
+      },
+      {
+        title: "Imports",
+        href: "/employees/imports",
+        icon: "upload",
+        permission: PERMISSIONS.EMPLOYEES_IMPORT,
+      },
+    ],
+  },
+  {
+    title: "Self-service",
+    items: [
+      { title: "My profile", href: "/my/profile", icon: "user-circle" },
+      { title: "My team", href: "/my/team", icon: "team" },
     ],
   },
   {

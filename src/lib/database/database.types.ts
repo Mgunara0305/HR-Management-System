@@ -98,6 +98,60 @@ export type Database = {
           },
         ]
       }
+      beneficiaries: {
+        Row: {
+          benefit_type: string
+          created_at: string
+          date_of_birth: string | null
+          employee_id: string
+          full_name: string
+          id: string
+          percentage: number | null
+          phone: string | null
+          relationship: string
+          updated_at: string
+        }
+        Insert: {
+          benefit_type?: string
+          created_at?: string
+          date_of_birth?: string | null
+          employee_id: string
+          full_name: string
+          id?: string
+          percentage?: number | null
+          phone?: string | null
+          relationship: string
+          updated_at?: string
+        }
+        Update: {
+          benefit_type?: string
+          created_at?: string
+          date_of_birth?: string | null
+          employee_id?: string
+          full_name?: string
+          id?: string
+          percentage?: number | null
+          phone?: string | null
+          relationship?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beneficiaries_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "beneficiaries_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       branches: {
         Row: {
           code: string
@@ -439,6 +493,60 @@ export type Database = {
           },
         ]
       }
+      dependants: {
+        Row: {
+          created_at: string
+          date_of_birth: string | null
+          employee_id: string
+          full_name: string
+          gender: string | null
+          id: string
+          is_medical_aid_dependant: boolean
+          note: string | null
+          relationship: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          date_of_birth?: string | null
+          employee_id: string
+          full_name: string
+          gender?: string | null
+          id?: string
+          is_medical_aid_dependant?: boolean
+          note?: string | null
+          relationship: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          date_of_birth?: string | null
+          employee_id?: string
+          full_name?: string
+          gender?: string | null
+          id?: string
+          is_medical_aid_dependant?: boolean
+          note?: string | null
+          relationship?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dependants_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "dependants_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       divisions: {
         Row: {
           code: string
@@ -479,6 +587,1309 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_access_logs: {
+        Row: {
+          action: string
+          document_id: string
+          id: string
+          ip_address: string | null
+          occurred_at: string
+          user_id: string | null
+          version_id: string | null
+        }
+        Insert: {
+          action: string
+          document_id: string
+          id?: string
+          ip_address?: string | null
+          occurred_at?: string
+          user_id?: string | null
+          version_id?: string | null
+        }
+        Update: {
+          action?: string
+          document_id?: string
+          id?: string
+          ip_address?: string | null
+          occurred_at?: string
+          user_id?: string | null
+          version_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_access_logs_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_access_logs_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "document_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_categories: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          employee_can_upload: boolean
+          employee_can_view: boolean
+          id: string
+          is_system: boolean
+          key: string
+          name: string
+          requires_expiry: boolean
+          sensitivity: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          employee_can_upload?: boolean
+          employee_can_view?: boolean
+          id?: string
+          is_system?: boolean
+          key: string
+          name: string
+          requires_expiry?: boolean
+          sensitivity?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          employee_can_upload?: boolean
+          employee_can_view?: boolean
+          id?: string
+          is_system?: boolean
+          key?: string
+          name?: string
+          requires_expiry?: boolean
+          sensitivity?: string
+        }
+        Relationships: []
+      }
+      document_versions: {
+        Row: {
+          document_id: string
+          file_name: string
+          id: string
+          mime_type: string
+          note: string | null
+          size_bytes: number
+          storage_path: string
+          uploaded_at: string
+          uploaded_by: string | null
+          version_no: number
+        }
+        Insert: {
+          document_id: string
+          file_name: string
+          id?: string
+          mime_type: string
+          note?: string | null
+          size_bytes: number
+          storage_path: string
+          uploaded_at?: string
+          uploaded_by?: string | null
+          version_no: number
+        }
+        Update: {
+          document_id?: string
+          file_name?: string
+          id?: string
+          mime_type?: string
+          note?: string | null
+          size_bytes?: number
+          storage_path?: string
+          uploaded_at?: string
+          uploaded_by?: string | null
+          version_no?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_versions_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documents: {
+        Row: {
+          archived_at: string | null
+          archived_by: string | null
+          category_id: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          current_version: number
+          employee_id: string
+          expiry_date: string | null
+          id: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
+          category_id: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          current_version?: number
+          employee_id: string
+          expiry_date?: string | null
+          id?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          archived_by?: string | null
+          category_id?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          current_version?: number
+          employee_id?: string
+          expiry_date?: string | null
+          id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "document_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "documents_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      emergency_contacts: {
+        Row: {
+          alt_phone: string | null
+          created_at: string
+          email: string | null
+          employee_id: string
+          full_name: string
+          id: string
+          is_next_of_kin: boolean
+          phone: string
+          priority: number
+          relationship: string
+          updated_at: string
+        }
+        Insert: {
+          alt_phone?: string | null
+          created_at?: string
+          email?: string | null
+          employee_id: string
+          full_name: string
+          id?: string
+          is_next_of_kin?: boolean
+          phone: string
+          priority?: number
+          relationship: string
+          updated_at?: string
+        }
+        Update: {
+          alt_phone?: string | null
+          created_at?: string
+          email?: string | null
+          employee_id?: string
+          full_name?: string
+          id?: string
+          is_next_of_kin?: boolean
+          phone?: string
+          priority?: number
+          relationship?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emergency_contacts_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "emergency_contacts_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_addresses: {
+        Row: {
+          city: string | null
+          country_code: string
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          id: string
+          is_current: boolean
+          kind: string
+          line1: string
+          line2: string | null
+          province: string | null
+          updated_at: string
+        }
+        Insert: {
+          city?: string | null
+          country_code?: string
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          id?: string
+          is_current?: boolean
+          kind: string
+          line1: string
+          line2?: string | null
+          province?: string | null
+          updated_at?: string
+        }
+        Update: {
+          city?: string | null
+          country_code?: string
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          id?: string
+          is_current?: boolean
+          kind?: string
+          line1?: string
+          line2?: string | null
+          province?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_addresses_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_addresses_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_assignments: {
+        Row: {
+          assignment_type: string
+          branch_id: string | null
+          change_reason: string | null
+          company_id: string
+          cost_centre_id: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          division_id: string | null
+          dotted_manager_employee_id: string | null
+          effective_from: string
+          effective_to: string | null
+          employee_id: string
+          id: string
+          job_grade_id: string | null
+          job_title: string | null
+          location_id: string | null
+          manager_employee_id: string | null
+          position_id: string | null
+          team_id: string | null
+        }
+        Insert: {
+          assignment_type?: string
+          branch_id?: string | null
+          change_reason?: string | null
+          company_id: string
+          cost_centre_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          division_id?: string | null
+          dotted_manager_employee_id?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          employee_id: string
+          id?: string
+          job_grade_id?: string | null
+          job_title?: string | null
+          location_id?: string | null
+          manager_employee_id?: string | null
+          position_id?: string | null
+          team_id?: string | null
+        }
+        Update: {
+          assignment_type?: string
+          branch_id?: string | null
+          change_reason?: string | null
+          company_id?: string
+          cost_centre_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          division_id?: string | null
+          dotted_manager_employee_id?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          employee_id?: string
+          id?: string
+          job_grade_id?: string | null
+          job_title?: string | null
+          location_id?: string | null
+          manager_employee_id?: string | null
+          position_id?: string | null
+          team_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_assignments_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_cost_centre_id_fkey"
+            columns: ["cost_centre_id"]
+            isOneToOne: false
+            referencedRelation: "cost_centres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "divisions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_dotted_manager_employee_id_fkey"
+            columns: ["dotted_manager_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_dotted_manager_employee_id_fkey"
+            columns: ["dotted_manager_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_job_grade_id_fkey"
+            columns: ["job_grade_id"]
+            isOneToOne: false
+            referencedRelation: "job_grades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_manager_employee_id_fkey"
+            columns: ["manager_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_manager_employee_id_fkey"
+            columns: ["manager_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_position_id_fkey"
+            columns: ["position_id"]
+            isOneToOne: false
+            referencedRelation: "positions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_assignments_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_change_requests: {
+        Row: {
+          applied_at: string | null
+          company_id: string
+          created_at: string
+          current_values: Json
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          effective_date: string
+          employee_id: string
+          history_id: string | null
+          id: string
+          reason: string | null
+          request_type: string
+          requested_by: string
+          requested_values: Json
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          applied_at?: string | null
+          company_id: string
+          created_at?: string
+          current_values?: Json
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          effective_date?: string
+          employee_id: string
+          history_id?: string | null
+          id?: string
+          reason?: string | null
+          request_type: string
+          requested_by: string
+          requested_values: Json
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          applied_at?: string | null
+          company_id?: string
+          created_at?: string
+          current_values?: Json
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          effective_date?: string
+          employee_id?: string
+          history_id?: string | null
+          id?: string
+          reason?: string | null
+          request_type?: string
+          requested_by?: string
+          requested_values?: Json
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_change_requests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_change_requests_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_change_requests_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_change_requests_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_change_requests_history_id_fkey"
+            columns: ["history_id"]
+            isOneToOne: false
+            referencedRelation: "employee_history"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_change_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_contracts: {
+        Row: {
+          company_id: string
+          confirmation_date: string | null
+          contract_type: string
+          created_at: string
+          created_by: string | null
+          document_id: string | null
+          employee_id: string
+          end_date: string | null
+          id: string
+          note: string | null
+          notice_period_days: number | null
+          probation_end: string | null
+          probation_start: string | null
+          start_date: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          confirmation_date?: string | null
+          contract_type?: string
+          created_at?: string
+          created_by?: string | null
+          document_id?: string | null
+          employee_id: string
+          end_date?: string | null
+          id?: string
+          note?: string | null
+          notice_period_days?: number | null
+          probation_end?: string | null
+          probation_start?: string | null
+          start_date: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          confirmation_date?: string | null
+          contract_type?: string
+          created_at?: string
+          created_by?: string | null
+          document_id?: string | null
+          employee_id?: string
+          end_date?: string | null
+          id?: string
+          note?: string | null
+          notice_period_days?: number | null
+          probation_end?: string | null
+          probation_start?: string | null
+          start_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_contracts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_contracts_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_contracts_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_contracts_document"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_history: {
+        Row: {
+          approved_by: string | null
+          audit_reference: string | null
+          change_type: string
+          company_id: string
+          created_at: string
+          document_id: string | null
+          effective_date: string
+          employee_id: string
+          id: string
+          new_values: Json | null
+          previous_values: Json | null
+          reason: string | null
+          requested_by: string | null
+        }
+        Insert: {
+          approved_by?: string | null
+          audit_reference?: string | null
+          change_type: string
+          company_id: string
+          created_at?: string
+          document_id?: string | null
+          effective_date?: string
+          employee_id: string
+          id?: string
+          new_values?: Json | null
+          previous_values?: Json | null
+          reason?: string | null
+          requested_by?: string | null
+        }
+        Update: {
+          approved_by?: string | null
+          audit_reference?: string | null
+          change_type?: string
+          company_id?: string
+          created_at?: string
+          document_id?: string | null
+          effective_date?: string
+          employee_id?: string
+          id?: string
+          new_values?: Json | null
+          previous_values?: Json | null
+          reason?: string | null
+          requested_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_history_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_history_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_history_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_history_document"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_identity_details: {
+        Row: {
+          driving_licence_classes: string | null
+          driving_licence_expiry: string | null
+          driving_licence_number: string | null
+          employee_id: string
+          national_id: string | null
+          passport_expiry: string | null
+          passport_number: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          driving_licence_classes?: string | null
+          driving_licence_expiry?: string | null
+          driving_licence_number?: string | null
+          employee_id: string
+          national_id?: string | null
+          passport_expiry?: string | null
+          passport_number?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          driving_licence_classes?: string | null
+          driving_licence_expiry?: string | null
+          driving_licence_number?: string | null
+          employee_id?: string
+          national_id?: string | null
+          passport_expiry?: string | null
+          passport_number?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_identity_details_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: true
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_identity_details_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: true
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_import_jobs: {
+        Row: {
+          column_mapping: Json
+          company_id: string
+          created_at: string
+          created_by: string
+          file_name: string
+          finished_at: string | null
+          id: string
+          kind: string
+          status: string
+          totals: Json
+          updated_at: string
+        }
+        Insert: {
+          column_mapping?: Json
+          company_id: string
+          created_at?: string
+          created_by: string
+          file_name: string
+          finished_at?: string | null
+          id?: string
+          kind: string
+          status?: string
+          totals?: Json
+          updated_at?: string
+        }
+        Update: {
+          column_mapping?: Json
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          file_name?: string
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          status?: string
+          totals?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_import_jobs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_import_jobs_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_import_rows: {
+        Row: {
+          employee_id: string | null
+          errors: Json
+          id: string
+          job_id: string
+          parsed: Json | null
+          raw: Json
+          row_no: number
+          status: string
+        }
+        Insert: {
+          employee_id?: string | null
+          errors?: Json
+          id?: string
+          job_id: string
+          parsed?: Json | null
+          raw: Json
+          row_no: number
+          status?: string
+        }
+        Update: {
+          employee_id?: string | null
+          errors?: Json
+          id?: string
+          job_id?: string
+          parsed?: Json | null
+          raw?: Json
+          row_no?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_import_rows_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_import_rows_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_import_rows_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "employee_import_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_languages: {
+        Row: {
+          created_at: string
+          employee_id: string
+          id: string
+          language: string
+          spoken_level: string
+          written_level: string
+        }
+        Insert: {
+          created_at?: string
+          employee_id: string
+          id?: string
+          language: string
+          spoken_level?: string
+          written_level?: string
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          id?: string
+          language?: string
+          spoken_level?: string
+          written_level?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_languages_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_languages_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_notes: {
+        Row: {
+          author_id: string
+          company_id: string
+          created_at: string
+          employee_id: string
+          id: string
+          is_archived: boolean
+          is_confidential: boolean
+          note: string
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          company_id: string
+          created_at?: string
+          employee_id: string
+          id?: string
+          is_archived?: boolean
+          is_confidential?: boolean
+          note: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          company_id?: string
+          created_at?: string
+          employee_id?: string
+          id?: string
+          is_archived?: boolean
+          is_confidential?: boolean
+          note?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_notes_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_notes_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_notes_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_notes_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_qualifications: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          document_id: string | null
+          employee_id: string
+          expiry_date: string | null
+          grade: string | null
+          id: string
+          institution: string | null
+          name: string
+          qualification_type: string
+          updated_at: string
+          year_obtained: number | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          document_id?: string | null
+          employee_id: string
+          expiry_date?: string | null
+          grade?: string | null
+          id?: string
+          institution?: string | null
+          name: string
+          qualification_type?: string
+          updated_at?: string
+          year_obtained?: number | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          document_id?: string | null
+          employee_id?: string
+          expiry_date?: string | null
+          grade?: string | null
+          id?: string
+          institution?: string | null
+          name?: string
+          qualification_type?: string
+          updated_at?: string
+          year_obtained?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_qualifications_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_qualifications_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_qualifications_document"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_skills: {
+        Row: {
+          created_at: string
+          employee_id: string
+          id: string
+          proficiency: number
+          skill_id: string
+          years_experience: number | null
+        }
+        Insert: {
+          created_at?: string
+          employee_id: string
+          id?: string
+          proficiency?: number
+          skill_id: string
+          years_experience?: number | null
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          id?: string
+          proficiency?: number
+          skill_id?: string
+          years_experience?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_skills_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_skills_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_skills_skill_id_fkey"
+            columns: ["skill_id"]
+            isOneToOne: false
+            referencedRelation: "skills"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employees: {
+        Row: {
+          alt_phone: string | null
+          archive_reason: string | null
+          archived_at: string | null
+          archived_by: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          current_start_date: string | null
+          date_of_birth: string | null
+          employee_category: string | null
+          employee_number: string | null
+          employment_status: string
+          employment_type: string
+          expected_retirement_date: string | null
+          first_name: string
+          gender: string
+          id: string
+          leave_group_code: string | null
+          marital_status: string
+          middle_names: string | null
+          nationality: string | null
+          notice_period_days: number | null
+          original_hire_date: string | null
+          payroll_group_code: string | null
+          personal_email: string | null
+          phone: string | null
+          photo_path: string | null
+          preferred_name: string | null
+          previous_surname: string | null
+          profile_id: string | null
+          record_status: string
+          remote_work_eligible: boolean
+          shift_group_code: string | null
+          standard_weekly_hours: number | null
+          surname: string
+          title: string | null
+          updated_at: string
+          updated_by: string | null
+          work_email: string | null
+          working_calendar_id: string | null
+        }
+        Insert: {
+          alt_phone?: string | null
+          archive_reason?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          current_start_date?: string | null
+          date_of_birth?: string | null
+          employee_category?: string | null
+          employee_number?: string | null
+          employment_status?: string
+          employment_type?: string
+          expected_retirement_date?: string | null
+          first_name?: string
+          gender?: string
+          id?: string
+          leave_group_code?: string | null
+          marital_status?: string
+          middle_names?: string | null
+          nationality?: string | null
+          notice_period_days?: number | null
+          original_hire_date?: string | null
+          payroll_group_code?: string | null
+          personal_email?: string | null
+          phone?: string | null
+          photo_path?: string | null
+          preferred_name?: string | null
+          previous_surname?: string | null
+          profile_id?: string | null
+          record_status?: string
+          remote_work_eligible?: boolean
+          shift_group_code?: string | null
+          standard_weekly_hours?: number | null
+          surname?: string
+          title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          work_email?: string | null
+          working_calendar_id?: string | null
+        }
+        Update: {
+          alt_phone?: string | null
+          archive_reason?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          current_start_date?: string | null
+          date_of_birth?: string | null
+          employee_category?: string | null
+          employee_number?: string | null
+          employment_status?: string
+          employment_type?: string
+          expected_retirement_date?: string | null
+          first_name?: string
+          gender?: string
+          id?: string
+          leave_group_code?: string | null
+          marital_status?: string
+          middle_names?: string | null
+          nationality?: string | null
+          notice_period_days?: number | null
+          original_hire_date?: string | null
+          payroll_group_code?: string | null
+          personal_email?: string | null
+          phone?: string | null
+          photo_path?: string | null
+          preferred_name?: string | null
+          previous_surname?: string | null
+          profile_id?: string | null
+          record_status?: string
+          remote_work_eligible?: boolean
+          shift_group_code?: string | null
+          standard_weekly_hours?: number | null
+          surname?: string
+          title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          work_email?: string | null
+          working_calendar_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employees_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employees_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employees_working_calendar_id_fkey"
+            columns: ["working_calendar_id"]
+            isOneToOne: false
+            referencedRelation: "working_calendars"
             referencedColumns: ["id"]
           },
         ]
@@ -1123,6 +2534,64 @@ export type Database = {
           },
         ]
       }
+      professional_memberships: {
+        Row: {
+          created_at: string
+          document_id: string | null
+          employee_id: string
+          expiry_date: string | null
+          id: string
+          member_since_year: number | null
+          membership_number: string | null
+          professional_body: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          document_id?: string | null
+          employee_id: string
+          expiry_date?: string | null
+          id?: string
+          member_since_year?: number | null
+          membership_number?: string | null
+          professional_body: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string | null
+          employee_id?: string
+          expiry_date?: string | null
+          id?: string
+          member_since_year?: number | null
+          membership_number?: string | null
+          professional_body?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_memberships_document"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professional_memberships_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "professional_memberships_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -1299,6 +2768,54 @@ export type Database = {
           },
         ]
       }
+      required_document_rules: {
+        Row: {
+          category_id: string
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          employment_type: string | null
+          grace_days: number
+          id: string
+          is_mandatory: boolean
+        }
+        Insert: {
+          category_id: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          employment_type?: string | null
+          grace_days?: number
+          id?: string
+          is_mandatory?: boolean
+        }
+        Update: {
+          category_id?: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          employment_type?: string | null
+          grace_days?: number
+          id?: string
+          is_mandatory?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "required_document_rules_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "document_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "required_document_rules_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       role_permissions: {
         Row: {
           granted_at: string
@@ -1432,6 +2949,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      skills: {
+        Row: {
+          category: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
       }
       system_settings: {
         Row: {
@@ -1708,6 +3249,63 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_experience: {
+        Row: {
+          created_at: string
+          employee_id: string
+          employer: string
+          end_date: string | null
+          id: string
+          job_title: string
+          reference_name: string | null
+          reference_phone: string | null
+          responsibilities: string | null
+          start_date: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          employee_id: string
+          employer: string
+          end_date?: string | null
+          id?: string
+          job_title: string
+          reference_name?: string | null
+          reference_phone?: string | null
+          responsibilities?: string | null
+          start_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          employer?: string
+          end_date?: string | null
+          id?: string
+          job_title?: string
+          reference_name?: string | null
+          reference_phone?: string | null
+          responsibilities?: string | null
+          start_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_experience_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "work_experience_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
             referencedColumns: ["id"]
           },
         ]
@@ -1994,18 +3592,56 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      employee_profile_completion: {
+        Row: {
+          company_id: string | null
+          completion_percent: number | null
+          employee_id: string | null
+        }
+        Insert: {
+          company_id?: string | null
+          completion_percent?: never
+          employee_id?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          completion_percent?: never
+          employee_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employees_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       allocate_number: {
         Args: { p_company_id: string; p_entity: string }
         Returns: string
       }
+      apply_change_request: {
+        Args: { p_decision_note?: string; p_request_id: string }
+        Returns: string
+      }
+      current_employee_id: { Args: never; Returns: string }
       current_user_permissions: {
         Args: never
         Returns: {
           permission_key: string
         }[]
+      }
+      finalize_employee: {
+        Args: {
+          p_effective_date?: string
+          p_employee_id: string
+          p_reason?: string
+        }
+        Returns: string
       }
       get_effective_setting: {
         Args: {
@@ -2016,10 +3652,27 @@ export type Database = {
         }
         Returns: Json
       }
+      notify_user_rpc: {
+        Args: {
+          p_action_path?: string
+          p_body?: string
+          p_company_id?: string
+          p_entity_id?: string
+          p_entity_type?: string
+          p_logical_key?: string
+          p_priority?: string
+          p_title: string
+          p_type: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       record_login_event: {
         Args: { p_event: string; p_ip_address?: string; p_user_agent?: string }
         Returns: undefined
       }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
       unread_notification_count: { Args: never; Returns: number }
       user_has_permission: { Args: { perm: string }; Returns: boolean }
       user_has_permission_in_company: {

@@ -3,11 +3,10 @@
  *
  * `database.types.ts` is GENERATED from the live schema — do not edit it by
  * hand. Regenerate after every migration with:
- *   npm run db:types   (supabase gen types typescript --linked)
+ *   npm run db:types
  *
  * This module re-exports the generated types plus the per-table row aliases
- * the application uses (ADR-006: the hand-written interim types were replaced
- * once the project was linked).
+ * the application uses (ADR-006).
  */
 
 export type { Database, Json } from "@/lib/database/database.types";
@@ -56,3 +55,33 @@ export type SystemSettingRow = Tables<"system_settings">;
 export type NumberingSequenceRow = Tables<"numbering_sequences">;
 export type ScheduledJobRow = Tables<"scheduled_jobs">;
 export type JobRunRow = Tables<"job_runs">;
+
+// Employees (Phase 2)
+export type EmployeeRow = Tables<"employees">;
+export type EmployeeIdentityRow = Tables<"employee_identity_details">;
+export type EmployeeAddressRow = Tables<"employee_addresses">;
+export type EmergencyContactRow = Tables<"emergency_contacts">;
+export type DependantRow = Tables<"dependants">;
+export type BeneficiaryRow = Tables<"beneficiaries">;
+export type EmployeeContractRow = Tables<"employee_contracts">;
+export type EmployeeAssignmentRow = Tables<"employee_assignments">;
+export type EmployeeHistoryRow = Tables<"employee_history">;
+export type EmployeeQualificationRow = Tables<"employee_qualifications">;
+export type SkillRow = Tables<"skills">;
+export type EmployeeSkillRow = Tables<"employee_skills">;
+export type EmployeeLanguageRow = Tables<"employee_languages">;
+export type ProfessionalMembershipRow = Tables<"professional_memberships">;
+export type WorkExperienceRow = Tables<"work_experience">;
+export type EmployeeNoteRow = Tables<"employee_notes">;
+
+// Documents (Phase 2)
+export type DocumentCategoryRow = Tables<"document_categories">;
+export type DocumentRow = Tables<"documents">;
+export type DocumentVersionRow = Tables<"document_versions">;
+export type DocumentAccessLogRow = Tables<"document_access_logs">;
+export type RequiredDocumentRuleRow = Tables<"required_document_rules">;
+
+// Change requests and imports (Phase 2)
+export type EmployeeChangeRequestRow = Tables<"employee_change_requests">;
+export type EmployeeImportJobRow = Tables<"employee_import_jobs">;
+export type EmployeeImportRowRow = Tables<"employee_import_rows">;

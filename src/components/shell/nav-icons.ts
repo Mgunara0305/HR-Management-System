@@ -4,13 +4,19 @@ import {
   Briefcase,
   Building2,
   CalendarDays,
+  CircleUserRound,
   FolderTree,
+  IdCard,
+  Inbox,
   Landmark,
   Layers,
   LayoutDashboard,
+  Network,
   ScrollText,
   Settings,
+  Upload,
   Users,
+  UsersRound,
 } from "lucide-react";
 
 import type { NavIconName } from "@/config/navigation";
@@ -28,4 +34,11 @@ export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
   users: Users,
   scroll: ScrollText,
   settings: Settings,
+  people: UsersRound,
+  "id-card": IdCard,
+  network: Network,
+  inbox: Inbox,
+  upload: Upload,
+  "user-circle": CircleUserRound,
+  team: Users,
 };
