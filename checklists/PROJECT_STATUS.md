@@ -2,7 +2,7 @@
 
 Allowed states: `Not started`, `In progress`, `Implemented`, `Tested`, `Completed`, `Blocked`.
 
-Last updated: 2026-07-28 (Phase 4 payroll live verification — see docs/41 and docs/46).
+Last updated: 2026-07-28 (Phase 5 talent — see docs/47 and docs/52).
 
 ## Blockers
 
@@ -106,13 +106,21 @@ may begin.
 
 ## Phase 5 — Talent
 
-- [ ] Recruitment
-- [ ] Onboarding
-- [ ] Probation
-- [ ] Performance reviews
-- [ ] Improvement plans
-- [ ] Training and skills
-- [ ] Succession and career
+- [x] Recruitment — **Tested** (workforce requests with headcount approval, vacancies, postings, candidates, configurable pipeline, weighted interview scorecards, checks, offers, talent pools; conversion to employee without re-keying)
+- [x] Onboarding — **Tested** (templates with validated task dependencies, plans generated from a template, evidence requirements, dependency release)
+- [x] Probation — **Tested** (objectives, check-ins, confirm/extend/fail requiring assessed objectives and recorded reasoning; failing probation does not end employment)
+- [x] Performance reviews — **Tested** (configurable scales and weights, goals/KRAs/KPIs, evidence, self and manager assessment, calibration, finalisation)
+- [x] Explainable scoring (PRF-002) — **Tested** (`explain_performance_review` contributions sum to the score; shown to the employee; reproduced independently in unit tests)
+- [x] Improvement plans — **Tested** (closure requires assessed objectives, a check-in and a written outcome)
+- [x] Training and skills — **Tested** (one skills catalogue, computed gaps, budgets, sessions with capacity, results feeding the skills matrix by trigger)
+- [x] Succession and career — **Tested** (critical roles, successors with reasoning, career paths, retention assessments as recorded judgements)
+
+Phase 5 exit criteria met on the live development database (2026-07-28):
+363/363 pgTAP assertions across 18 suites, 59/59 unit tests and 188/188 live
+HTTP checks across Phases 1-5. Ten defects were found and fixed during the
+phase, including two genuine over-grants - see docs/47 §5.
+
+Phase 6 (Employee relations) may begin.
 
 ## Phase 6 — Employee relations
 

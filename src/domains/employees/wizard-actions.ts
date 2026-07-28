@@ -98,7 +98,7 @@ export async function wizardAddSkillAction(
     const { error } = await supabase.from("employee_skills").insert({
       employee_id: input.employee_id,
       skill_id: skill.id,
-      proficiency: input.proficiency,
+      current_level: input.proficiency,
     });
     if (error) {
       if (error.code === "23505") return fail("CONFLICT", "That skill is already added.");

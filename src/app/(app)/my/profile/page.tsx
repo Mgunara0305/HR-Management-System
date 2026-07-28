@@ -378,7 +378,7 @@ export default async function MyProfilePage() {
                 <div className="flex flex-wrap gap-1.5">
                   {sortedSkills.map((s) => (
                     <Badge key={s.id} variant="outline">
-                      {s.skills?.name ?? "Skill"} · {s.proficiency}/5
+                      {s.skills?.name ?? "Skill"} · {Number(s.current_level ?? 0)}/5
                     </Badge>
                   ))}
                 </div>

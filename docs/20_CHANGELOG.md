@@ -4,6 +4,55 @@ All notable changes must be recorded.
 
 ## Unreleased
 
+### Phase 5 — Talent: recruitment, onboarding, performance, training, succession (2026-07-28)
+
+**Added**
+
+- Fourteen migrations (35–48) and 60 tables, all with row level security:
+  workforce requests with headcount approval, vacancies, postings, candidates,
+  configurable pipeline stages, applications with append-only stage history,
+  interviews with weighted per-criterion scorecards, background checks and
+  offers; onboarding templates with dependent tasks, plans and probation;
+  **rating scales, competency frameworks, cycles, goals/KRAs/KPIs, evidence,
+  reviews and explainable scoring**; calibration with append-only adjustments;
+  improvement plans; skills, role requirements, training providers, courses,
+  budgets, sessions, enrolments; critical roles, successors, career paths and
+  retention assessments.
+- `explain_performance_review` — decomposes a score into per-component weight,
+  share, rating, evidence and contribution, with the contributions summing to
+  the score. Rendered in the review workspace and in the employee's own view.
+- `calculate_review_score`, `apply_calibration`,
+  `finalise_performance_review`, `close_improvement_plan`,
+  `decide_workforce_request`, `decide_job_offer`,
+  `convert_candidate_to_employee`, `create_onboarding_plan`,
+  `decide_probation`, `analyse_skill_gaps`.
+- Nine permissions: `recruitment.approve`, `recruitment.export`,
+  `onboarding.read`, `onboarding.manage`, `performance.calibrate`,
+  `performance.read_own`, `performance.export`, `succession.read`,
+  `succession.manage`.
+- UI: `/recruitment`, `/onboarding`, `/performance`, `/training`,
+  `/succession`, plus `/my/performance` and `/my/training`.
+- Tests: pgTAP suites 13–17 (117 new assertions, 353 total across 17 suites)
+  and `tests/unit/performance-math.test.ts` (18 tests reproducing the scoring
+  independently). `scripts/verify-live7.mjs`.
+- Docs 47–52 and ADRs 019–023.
+
+**Fixed**
+
+- Line managers inherited company-wide `performance.read`/`performance.manage`
+  from Phase 1, which under the Phase 5 policies would have let any manager
+  read every review, goal and improvement plan in their company (migration 44).
+- An employee could write the manager score on their own review, because row
+  level security cannot restrict columns (migration 47).
+- `convert_candidate_to_employee` checked a permission key that does not
+  exist, so candidate conversion failed closed for everyone (migration 45).
+- `app.grant_role_permissions` granted nothing and reported success when given
+  an unknown role or permission key; it now raises (migration 42).
+- The Phase 2 and Phase 5 skills models were reconciled into one catalogue
+  rather than two tables named after the same concept (migration 43).
+- Onboarding tasks blocked on a predecessor were never released when that
+  predecessor completed (migration 48).
+
 ### Phase 4 — Payroll (2026-07-28)
 
 **Added**

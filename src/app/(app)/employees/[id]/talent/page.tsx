@@ -72,7 +72,7 @@ export default async function EmployeeTalentPage({
       .from("employee_skills")
       .select("*, skills(name)")
       .eq("employee_id", id)
-      .order("proficiency", { ascending: false }),
+      .order("current_level", { ascending: false }),
     supabase
       .from("employee_languages")
       .select("*")
@@ -168,7 +168,7 @@ export default async function EmployeeTalentPage({
                     ) : null}
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
-                    <ProficiencyDots level={s.proficiency} />
+                    <ProficiencyDots level={Number(s.current_level ?? 0)} />
                     {canManage ? (
                       <DeleteTalentButton
                         table="employee_skills"

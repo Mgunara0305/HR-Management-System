@@ -55,6 +55,32 @@ const JOBS = {
       return admin.rpc("finalise_attendance", { p_date: d.toISOString().slice(0, 10) });
     },
   },
+  // Phase 5. Each underlying function dedupes on the notification logical key,
+  // so a retry or an accidental double schedule delivers nothing twice.
+  "onboarding-reminders": {
+    jobKey: "onboarding.reminders",
+    logicalKey: (now: Date) => now.toISOString().slice(0, 10),
+    run: async (admin: ReturnType<typeof getAdminSupabase>) =>
+      admin.rpc("run_onboarding_reminders"),
+  },
+  "certificate-expiry": {
+    jobKey: "training.certificate_expiry",
+    logicalKey: (now: Date) => now.toISOString().slice(0, 10),
+    run: async (admin: ReturnType<typeof getAdminSupabase>) =>
+      admin.rpc("run_certificate_expiry_notices", {}),
+  },
+  "probation-reminders": {
+    jobKey: "onboarding.probation_reminders",
+    logicalKey: (now: Date) => now.toISOString().slice(0, 10),
+    run: async (admin: ReturnType<typeof getAdminSupabase>) =>
+      admin.rpc("run_probation_reminders", {}),
+  },
+  "performance-reminders": {
+    jobKey: "performance.reminders",
+    logicalKey: (now: Date) => now.toISOString().slice(0, 10),
+    run: async (admin: ReturnType<typeof getAdminSupabase>) =>
+      admin.rpc("run_performance_reminders"),
+  },
 } as const;
 
 export async function POST(

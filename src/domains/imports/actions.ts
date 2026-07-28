@@ -992,7 +992,7 @@ export async function commitImportAction(
           const { error } = await supabase.from("employee_skills").insert({
             employee_id: employeeId,
             skill_id: skill.id,
-            proficiency: num(parsed.proficiency) ?? 3,
+            current_level: num(parsed.proficiency) ?? 3,
             years_experience: num(parsed.years_experience),
           });
           insertError =

@@ -124,7 +124,7 @@ export async function addEmployeeSkillAction(
     const { error } = await supabase.from("employee_skills").insert({
       employee_id: input.employee_id,
       skill_id: skill.id,
-      proficiency: input.proficiency,
+      current_level: input.proficiency,
       years_experience: input.years_experience,
     });
     if (error) {

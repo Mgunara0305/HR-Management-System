@@ -231,3 +231,86 @@ deliberate correction, not a side effect of reopening.
 **Consequences.** Reopen-and-recalculate is safe for the common case
 (a late allowance, a wrong salary) without silently unwinding financial
 postings.
+
+## ADR-019 — Every performance score decomposes into its inputs
+
+**Context.** PRF-002 requires that every score and ranking be explainable.
+A stored number with no working is unchallengeable by the person it describes.
+
+**Decision.** Scores are never typed in and never computed in the application.
+`explain_performance_review` derives, from the stored rating lines, one row per
+component carrying its weight, its share of the score, the rating, the
+normalised percentage, the evidence count and the resulting contribution — and
+those contributions sum to the score. `calculate_review_score` uses the same
+function and stores the decomposition beside the figure it produced.
+
+**Consequences.** The explanation cannot drift from the score, because they are
+computed from the same rows by the same code. The employee's own view renders
+the identical table once the review is shared. A second implementation in
+`tests/unit/performance-math.test.ts` checks the arithmetic independently.
+
+---
+
+## ADR-020 — Rating scales, weights and criteria are data
+
+**Context.** A 1-to-5 scale compiled into the schema would make every
+organisation's judgement look like ours, and would make a change a deployment.
+
+**Decision.** `rating_scales` and `rating_scale_points` define the scale, each
+point carrying a label and an evidence expectation. Cycles declare their own
+goal/competency weighting. Interview criteria carry their own weights and
+maxima. No numeric scale appears in SQL or TypeScript.
+
+**Consequences.** Scores are always normalised against the configured maximum
+rather than an assumed one. Suites 13, 14 and 17 exercise scales other than
+1-to-5 to prove nothing assumes five points.
+
+---
+
+## ADR-021 — Retention risk is recorded, never inferred
+
+**Context.** Flight-risk scoring is a standard HR analytics feature and an
+obvious candidate for computation from tenure, pay and performance.
+
+**Decision.** `retention_assessments` stores a risk level with **mandatory
+reasoning** written by a named person. Nothing computes it.
+
+**Consequences.** A label that affects someone's prospects always has an author
+and a stated basis, can be challenged, and cannot silently encode bias present
+in the inputs. The cost is that the assessment must be maintained by hand,
+which is the right trade for a judgement of this kind.
+
+---
+
+## ADR-022 — Column-level rules need triggers, not policies
+
+**Context.** Row level security decides whether a row may be written, not which
+columns. The performance policies must let an employee record their own
+self-assessment, which meant the same policy also let them write the manager
+score on their own review.
+
+**Decision.** Where authorship differs by column, a `BEFORE` trigger enforces
+it: self fields belong to the employee, manager fields to the reviewer or HR,
+and scores to neither. The same pattern guards frozen offer terms, locked
+payroll totals and priced statutory rules.
+
+**Consequences.** RLS stays simple and readable; the column rules live next to
+the data they protect and hold for every entry point. Found by pgTAP suite 15,
+which caught an employee raising their own manager rating.
+
+---
+
+## ADR-023 — One skills catalogue, not one per phase
+
+**Context.** Phase 2 shipped a small `skills` catalogue for the employee talent
+tab. Phase 5 needed a richer one for training, gaps and certification.
+
+**Decision.** Migration 43 reconciled them into a single model rather than
+letting two tables named after the same concept diverge. `current_level` on a
+configurable scale supersedes the fixed 1-to-5 `proficiency`; the Phase 2
+columns that were still used (`years_experience`) were restored, and
+`company_id` is filled from the employee when a caller omits it so the older
+call sites keep working.
+
+**Consequences.** One place records what someone can do. The Phase 2 UI keeps
+its user-facing vocabulary while writing to the unified column.

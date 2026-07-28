@@ -30,7 +30,10 @@ export type NavIconName =
   | "chart"
   | "wallet"
   | "receipt"
-  | "coins";
+  | "coins"
+  | "user-search"
+  | "target"
+  | "graduation-cap";
 
 export interface NavItem {
   title: string;
@@ -144,11 +147,48 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: "Talent",
+    items: [
+      {
+        title: "Recruitment",
+        href: "/recruitment",
+        icon: "user-search",
+        permission: PERMISSIONS.RECRUITMENT_READ,
+      },
+      {
+        title: "Onboarding",
+        href: "/onboarding",
+        icon: "clipboard-check",
+        permission: PERMISSIONS.ONBOARDING_READ,
+      },
+      {
+        title: "Performance",
+        href: "/performance",
+        icon: "target",
+        permission: PERMISSIONS.PERFORMANCE_READ,
+      },
+      {
+        title: "Training & skills",
+        href: "/training",
+        icon: "graduation-cap",
+        permission: PERMISSIONS.TRAINING_READ,
+      },
+      {
+        title: "Succession",
+        href: "/succession",
+        icon: "network",
+        permission: PERMISSIONS.SUCCESSION_READ,
+      },
+    ],
+  },
+  {
     title: "Self-service",
     items: [
       { title: "My profile", href: "/my/profile", icon: "user-circle" },
       { title: "My team", href: "/my/team", icon: "team" },
       { title: "My payslips", href: "/my/payslips", icon: "receipt" },
+      { title: "My performance", href: "/my/performance", icon: "target" },
+      { title: "My training", href: "/my/training", icon: "graduation-cap" },
     ],
   },
   {

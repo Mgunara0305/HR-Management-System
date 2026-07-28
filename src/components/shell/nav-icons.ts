@@ -16,12 +16,15 @@ import {
   LayoutDashboard,
   Network,
   Coins,
+  GraduationCap,
   Palmtree,
   Receipt,
+  Target,
   Wallet,
   ScrollText,
   Settings,
   Upload,
+  UserSearch,
   Users,
   UsersRound,
 } from "lucide-react";
@@ -55,4 +58,7 @@ export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
   wallet: Wallet,
   receipt: Receipt,
   coins: Coins,
+  "user-search": UserSearch,
+  target: Target,
+  "graduation-cap": GraduationCap,
 };
