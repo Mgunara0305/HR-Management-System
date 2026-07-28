@@ -106,6 +106,49 @@
 - **Consequences:** Later phases (leave, payroll) must follow the pattern for
   ledger/case tables with hierarchy- or ownership-based visibility.
 
+## ADR-012 — Leave and time logic lives in SECURITY DEFINER SQL functions
+
+- **Status:** Accepted
+- **Date:** 2026-07-27
+- **Context:** Leave submission, approval, cancellation, accrual, attendance
+  derivation, roster publication, and overtime approval each mutate several
+  tables and must be atomic and retry-safe. Implementing them in server
+  actions would make partial writes and double-posting possible under
+  retries, and would let a future AI tool or job bypass the rules.
+- **Decision:** These operations are `SECURITY DEFINER` PL/pgSQL functions
+  with permission checks inside. Server actions authenticate, validate with
+  zod, call the function, and map SQL errors to stable codes.
+- **Consequences:** One implementation serves UI, cron, and future tooling;
+  transactions are genuinely atomic; tests target the functions directly.
+
+## ADR-013 — Immutable ledger with rebuildable projections
+
+- **Status:** Accepted
+- **Date:** 2026-07-27
+- **Context:** A single mutable balance column cannot explain itself, cannot
+  be audited, and corrupts silently under concurrency.
+- **Decision:** `leave_ledger` (and `time_off_in_lieu_ledger`) are
+  append-only with UNIQUE idempotency keys; corrections are reversal
+  transactions. `leave_balance_projections` is a cache maintained
+  incrementally, rebuildable from the ledger, with
+  `reconcile_leave_balances()` reporting divergence.
+- **Consequences:** Balances are explainable transaction by transaction; a
+  retried job is a no-op; reconciliation is a routine operation, not a
+  rescue.
+
+## ADR-014 — Attendance exceptions never trigger automatic consequences
+
+- **Status:** Accepted
+- **Date:** 2026-07-27
+- **Context:** Attendance systems that auto-deduct pay or auto-raise
+  discipline cause unfair outcomes from missing punches and device faults.
+- **Decision:** A missing punch becomes an exception status, never an
+  invented time. `payroll_impact` and `disciplinary_flag` are HR-only
+  decisions recorded after human review, and both are audited. Phase 4 reads
+  the flag; it never sets it.
+- **Consequences:** Every financial or disciplinary consequence traces to a
+  named person and a recorded reason.
+
 ## Decision template
 
 ### ADR-XXX — Title

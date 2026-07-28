@@ -85,3 +85,42 @@ export type RequiredDocumentRuleRow = Tables<"required_document_rules">;
 export type EmployeeChangeRequestRow = Tables<"employee_change_requests">;
 export type EmployeeImportJobRow = Tables<"employee_import_jobs">;
 export type EmployeeImportRowRow = Tables<"employee_import_rows">;
+
+// Leave (Phase 3)
+export type LeaveTypeRow = Tables<"leave_types">;
+export type LeavePolicyRow = Tables<"leave_policies">;
+export type LeavePolicyRuleRow = Tables<"leave_policy_rules">;
+export type LeavePolicyAssignmentRow = Tables<"leave_policy_assignments">;
+export type LeaveYearRow = Tables<"leave_years">;
+export type LeaveLedgerRow = Tables<"leave_ledger">;
+export type LeaveBalanceProjectionRow = Tables<"leave_balance_projections">;
+export type LeaveRequestRow = Tables<"leave_requests">;
+export type LeaveRequestDayRow = Tables<"leave_request_days">;
+export type LeaveCancellationRow = Tables<"leave_cancellations">;
+export type LeaveAdjustmentRow = Tables<"leave_adjustments">;
+export type LeaveCarryForwardRow = Tables<"leave_carry_forwards">;
+export type LeaveEncashmentRow = Tables<"leave_encashments">;
+export type ShutdownPeriodRow = Tables<"shutdown_periods">;
+export type CalendarSpecialDayRow = Tables<"calendar_special_days">;
+export type EmployeeCalendarAssignmentRow = Tables<"employee_calendar_assignments">;
+
+// Time and attendance (Phase 3)
+export type ShiftTemplateRow = Tables<"shift_templates">;
+export type ShiftPatternRow = Tables<"shift_patterns">;
+export type ShiftPatternDayRow = Tables<"shift_pattern_days">;
+export type RosterRow = Tables<"rosters">;
+export type RosterAssignmentRow = Tables<"roster_assignments">;
+export type ShiftSwapRequestRow = Tables<"shift_swap_requests">;
+export type RawClockEventRow = Tables<"raw_clock_events">;
+export type AttendanceRecordRow = Tables<"attendance_records">;
+export type AttendanceBreakRow = Tables<"attendance_breaks">;
+export type AttendanceCorrectionRow = Tables<"attendance_corrections">;
+export type AbsenceRecordRow = Tables<"absence_records">;
+export type AbsenceExplanationRow = Tables<"absence_explanations">;
+export type ReturnToWorkInterviewRow = Tables<"return_to_work_interviews">;
+export type OvertimeTypeRow = Tables<"overtime_types">;
+export type OvertimeRequestRow = Tables<"overtime_requests">;
+export type OvertimeRecordRow = Tables<"overtime_records">;
+export type ToilLedgerRow = Tables<"time_off_in_lieu_ledger">;
+export type AttendanceImportJobRow = Tables<"attendance_import_jobs">;
+export type AttendanceImportRowRow = Tables<"attendance_import_rows">;

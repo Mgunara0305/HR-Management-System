@@ -1,7 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  BarChart3,
   Bell,
   Briefcase,
+  ClipboardCheck,
+  Clock,
   Building2,
   CalendarDays,
   CircleUserRound,
@@ -12,6 +15,7 @@ import {
   Layers,
   LayoutDashboard,
   Network,
+  Palmtree,
   ScrollText,
   Settings,
   Upload,
@@ -41,4 +45,8 @@ export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
   upload: Upload,
   "user-circle": CircleUserRound,
   team: Users,
+  palm: Palmtree,
+  clock: Clock,
+  "clipboard-check": ClipboardCheck,
+  chart: BarChart3,
 };

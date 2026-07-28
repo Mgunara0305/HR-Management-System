@@ -23,7 +23,11 @@ export type NavIconName =
   | "inbox"
   | "upload"
   | "user-circle"
-  | "team";
+  | "team"
+  | "palm"
+  | "clock"
+  | "clipboard-check"
+  | "chart";
 
 export interface NavItem {
   title: string;
@@ -72,6 +76,44 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/employees/imports",
         icon: "upload",
         permission: PERMISSIONS.EMPLOYEES_IMPORT,
+      },
+    ],
+  },
+  {
+    title: "Time & leave",
+    items: [
+      { title: "My leave", href: "/leave", icon: "palm" },
+      { title: "My attendance", href: "/attendance", icon: "clock" },
+      { title: "Leave calendar", href: "/leave/calendar", icon: "calendar" },
+      {
+        title: "Approvals",
+        href: "/approvals",
+        icon: "clipboard-check",
+        permission: PERMISSIONS.LEAVE_APPROVE,
+      },
+      {
+        title: "Leave administration",
+        href: "/leave/admin",
+        icon: "layers",
+        permission: PERMISSIONS.LEAVE_ADMIN,
+      },
+      {
+        title: "Attendance administration",
+        href: "/attendance/admin",
+        icon: "scroll",
+        permission: PERMISSIONS.ATTENDANCE_ADMIN,
+      },
+      {
+        title: "Rosters & shifts",
+        href: "/attendance/rosters",
+        icon: "calendar",
+        permission: PERMISSIONS.ROSTERS_MANAGE,
+      },
+      {
+        title: "Time reports",
+        href: "/reports/time",
+        icon: "chart",
+        permission: PERMISSIONS.REPORTS_READ,
       },
     ],
   },

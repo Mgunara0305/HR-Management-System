@@ -1,0 +1,127 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+import { getAdminSupabase } from "@/lib/database/admin";
+import { log } from "@/lib/logging";
+
+/**
+ * Scheduled-job endpoint (Vercel Cron or any scheduler).
+ * POST /api/jobs/<job> with header `x-cron-secret: $CRON_SECRET`.
+ *
+ * Every run is recorded in job_runs with an idempotency key per logical
+ * period; the underlying SQL functions are themselves idempotent, so retries
+ * never duplicate accruals, absences, or notifications.
+ */
+
+const JOBS = {
+  "leave-accrual": {
+    jobKey: "leave.monthly_accrual",
+    // Previous calendar month
+    logicalKey: (now: Date) => {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+      return d.toISOString().slice(0, 7);
+    },
+    run: async (admin: ReturnType<typeof getAdminSupabase>, now: Date) => {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+      return admin.rpc("run_leave_accrual", {
+        p_period: d.toISOString().slice(0, 10),
+      });
+    },
+  },
+  "carry-forward-expiry": {
+    jobKey: "leave.carry_forward_expiry",
+    logicalKey: (now: Date) => now.toISOString().slice(0, 10),
+    run: async (admin: ReturnType<typeof getAdminSupabase>) =>
+      admin.rpc("run_carry_forward_expiry", {}),
+  },
+  "detect-absences": {
+    jobKey: "attendance.detect_absences",
+    logicalKey: (now: Date) => {
+      const d = new Date(now.getTime() - 24 * 3600 * 1000);
+      return d.toISOString().slice(0, 10);
+    },
+    run: async (admin: ReturnType<typeof getAdminSupabase>, now: Date) => {
+      const d = new Date(now.getTime() - 24 * 3600 * 1000);
+      return admin.rpc("detect_absences", { p_date: d.toISOString().slice(0, 10) });
+    },
+  },
+  "finalise-attendance": {
+    jobKey: "attendance.finalise",
+    logicalKey: (now: Date) => {
+      const d = new Date(now.getTime() - 48 * 3600 * 1000);
+      return d.toISOString().slice(0, 10);
+    },
+    run: async (admin: ReturnType<typeof getAdminSupabase>, now: Date) => {
+      const d = new Date(now.getTime() - 48 * 3600 * 1000);
+      return admin.rpc("finalise_attendance", { p_date: d.toISOString().slice(0, 10) });
+    },
+  },
+} as const;
+
+export async function POST(
+  request: NextRequest,
+  context: { params: Promise<{ job: string }> },
+) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || request.headers.get("x-cron-secret") !== secret) {
+    return NextResponse.json({ error: "unauthorised" }, { status: 401 });
+  }
+
+  const { job } = await context.params;
+  const config = JOBS[job as keyof typeof JOBS];
+  if (!config) {
+    return NextResponse.json({ error: "unknown job" }, { status: 404 });
+  }
+
+  const admin = getAdminSupabase();
+  const now = new Date();
+  const logicalKey = config.logicalKey(now);
+
+  // Job-run ledger idempotency: a completed run for the period short-circuits.
+  const { data: existing } = await admin
+    .from("job_runs")
+    .select("id, status")
+    .eq("job_key", config.jobKey)
+    .eq("logical_key", logicalKey)
+    .maybeSingle();
+  if (existing?.status === "succeeded") {
+    return NextResponse.json({ skipped: true, reason: "already ran", logicalKey });
+  }
+
+  const { data: runRow } = existing
+    ? { data: existing }
+    : await admin
+        .from("job_runs")
+        .insert({ job_key: config.jobKey, logical_key: logicalKey })
+        .select("id")
+        .single();
+
+  try {
+    const { data, error } = await config.run(admin, now);
+    if (error) throw new Error(error.message);
+
+    await admin
+      .from("job_runs")
+      .update({
+        status: "succeeded",
+        finished_at: new Date().toISOString(),
+        detail: (data ?? {}) as import("@/lib/database/types").Json,
+      })
+      .eq("id", runRow!.id);
+
+    return NextResponse.json({ ok: true, logicalKey, result: data });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "unknown";
+    log.error("job.failed", { job: config.jobKey, logicalKey, error: message });
+    if (runRow) {
+      await admin
+        .from("job_runs")
+        .update({
+          status: "failed",
+          finished_at: new Date().toISOString(),
+          error: message,
+        })
+        .eq("id", runRow.id);
+    }
+    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+  }
+}

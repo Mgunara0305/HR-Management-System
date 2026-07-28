@@ -3,14 +3,14 @@
 | ID | Risk | Likelihood | Impact | Controls and mitigation | Owner | Status |
 |---|---|---:|---:|---|---|---|
 | R-001 | Cross-company data disclosure | Medium | Critical | RLS, explicit scope, permission tests, audit, security review |  | Open |
-| R-002 | Incorrect leave accrual/reversal | Medium | High | Ledger, idempotency, transactions, boundary/concurrency tests, reconciliation |  | Open |
+| R-002 | Incorrect leave accrual/reversal | Medium | High | **Mitigated 2026-07-27:** immutable ledger + UNIQUE idempotency keys; 25 pgTAP assertions prove 2.5/month, 30/year, retry-safety, single deduction, single reversal; `reconcile_leave_balances` reports drift | Project owner | Mitigated |
 | R-003 | Incorrect payroll | Medium | Critical | Effective-dated rules, independent test cases, parallel run, approval, lock, reconciliation |  | Open |
 | R-004 | Confidential document exposure | Medium | Critical | Private buckets, permission-checked signed URLs, access logs |  | Open |
 | R-005 | AI leaks restricted data | Medium | Critical | Approved tools, user scope, masking, adversarial tests, audit |  | Open |
 | R-006 | Poor source-data quality | High | High | Profiling, duplicate review, validation, error files, reconciliation, owner sign-off |  | Open |
 | R-007 | Scope too large for one delivery cycle | High | High | Phase gates, traceability, prioritised foundation, honest blockers |  | Open |
 | R-008 | Statutory configuration becomes outdated | High | High | Effective dates, assigned owner, review reminders, no hardcoding |  | Open |
-| R-009 | Scheduled job duplicates postings | Medium | High | Idempotency key, unique constraints, job ledger, replay tests |  | Open |
+| R-009 | Scheduled job duplicates postings | Medium | High | **Mitigated 2026-07-27:** two-layer idempotency (job_runs logical key + ledger UNIQUE key); replay proven to process 0 rows | Project owner | Mitigated |
 | R-010 | Backup cannot be restored | Medium | Critical | RPO/RTO, automatic backups, isolated restore exercises |  | Open |
 | R-011 | Unfair performance ranking | Medium | High | Transparent method, evidence threshold, calibration, role comparison rules, human review |  | Open |
 | R-012 | Bulk export misuse | Medium | Critical | Export permission, allowed columns, warning, audit, volume/rate limits |  | Open |

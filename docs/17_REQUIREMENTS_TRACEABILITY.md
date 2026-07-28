@@ -21,8 +21,17 @@ Allowed statuses: `Not started`, `In progress`, `Implemented`, `Tested`, `Comple
 | DOC-001 | Supporting operations | private bucket + storage service + versions/expiry/logs | 0015, 0017 | suite 06; documents E2E 27/27 | Tested | Letter generation (DOC-002) in Phase 7 |
 | ESS-001 | Supporting operations | /my/profile, /my/documents, change requests | 0016/0017 | verify-live3 employee section | Tested |  |
 | MSS-001 | Supporting operations | /my/team + hierarchy RLS | 0017 is_manager_of | suite 05 manager checks; verify-live3 | Tested |  |
-| LEV-001 | Leave rules |  |  |  | Not started | Phase 3; `system_settings` already seeds `leave/annual_accrual_days_per_month = 2.5` as configurable default |
-| ATT-003 | Leave/attendance rules |  |  |  | Not started | Phase 3 |
+| LEV-001 | Leave rules | `supabase/migrations/20260727000021,22`; `src/domains/leave/*`; `/leave`, `/leave/admin` | `run_leave_accrual`, `post_leave_txn`, `calc_leave_days` | pgTAP 07 (25 assertions: 2.5/month, 30/year, idempotent retry, proration); harness 5 | Tested | Default rule configurable per company/grade/employee via effective-dated rules |
+| ATT-003 | Leave/attendance rules | absence records/explanations/reviews | migrations 23/24 | pgTAP 09 + harness 5 | Tested | payroll/disciplinary flags are HR decisions |
+| LEV-002 | Leave/attendance rules | leave_policy_rules (40+ fields), assignments, admin UI | migration 21 | policy resolution exercised by every accrual/request assertion | Tested | 8-level scope resolution, effective-dated |
+| LEV-003 | Leave/attendance rules | calc_leave_days + charge lines | migration 21/22 | pgTAP 07 weekend/half-day/exclusion assertions | Tested | breakdown stored per request day |
+| LEV-004 | Leave/attendance rules | submit/decide/cancel functions | migration 22 | pgTAP 07 reservation→deduction→reversal | Tested | exactly one posting each, retry-safe |
+| LEV-005 | Leave/attendance rules | approvals inbox, calendars, reports | migrations 22/24 | harness 5 per-role checks | Tested | delegation via Phase 1 tables |
+| ATT-001 | Leave/attendance rules | raw_clock_events, record_clock_event, CSV import | migration 23 | pgTAP 08 + live import test | Tested | device/api/mobile sources accepted |
+| ATT-002 | Leave/attendance rules | derive_attendance | migrations 23/25 | pgTAP 08 late/missing assertions | Tested | timezone-correct |
+| ATT-004 | Leave/attendance rules | shift templates/patterns/rosters/swaps | migrations 23/24 | pgTAP 08 guards | Tested | publish validation |
+| ATT-005 | Leave/attendance rules | attendance_corrections + decide function | migration 23 | pgTAP 08 correction lifecycle | Tested | raw events preserved |
+| ATT-006 | Leave/attendance rules | /reports/time | migration 24 perms | harness 5 report checks | Tested | audited CSV exports |
 | PAY-003 | Payroll specification |  |  |  | Not started | Phase 4 |
 | AI-003 | AI specification |  |  |  | Not started | Phase 8 |
 | NFR-002 | Security specification | `src/lib/logging.ts` (redaction), `src/lib/errors.ts` (stable codes), append-only audit via `app.write_audit` | `20260724000004_audit.sql` | Unit tests + live audit-trail evidence (report §5c) | Tested | Rate limiting/CSP headers tracked for Phase 9 hardening |

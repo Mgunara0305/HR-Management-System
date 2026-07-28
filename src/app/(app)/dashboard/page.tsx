@@ -1,16 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  AlarmClock,
   Bell,
   Building2,
   CalendarClock,
+  ClipboardCheck,
   ClipboardList,
+  FileQuestion,
   FileWarning,
   FolderTree,
   Hourglass,
   Landmark,
   Network,
   Plane,
+  Timer,
+  TimerOff,
+  UserCheck,
   UserPlus,
   UserRound,
   UsersRound,
@@ -232,6 +238,143 @@ async function loadCoreHr(
   };
 }
 
+interface TimeTodayData {
+  presentToday: number;
+  lateToday: number;
+  absentToday: number;
+  onLeaveToday: number;
+  missingClockOutsYesterday: number;
+  unexplainedAbsences: number;
+  pendingLeaveApprovals: number | null;
+  approvedOtMinutesThisMonth: number;
+}
+
+/**
+ * Live "Time & leave today" figures for the active company (Phase 3).
+ * All reads are RLS-scoped; users without company-wide attendance/leave
+ * read simply see their visible slice.
+ */
+async function loadTimeToday(
+  companyId: string,
+  canSeeLeaveApprovals: boolean,
+): Promise<TimeTodayData> {
+  const supabase = await getServerSupabase();
+  const today = isoDate(new Date());
+  const yesterday = daysFromNow(-1);
+  const monthStart = `${today.slice(0, 8)}01`;
+
+  const [
+    presentRes,
+    lateRes,
+    absentRes,
+    onLeaveAttendanceRes,
+    leaveRequestsTodayRes,
+    missingClockOutRes,
+    unexplainedRes,
+    pendingLeaveRes,
+    approvedOtRes,
+  ] = await Promise.all([
+    supabase
+      .from("attendance_records")
+      .select("id", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .eq("work_date", today)
+      .eq("status", "present"),
+    supabase
+      .from("attendance_records")
+      .select("id", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .eq("work_date", today)
+      .eq("status", "late"),
+    supabase
+      .from("attendance_records")
+      .select("id", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .eq("work_date", today)
+      .in("status", ["absent", "unauthorised_absence"]),
+    supabase
+      .from("attendance_records")
+      .select("employee_id")
+      .eq("company_id", companyId)
+      .eq("work_date", today)
+      .eq("status", "on_leave")
+      .limit(500),
+    supabase
+      .from("leave_requests")
+      .select("id, employee_id")
+      .eq("company_id", companyId)
+      .eq("status", "approved")
+      .lte("start_date", today)
+      .gte("end_date", today)
+      .limit(500),
+    supabase
+      .from("attendance_records")
+      .select("id", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .eq("work_date", yesterday)
+      .eq("status", "missing_clock_out"),
+    supabase
+      .from("absence_records")
+      .select("id", { count: "exact", head: true })
+      .eq("company_id", companyId)
+      .in("status", ["detected", "awaiting_explanation"]),
+    canSeeLeaveApprovals
+      ? supabase
+          .from("leave_requests")
+          .select("id", { count: "exact", head: true })
+          .eq("company_id", companyId)
+          .in("status", ["pending", "pending_hr"])
+      : Promise.resolve({ count: null }),
+    supabase
+      .from("overtime_records")
+      .select("minutes")
+      .eq("company_id", companyId)
+      .eq("status", "approved")
+      .gte("work_date", monthStart)
+      .lte("work_date", today)
+      .limit(500),
+  ]);
+
+  // On leave today: attendance says so, or an approved request covers today
+  // with today actually chargeable.
+  const onLeaveIds = new Set(
+    (onLeaveAttendanceRes.data ?? []).map((r) => r.employee_id),
+  );
+  const coveringRequests = leaveRequestsTodayRes.data ?? [];
+  if (coveringRequests.length > 0) {
+    const employeeByRequest = new Map(
+      coveringRequests.map((r) => [r.id, r.employee_id]),
+    );
+    const { data: chargeableDays } = await supabase
+      .from("leave_request_days")
+      .select("request_id")
+      .in("request_id", [...employeeByRequest.keys()])
+      .eq("day", today)
+      .eq("chargeable", true)
+      .limit(500);
+    for (const d of chargeableDays ?? []) {
+      const employeeId = employeeByRequest.get(d.request_id);
+      if (employeeId) onLeaveIds.add(employeeId);
+    }
+  }
+
+  return {
+    presentToday: presentRes.count ?? 0,
+    lateToday: lateRes.count ?? 0,
+    absentToday: absentRes.count ?? 0,
+    onLeaveToday: onLeaveIds.size,
+    missingClockOutsYesterday: missingClockOutRes.count ?? 0,
+    unexplainedAbsences: unexplainedRes.count ?? 0,
+    pendingLeaveApprovals: canSeeLeaveApprovals
+      ? (pendingLeaveRes.count ?? 0)
+      : null,
+    approvedOtMinutesThisMonth: (approvedOtRes.data ?? []).reduce(
+      (sum, r) => sum + r.minutes,
+      0,
+    ),
+  };
+}
+
 function StatCard({
   title,
   value,
@@ -343,6 +486,30 @@ export default async function DashboardPage() {
         ? loadCoreHr(companyFilter, canApproveChanges)
         : Promise.resolve(null),
     ]);
+
+  // Phase 3: today's time & leave picture (RLS scopes what each viewer sees).
+  const timeToday = companyFilter
+    ? await loadTimeToday(
+        companyFilter,
+        ctx.permissions.has(PERMISSIONS.LEAVE_APPROVE) ||
+          ctx.permissions.has(PERMISSIONS.LEAVE_ADMIN),
+      )
+    : null;
+
+  const timeCards = timeToday
+    ? [
+        { title: "Present today", value: timeToday.presentToday, icon: UserCheck, href: "/attendance/admin" },
+        { title: "Late today", value: timeToday.lateToday, icon: AlarmClock, href: "/attendance/admin" },
+        { title: "Absent today", value: timeToday.absentToday, icon: UserX, href: "/attendance/admin" },
+        { title: "On leave today", value: timeToday.onLeaveToday, icon: Plane, href: "/leave/calendar" },
+        { title: "Missing clock-outs (yesterday)", value: timeToday.missingClockOutsYesterday, icon: TimerOff, href: "/attendance/admin" },
+        { title: "Unexplained absences", value: timeToday.unexplainedAbsences, icon: FileQuestion, href: "/attendance/admin" },
+        ...(timeToday.pendingLeaveApprovals !== null
+          ? [{ title: "Pending leave approvals", value: timeToday.pendingLeaveApprovals, icon: ClipboardCheck, href: "/approvals" }]
+          : []),
+        { title: "Approved OT (this month)", value: `${Math.round(timeToday.approvedOtMinutesThisMonth / 60)}h`, icon: Timer, href: "/reports/time?report=overtime" },
+      ]
+    : [];
 
   const hrCards = coreHr
     ? [
@@ -470,6 +637,25 @@ export default async function DashboardPage() {
             : "No company is assigned to your account yet. Contact your administrator."}
         </p>
       </div>
+
+      {timeCards.length > 0 ? (
+        <div>
+          <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-muted-foreground">
+            Time &amp; leave today
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {timeCards.map((card) => (
+              <StatCard
+                key={card.title}
+                title={card.title}
+                value={card.value}
+                icon={card.icon}
+                href={card.href}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {coreHr ? (
         <>

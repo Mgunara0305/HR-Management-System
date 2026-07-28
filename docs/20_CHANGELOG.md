@@ -4,6 +4,60 @@ All notable changes must be recorded.
 
 ## Unreleased
 
+### Phase 3 — Leave, attendance, shifts, rosters, absence, overtime (2026-07-27)
+
+**Added**
+
+- Six migrations (21–26): leave types/policies/effective-dated rules with
+  8-level scope resolution, leave years, immutable `leave_ledger`,
+  rebuildable projections + `reconcile_leave_balances`, shutdown periods,
+  special days, employee calendar assignments, `calc_leave_days`; leave
+  requests with per-day charge lines, cancellations, adjustments,
+  carry-forwards, encashments; shift templates/patterns, rosters,
+  assignments, swaps; raw clock events, attendance records/breaks/
+  corrections, absences/explanations/return-to-work; overtime
+  types/requests/records, TOIL ledger, attendance imports; RLS on all 30
+  Phase 3 tables + 12 new permissions.
+- Atomic SQL operations: `submit_leave_request`, `decide_leave_request`,
+  `request_leave_cancellation`, `decide_leave_cancellation`,
+  `decide_leave_adjustment`, `run_leave_accrual`, `run_leave_carry_forward`,
+  `run_carry_forward_expiry`, `derive_attendance`, `record_clock_event`,
+  `decide_attendance_correction`, `publish_roster`, `decide_shift_swap`,
+  `decide_overtime_request`, `detect_absences`, `finalise_attendance`,
+  `toil_balance`.
+- Application: `/leave`, `/leave/calendar`, `/leave/admin`, `/attendance`,
+  `/attendance/admin` (incl. CSV import), `/attendance/rosters` (+ editor),
+  `/approvals` (five queues), `/reports/time` (six tabs, audited exports),
+  dashboard "Time & leave today" section.
+- Scheduled jobs at `POST /api/jobs/<job>` with `CRON_SECRET`, recorded in
+  `job_runs` with per-period logical keys.
+- Tests: pgTAP suites 07–09 (+57 assertions, 160 total), HTTP harness
+  `verify-live5.mjs` (+27 checks, 105 total).
+- Documentation: implementation report (docs/32), live-verification report
+  (docs/33), and guides 34–41 (leave calculation, policy configuration,
+  attendance administration, shifts and rosters, overtime and TOIL,
+  attendance import, accrual-job operations, leave reconciliation).
+
+**Fixed**
+
+- Attendance schedules were built in UTC rather than the company timezone,
+  misstating late/early/overtime minutes (migration 25).
+- Line managers, supervisors and department managers held company-wide
+  `leave.read`/`attendance.read`; visibility is now hierarchy-only
+  (migration 26).
+- `submit_leave_request` failed to parse a unary minus before `case`.
+- Seed used an invalid `raw_clock_events.source` value.
+- Two report helpers assumed non-null employee numbers.
+
+**Security**
+
+- Ledger, TOIL ledger and raw clock events are append-only with no UPDATE or
+  DELETE policies; self-approval is refused in SQL for leave, cancellations,
+  corrections, overtime and swaps; payroll-consumed overtime is immutable
+  via `locked_by_payroll`; no attendance status ever triggers pay deduction
+  or discipline automatically.
+
+
 ### Added
 
 - **2026-07-27 — Phase 2 Core HR implemented and live-verified** (docs/30,

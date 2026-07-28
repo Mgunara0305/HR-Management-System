@@ -2,7 +2,7 @@
 
 Allowed states: `Not started`, `In progress`, `Implemented`, `Tested`, `Completed`, `Blocked`.
 
-Last updated: 2026-07-27 (Phase 2 completed and live-verified — docs/30, docs/31).
+Last updated: 2026-07-27 (Phase 3 live verification — see docs/32 and docs/33).
 
 ## Blockers
 
@@ -62,17 +62,21 @@ verification: pgTAP 103/103, HTTP harnesses 78/78).
 
 ## Phase 3 — Leave and attendance
 
-- [ ] Working calendars and holidays
-- [ ] Leave types, policies, versions, and assignments
-- [ ] Leave ledger and balance reconciliation
-- [ ] 2.5-day monthly accrual job
-- [ ] Leave request and approval/cancellation
-- [ ] Leave calendars and reports
-- [ ] Attendance and raw events
-- [ ] Absence explanations and reviews
-- [ ] Shifts and rosters
-- [ ] Overtime
-- [ ] Critical leave and attendance tests
+- [x] Working calendars and holidays — shutdown periods, special days, employee calendar assignments (**Tested**: pgTAP 07 day-calculation assertions)
+- [x] Leave types, policies, versions, and assignments — 14 types, effective-dated rules, 8-level scope resolution (**Tested**: live policy resolution in accrual + request suites)
+- [x] Leave ledger and balance reconciliation — append-only ledger, rebuildable projections, `reconcile_leave_balances` (**Tested**: pgTAP 07/09, zero divergence)
+- [x] 2.5-day monthly accrual job — idempotent, proration, eligibility toggles (**Tested**: 2.5/month, 30/year, retry-safe, mid-year hire)
+- [x] Leave request and approval/cancellation — reservation → deduction → reversal, self-approval refused, duplicates blocked (**Tested**: full lifecycle in pgTAP 07)
+- [x] Leave calendars and reports — personal/team calendar, six report tabs with audited exports (**Tested**: live harness 5)
+- [x] Attendance and raw events — append-only events, timezone-correct derivation, one record per employee-day (**Tested**: pgTAP 08)
+- [x] Absence explanations and reviews — detection job, explanation workflow, HR-only payroll/disciplinary flags (**Tested**: live + RLS suites)
+- [x] Shifts and rosters — templates, patterns, rosters with publish validation, swaps (**Tested**: pgTAP 08 double-booking + leave-clash guards)
+- [x] Overtime — requests, approvals, payroll-ready records with lock, TOIL ledger (**Tested**: pgTAP 08)
+- [x] Critical leave and attendance tests — 57 new pgTAP assertions, 27 new HTTP checks (**Tested**)
+
+Phase 3 exit criteria met on the live development database (2026-07-27).
+Residual items in docs/33 §7. Phase 4 (Payroll) may begin.
+
 
 ## Phase 4 — Payroll
 
