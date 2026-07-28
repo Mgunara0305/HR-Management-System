@@ -2419,6 +2419,648 @@ export type Database = {
           },
         ]
       }
+      disciplinary_allegations: {
+        Row: {
+          allegation: string
+          case_id: string
+          created_at: string
+          created_by: string | null
+          detail: string | null
+          employee_response: string | null
+          finding: string | null
+          finding_reason: string | null
+          id: string
+          notified_at: string | null
+          notified_method: string | null
+          policy_clause: string | null
+          policy_version_id: string | null
+          responded_at: string | null
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          allegation: string
+          case_id: string
+          created_at?: string
+          created_by?: string | null
+          detail?: string | null
+          employee_response?: string | null
+          finding?: string | null
+          finding_reason?: string | null
+          id?: string
+          notified_at?: string | null
+          notified_method?: string | null
+          policy_clause?: string | null
+          policy_version_id?: string | null
+          responded_at?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          allegation?: string
+          case_id?: string
+          created_at?: string
+          created_by?: string | null
+          detail?: string | null
+          employee_response?: string | null
+          finding?: string | null
+          finding_reason?: string | null
+          id?: string
+          notified_at?: string | null
+          notified_method?: string | null
+          policy_clause?: string | null
+          policy_version_id?: string | null
+          responded_at?: string | null
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disciplinary_allegations_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "disciplinary_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_allegations_policy_version_id_fkey"
+            columns: ["policy_version_id"]
+            isOneToOne: false
+            referencedRelation: "policy_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      disciplinary_appeals: {
+        Row: {
+          case_id: string
+          chair_employee_id: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          document_id: string | null
+          grounds: string
+          hearing_date: string | null
+          id: string
+          lodged_by: string | null
+          lodged_on: string
+          outcome: string | null
+          outcome_reason: string | null
+          sanction_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          case_id: string
+          chair_employee_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          document_id?: string | null
+          grounds: string
+          hearing_date?: string | null
+          id?: string
+          lodged_by?: string | null
+          lodged_on?: string
+          outcome?: string | null
+          outcome_reason?: string | null
+          sanction_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          case_id?: string
+          chair_employee_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          document_id?: string | null
+          grounds?: string
+          hearing_date?: string | null
+          id?: string
+          lodged_by?: string | null
+          lodged_on?: string
+          outcome?: string | null
+          outcome_reason?: string | null
+          sanction_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disciplinary_appeals_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "disciplinary_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_appeals_chair_employee_id_fkey"
+            columns: ["chair_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "disciplinary_appeals_chair_employee_id_fkey"
+            columns: ["chair_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_appeals_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_appeals_sanction_id_fkey"
+            columns: ["sanction_id"]
+            isOneToOne: false
+            referencedRelation: "disciplinary_sanctions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      disciplinary_cases: {
+        Row: {
+          category: string
+          chair_employee_id: string | null
+          closed_at: string | null
+          closed_by: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          hr_adviser_employee_id: string | null
+          id: string
+          incident_date: string | null
+          investigator_employee_id: string | null
+          outcome_summary: string | null
+          reference: string | null
+          reported_by: string | null
+          reported_on: string
+          severity: string
+          status: string
+          summary: string
+          suspension_end: string | null
+          suspension_is_paid: boolean | null
+          suspension_start: string | null
+          updated_at: string
+          updated_by: string | null
+          withdrawn_reason: string | null
+        }
+        Insert: {
+          category?: string
+          chair_employee_id?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          hr_adviser_employee_id?: string | null
+          id?: string
+          incident_date?: string | null
+          investigator_employee_id?: string | null
+          outcome_summary?: string | null
+          reference?: string | null
+          reported_by?: string | null
+          reported_on?: string
+          severity?: string
+          status?: string
+          summary: string
+          suspension_end?: string | null
+          suspension_is_paid?: boolean | null
+          suspension_start?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          withdrawn_reason?: string | null
+        }
+        Update: {
+          category?: string
+          chair_employee_id?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          hr_adviser_employee_id?: string | null
+          id?: string
+          incident_date?: string | null
+          investigator_employee_id?: string | null
+          outcome_summary?: string | null
+          reference?: string | null
+          reported_by?: string | null
+          reported_on?: string
+          severity?: string
+          status?: string
+          summary?: string
+          suspension_end?: string | null
+          suspension_is_paid?: boolean | null
+          suspension_start?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          withdrawn_reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disciplinary_cases_chair_employee_id_fkey"
+            columns: ["chair_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "disciplinary_cases_chair_employee_id_fkey"
+            columns: ["chair_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_cases_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_cases_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "disciplinary_cases_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_cases_hr_adviser_employee_id_fkey"
+            columns: ["hr_adviser_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "disciplinary_cases_hr_adviser_employee_id_fkey"
+            columns: ["hr_adviser_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_cases_investigator_employee_id_fkey"
+            columns: ["investigator_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "disciplinary_cases_investigator_employee_id_fkey"
+            columns: ["investigator_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      disciplinary_hearings: {
+        Row: {
+          absence_justification: string | null
+          adjourned_reason: string | null
+          case_id: string
+          chair_employee_id: string | null
+          companion_name: string | null
+          companion_offered: boolean
+          created_at: string
+          created_by: string | null
+          employee_attended: boolean | null
+          employee_notified_at: string | null
+          hearing_number: number
+          hr_present_employee_id: string | null
+          id: string
+          location: string | null
+          minutes: string | null
+          minutes_document_id: string | null
+          non_attendance_reason: string | null
+          notice_document_id: string | null
+          proceeded_in_absence: boolean
+          scheduled_for: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          absence_justification?: string | null
+          adjourned_reason?: string | null
+          case_id: string
+          chair_employee_id?: string | null
+          companion_name?: string | null
+          companion_offered?: boolean
+          created_at?: string
+          created_by?: string | null
+          employee_attended?: boolean | null
+          employee_notified_at?: string | null
+          hearing_number?: number
+          hr_present_employee_id?: string | null
+          id?: string
+          location?: string | null
+          minutes?: string | null
+          minutes_document_id?: string | null
+          non_attendance_reason?: string | null
+          notice_document_id?: string | null
+          proceeded_in_absence?: boolean
+          scheduled_for: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          absence_justification?: string | null
+          adjourned_reason?: string | null
+          case_id?: string
+          chair_employee_id?: string | null
+          companion_name?: string | null
+          companion_offered?: boolean
+          created_at?: string
+          created_by?: string | null
+          employee_attended?: boolean | null
+          employee_notified_at?: string | null
+          hearing_number?: number
+          hr_present_employee_id?: string | null
+          id?: string
+          location?: string | null
+          minutes?: string | null
+          minutes_document_id?: string | null
+          non_attendance_reason?: string | null
+          notice_document_id?: string | null
+          proceeded_in_absence?: boolean
+          scheduled_for?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disciplinary_hearings_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "disciplinary_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_hearings_chair_employee_id_fkey"
+            columns: ["chair_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "disciplinary_hearings_chair_employee_id_fkey"
+            columns: ["chair_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_hearings_hr_present_employee_id_fkey"
+            columns: ["hr_present_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "disciplinary_hearings_hr_present_employee_id_fkey"
+            columns: ["hr_present_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_hearings_minutes_document_id_fkey"
+            columns: ["minutes_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_hearings_notice_document_id_fkey"
+            columns: ["notice_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      disciplinary_investigations: {
+        Row: {
+          case_id: string
+          completed_on: string | null
+          created_at: string
+          created_by: string | null
+          findings: string | null
+          id: string
+          investigator_employee_id: string | null
+          recommendation: string | null
+          report_document_id: string | null
+          started_on: string
+          terms_of_reference: string | null
+          updated_at: string
+        }
+        Insert: {
+          case_id: string
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          findings?: string | null
+          id?: string
+          investigator_employee_id?: string | null
+          recommendation?: string | null
+          report_document_id?: string | null
+          started_on?: string
+          terms_of_reference?: string | null
+          updated_at?: string
+        }
+        Update: {
+          case_id?: string
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          findings?: string | null
+          id?: string
+          investigator_employee_id?: string | null
+          recommendation?: string | null
+          report_document_id?: string | null
+          started_on?: string
+          terms_of_reference?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disciplinary_investigations_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "disciplinary_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_investigations_investigator_employee_id_fkey"
+            columns: ["investigator_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "disciplinary_investigations_investigator_employee_id_fkey"
+            columns: ["investigator_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_investigations_report_document_id_fkey"
+            columns: ["report_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      disciplinary_sanctions: {
+        Row: {
+          case_id: string
+          company_id: string
+          created_at: string
+          decided_by: string | null
+          decided_by_employee_id: string | null
+          document_id: string | null
+          effective_from: string
+          employee_acknowledged_at: string | null
+          employee_id: string
+          expires_on: string | null
+          hearing_id: string | null
+          id: string
+          issued_on: string
+          reason: string
+          revoked_at: string | null
+          revoked_reason: string | null
+          sanction_type_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          case_id: string
+          company_id: string
+          created_at?: string
+          decided_by?: string | null
+          decided_by_employee_id?: string | null
+          document_id?: string | null
+          effective_from?: string
+          employee_acknowledged_at?: string | null
+          employee_id: string
+          expires_on?: string | null
+          hearing_id?: string | null
+          id?: string
+          issued_on?: string
+          reason: string
+          revoked_at?: string | null
+          revoked_reason?: string | null
+          sanction_type_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          case_id?: string
+          company_id?: string
+          created_at?: string
+          decided_by?: string | null
+          decided_by_employee_id?: string | null
+          document_id?: string | null
+          effective_from?: string
+          employee_acknowledged_at?: string | null
+          employee_id?: string
+          expires_on?: string | null
+          hearing_id?: string | null
+          id?: string
+          issued_on?: string
+          reason?: string
+          revoked_at?: string | null
+          revoked_reason?: string | null
+          sanction_type_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disciplinary_sanctions_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "disciplinary_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_sanctions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_sanctions_decided_by_employee_id_fkey"
+            columns: ["decided_by_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "disciplinary_sanctions_decided_by_employee_id_fkey"
+            columns: ["decided_by_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_sanctions_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_sanctions_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "disciplinary_sanctions_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_sanctions_hearing_id_fkey"
+            columns: ["hearing_id"]
+            isOneToOne: false
+            referencedRelation: "disciplinary_hearings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_sanctions_sanction_type_id_fkey"
+            columns: ["sanction_type_id"]
+            isOneToOne: false
+            referencedRelation: "sanction_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       divisions: {
         Row: {
           code: string
@@ -4871,6 +5513,953 @@ export type Database = {
           },
         ]
       }
+      grievance_actions: {
+        Row: {
+          action: string
+          completed_on: string | null
+          created_at: string
+          created_by: string | null
+          due_date: string | null
+          grievance_id: string
+          id: string
+          note: string | null
+          owner_employee_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          action: string
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_date?: string | null
+          grievance_id: string
+          id?: string
+          note?: string | null
+          owner_employee_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_date?: string | null
+          grievance_id?: string
+          id?: string
+          note?: string | null
+          owner_employee_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grievance_actions_grievance_id_fkey"
+            columns: ["grievance_id"]
+            isOneToOne: false
+            referencedRelation: "grievances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grievance_actions_owner_employee_id_fkey"
+            columns: ["owner_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "grievance_actions_owner_employee_id_fkey"
+            columns: ["owner_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grievance_meetings: {
+        Row: {
+          chair_employee_id: string | null
+          companion_name: string | null
+          companion_offered: boolean
+          created_at: string
+          created_by: string | null
+          document_id: string | null
+          employee_attended: boolean | null
+          grievance_id: string
+          held_at: string
+          id: string
+          location: string | null
+          meeting_number: number
+          notes: string | null
+        }
+        Insert: {
+          chair_employee_id?: string | null
+          companion_name?: string | null
+          companion_offered?: boolean
+          created_at?: string
+          created_by?: string | null
+          document_id?: string | null
+          employee_attended?: boolean | null
+          grievance_id: string
+          held_at: string
+          id?: string
+          location?: string | null
+          meeting_number?: number
+          notes?: string | null
+        }
+        Update: {
+          chair_employee_id?: string | null
+          companion_name?: string | null
+          companion_offered?: boolean
+          created_at?: string
+          created_by?: string | null
+          document_id?: string | null
+          employee_attended?: boolean | null
+          grievance_id?: string
+          held_at?: string
+          id?: string
+          location?: string | null
+          meeting_number?: number
+          notes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grievance_meetings_chair_employee_id_fkey"
+            columns: ["chair_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "grievance_meetings_chair_employee_id_fkey"
+            columns: ["chair_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grievance_meetings_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grievance_meetings_grievance_id_fkey"
+            columns: ["grievance_id"]
+            isOneToOne: false
+            referencedRelation: "grievances"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grievances: {
+        Row: {
+          about_department_id: string | null
+          about_employee_id: string | null
+          acknowledged_at: string | null
+          category: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          desired_outcome: string | null
+          detail: string | null
+          document_id: string | null
+          employee_satisfied: boolean | null
+          handler_employee_id: string | null
+          id: string
+          is_confidential: boolean
+          outcome: string | null
+          outcome_reason: string | null
+          raised_by_employee_id: string
+          raised_on: string
+          reference: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          stage: string
+          status: string
+          summary: string
+          target_resolution_date: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          about_department_id?: string | null
+          about_employee_id?: string | null
+          acknowledged_at?: string | null
+          category?: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          desired_outcome?: string | null
+          detail?: string | null
+          document_id?: string | null
+          employee_satisfied?: boolean | null
+          handler_employee_id?: string | null
+          id?: string
+          is_confidential?: boolean
+          outcome?: string | null
+          outcome_reason?: string | null
+          raised_by_employee_id: string
+          raised_on?: string
+          reference?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          stage?: string
+          status?: string
+          summary: string
+          target_resolution_date?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          about_department_id?: string | null
+          about_employee_id?: string | null
+          acknowledged_at?: string | null
+          category?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          desired_outcome?: string | null
+          detail?: string | null
+          document_id?: string | null
+          employee_satisfied?: boolean | null
+          handler_employee_id?: string | null
+          id?: string
+          is_confidential?: boolean
+          outcome?: string | null
+          outcome_reason?: string | null
+          raised_by_employee_id?: string
+          raised_on?: string
+          reference?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          stage?: string
+          status?: string
+          summary?: string
+          target_resolution_date?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grievances_about_department_id_fkey"
+            columns: ["about_department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grievances_about_employee_id_fkey"
+            columns: ["about_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "grievances_about_employee_id_fkey"
+            columns: ["about_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grievances_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grievances_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grievances_handler_employee_id_fkey"
+            columns: ["handler_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "grievances_handler_employee_id_fkey"
+            columns: ["handler_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grievances_raised_by_employee_id_fkey"
+            columns: ["raised_by_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "grievances_raised_by_employee_id_fkey"
+            columns: ["raised_by_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hse_actions: {
+        Row: {
+          action: string
+          action_type: string
+          company_id: string
+          completed_by: string | null
+          completed_on: string | null
+          completion_note: string | null
+          control_level: string | null
+          created_at: string
+          created_by: string | null
+          due_date: string | null
+          id: string
+          incident_id: string | null
+          inspection_id: string | null
+          owner_employee_id: string | null
+          priority: string
+          status: string
+          updated_at: string
+          verified_by_employee_id: string | null
+          verified_on: string | null
+        }
+        Insert: {
+          action: string
+          action_type?: string
+          company_id: string
+          completed_by?: string | null
+          completed_on?: string | null
+          completion_note?: string | null
+          control_level?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_date?: string | null
+          id?: string
+          incident_id?: string | null
+          inspection_id?: string | null
+          owner_employee_id?: string | null
+          priority?: string
+          status?: string
+          updated_at?: string
+          verified_by_employee_id?: string | null
+          verified_on?: string | null
+        }
+        Update: {
+          action?: string
+          action_type?: string
+          company_id?: string
+          completed_by?: string | null
+          completed_on?: string | null
+          completion_note?: string | null
+          control_level?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_date?: string | null
+          id?: string
+          incident_id?: string | null
+          inspection_id?: string | null
+          owner_employee_id?: string | null
+          priority?: string
+          status?: string
+          updated_at?: string
+          verified_by_employee_id?: string | null
+          verified_on?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_hse_actions_inspection"
+            columns: ["inspection_id"]
+            isOneToOne: false
+            referencedRelation: "hse_inspections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_actions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_actions_incident_id_fkey"
+            columns: ["incident_id"]
+            isOneToOne: false
+            referencedRelation: "hse_incidents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_actions_owner_employee_id_fkey"
+            columns: ["owner_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "hse_actions_owner_employee_id_fkey"
+            columns: ["owner_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_actions_verified_by_employee_id_fkey"
+            columns: ["verified_by_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "hse_actions_verified_by_employee_id_fkey"
+            columns: ["verified_by_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hse_incident_people: {
+        Row: {
+          contractor_company: string | null
+          created_at: string
+          employee_id: string | null
+          id: string
+          incident_id: string
+          involvement: string
+          is_employee: boolean
+          person_name: string | null
+        }
+        Insert: {
+          contractor_company?: string | null
+          created_at?: string
+          employee_id?: string | null
+          id?: string
+          incident_id: string
+          involvement?: string
+          is_employee?: boolean
+          person_name?: string | null
+        }
+        Update: {
+          contractor_company?: string | null
+          created_at?: string
+          employee_id?: string | null
+          id?: string
+          incident_id?: string
+          involvement?: string
+          is_employee?: boolean
+          person_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hse_incident_people_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "hse_incident_people_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_incident_people_incident_id_fkey"
+            columns: ["incident_id"]
+            isOneToOne: false
+            referencedRelation: "hse_incidents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hse_incidents: {
+        Row: {
+          authority_reference: string | null
+          branch_id: string | null
+          closed_at: string | null
+          closed_by: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          description: string
+          equipment_involved: string | null
+          id: string
+          immediate_action: string | null
+          incident_type: string
+          is_anonymous_report: boolean
+          is_reportable: boolean
+          location_detail: string
+          occurred_at: string
+          people_involved_count: number
+          reference: string | null
+          reportable_basis: string | null
+          reported_at: string
+          reported_by_employee_id: string | null
+          reported_to_authority_on: string | null
+          severity: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          work_stopped: boolean
+        }
+        Insert: {
+          authority_reference?: string | null
+          branch_id?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          description: string
+          equipment_involved?: string | null
+          id?: string
+          immediate_action?: string | null
+          incident_type?: string
+          is_anonymous_report?: boolean
+          is_reportable?: boolean
+          location_detail: string
+          occurred_at: string
+          people_involved_count?: number
+          reference?: string | null
+          reportable_basis?: string | null
+          reported_at?: string
+          reported_by_employee_id?: string | null
+          reported_to_authority_on?: string | null
+          severity?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          work_stopped?: boolean
+        }
+        Update: {
+          authority_reference?: string | null
+          branch_id?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          description?: string
+          equipment_involved?: string | null
+          id?: string
+          immediate_action?: string | null
+          incident_type?: string
+          is_anonymous_report?: boolean
+          is_reportable?: boolean
+          location_detail?: string
+          occurred_at?: string
+          people_involved_count?: number
+          reference?: string | null
+          reportable_basis?: string | null
+          reported_at?: string
+          reported_by_employee_id?: string | null
+          reported_to_authority_on?: string | null
+          severity?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          work_stopped?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hse_incidents_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_incidents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_incidents_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_incidents_reported_by_employee_id_fkey"
+            columns: ["reported_by_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "hse_incidents_reported_by_employee_id_fkey"
+            columns: ["reported_by_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hse_injuries: {
+        Row: {
+          actual_return_date: string | null
+          body_part: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          days_lost: number
+          description: string | null
+          employee_id: string | null
+          expected_return_date: string | null
+          hospital_name: string | null
+          id: string
+          incident_id: string
+          injury_type: string
+          medical_certificate_document_id: string | null
+          person_name: string | null
+          restricted_duties: boolean
+          treated_by: string | null
+          treatment: string
+          updated_at: string
+        }
+        Insert: {
+          actual_return_date?: string | null
+          body_part?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          days_lost?: number
+          description?: string | null
+          employee_id?: string | null
+          expected_return_date?: string | null
+          hospital_name?: string | null
+          id?: string
+          incident_id: string
+          injury_type: string
+          medical_certificate_document_id?: string | null
+          person_name?: string | null
+          restricted_duties?: boolean
+          treated_by?: string | null
+          treatment?: string
+          updated_at?: string
+        }
+        Update: {
+          actual_return_date?: string | null
+          body_part?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          days_lost?: number
+          description?: string | null
+          employee_id?: string | null
+          expected_return_date?: string | null
+          hospital_name?: string | null
+          id?: string
+          incident_id?: string
+          injury_type?: string
+          medical_certificate_document_id?: string | null
+          person_name?: string | null
+          restricted_duties?: boolean
+          treated_by?: string | null
+          treatment?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hse_injuries_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_injuries_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "hse_injuries_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_injuries_incident_id_fkey"
+            columns: ["incident_id"]
+            isOneToOne: false
+            referencedRelation: "hse_incidents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_injuries_medical_certificate_document_id_fkey"
+            columns: ["medical_certificate_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hse_inspection_findings: {
+        Row: {
+          action_id: string | null
+          created_at: string
+          finding: string
+          id: string
+          inspection_id: string
+          location: string | null
+          photo_document_id: string | null
+          risk_rating: string
+        }
+        Insert: {
+          action_id?: string | null
+          created_at?: string
+          finding: string
+          id?: string
+          inspection_id: string
+          location?: string | null
+          photo_document_id?: string | null
+          risk_rating?: string
+        }
+        Update: {
+          action_id?: string | null
+          created_at?: string
+          finding?: string
+          id?: string
+          inspection_id?: string
+          location?: string | null
+          photo_document_id?: string | null
+          risk_rating?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hse_inspection_findings_action_id_fkey"
+            columns: ["action_id"]
+            isOneToOne: false
+            referencedRelation: "hse_actions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_inspection_findings_inspection_id_fkey"
+            columns: ["inspection_id"]
+            isOneToOne: false
+            referencedRelation: "hse_inspections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_inspection_findings_photo_document_id_fkey"
+            columns: ["photo_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hse_inspections: {
+        Row: {
+          area: string | null
+          branch_id: string | null
+          carried_out_on: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          document_id: string | null
+          external_inspector: string | null
+          id: string
+          inspection_type: string
+          inspector_employee_id: string | null
+          max_score: number | null
+          next_due_on: string | null
+          reference: string | null
+          scheduled_for: string | null
+          score: number | null
+          status: string
+          summary: string | null
+          updated_at: string
+        }
+        Insert: {
+          area?: string | null
+          branch_id?: string | null
+          carried_out_on?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          document_id?: string | null
+          external_inspector?: string | null
+          id?: string
+          inspection_type?: string
+          inspector_employee_id?: string | null
+          max_score?: number | null
+          next_due_on?: string | null
+          reference?: string | null
+          scheduled_for?: string | null
+          score?: number | null
+          status?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Update: {
+          area?: string | null
+          branch_id?: string | null
+          carried_out_on?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          document_id?: string | null
+          external_inspector?: string | null
+          id?: string
+          inspection_type?: string
+          inspector_employee_id?: string | null
+          max_score?: number | null
+          next_due_on?: string | null
+          reference?: string | null
+          scheduled_for?: string | null
+          score?: number | null
+          status?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hse_inspections_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_inspections_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_inspections_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_inspections_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_inspections_inspector_employee_id_fkey"
+            columns: ["inspector_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "hse_inspections_inspector_employee_id_fkey"
+            columns: ["inspector_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hse_investigations: {
+        Row: {
+          completed_on: string | null
+          contributing_factors: string | null
+          created_at: string
+          created_by: string | null
+          findings: string | null
+          id: string
+          immediate_cause: string | null
+          incident_id: string
+          investigator_employee_id: string | null
+          method: string | null
+          report_document_id: string | null
+          root_cause: string | null
+          started_on: string
+          system_failures: string | null
+          updated_at: string
+        }
+        Insert: {
+          completed_on?: string | null
+          contributing_factors?: string | null
+          created_at?: string
+          created_by?: string | null
+          findings?: string | null
+          id?: string
+          immediate_cause?: string | null
+          incident_id: string
+          investigator_employee_id?: string | null
+          method?: string | null
+          report_document_id?: string | null
+          root_cause?: string | null
+          started_on?: string
+          system_failures?: string | null
+          updated_at?: string
+        }
+        Update: {
+          completed_on?: string | null
+          contributing_factors?: string | null
+          created_at?: string
+          created_by?: string | null
+          findings?: string | null
+          id?: string
+          immediate_cause?: string | null
+          incident_id?: string
+          investigator_employee_id?: string | null
+          method?: string | null
+          report_document_id?: string | null
+          root_cause?: string | null
+          started_on?: string
+          system_failures?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hse_investigations_incident_id_fkey"
+            columns: ["incident_id"]
+            isOneToOne: false
+            referencedRelation: "hse_incidents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_investigations_investigator_employee_id_fkey"
+            columns: ["investigator_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "hse_investigations_investigator_employee_id_fkey"
+            columns: ["investigator_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hse_investigations_report_document_id_fkey"
+            columns: ["report_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       improvement_plan_checkins: {
         Row: {
           checkin_date: string
@@ -5400,6 +6989,83 @@ export type Database = {
             columns: ["stage_id"]
             isOneToOne: false
             referencedRelation: "recruitment_stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      investigation_evidence: {
+        Row: {
+          collected_by: string | null
+          collected_on: string
+          confidentiality_reason: string | null
+          created_at: string
+          detail: string | null
+          document_id: string | null
+          evidence_type: string
+          id: string
+          investigation_id: string
+          is_confidential: boolean
+          title: string
+          witness_employee_id: string | null
+          witness_name: string | null
+        }
+        Insert: {
+          collected_by?: string | null
+          collected_on?: string
+          confidentiality_reason?: string | null
+          created_at?: string
+          detail?: string | null
+          document_id?: string | null
+          evidence_type?: string
+          id?: string
+          investigation_id: string
+          is_confidential?: boolean
+          title: string
+          witness_employee_id?: string | null
+          witness_name?: string | null
+        }
+        Update: {
+          collected_by?: string | null
+          collected_on?: string
+          confidentiality_reason?: string | null
+          created_at?: string
+          detail?: string | null
+          document_id?: string | null
+          evidence_type?: string
+          id?: string
+          investigation_id?: string
+          is_confidential?: boolean
+          title?: string
+          witness_employee_id?: string | null
+          witness_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "investigation_evidence_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "investigation_evidence_investigation_id_fkey"
+            columns: ["investigation_id"]
+            isOneToOne: false
+            referencedRelation: "disciplinary_investigations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "investigation_evidence_witness_employee_id_fkey"
+            columns: ["witness_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "investigation_evidence_witness_employee_id_fkey"
+            columns: ["witness_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
             referencedColumns: ["id"]
           },
         ]
@@ -9368,6 +11034,301 @@ export type Database = {
         }
         Relationships: []
       }
+      policies: {
+        Row: {
+          category: string
+          code: string
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_archived: boolean
+          owner_employee_id: string | null
+          review_cycle_months: number | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          category?: string
+          code: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_archived?: boolean
+          owner_employee_id?: string | null
+          review_cycle_months?: number | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          category?: string
+          code?: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_archived?: boolean
+          owner_employee_id?: string | null
+          review_cycle_months?: number | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "policies_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "policies_owner_employee_id_fkey"
+            columns: ["owner_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "policies_owner_employee_id_fkey"
+            columns: ["owner_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      policy_acknowledgements: {
+        Row: {
+          acknowledged_at: string
+          acknowledged_by: string | null
+          company_id: string
+          document_id: string | null
+          employee_id: string
+          id: string
+          ip_address: string | null
+          method: string
+          note: string | null
+          version_id: string
+        }
+        Insert: {
+          acknowledged_at?: string
+          acknowledged_by?: string | null
+          company_id: string
+          document_id?: string | null
+          employee_id: string
+          id?: string
+          ip_address?: string | null
+          method?: string
+          note?: string | null
+          version_id: string
+        }
+        Update: {
+          acknowledged_at?: string
+          acknowledged_by?: string | null
+          company_id?: string
+          document_id?: string | null
+          employee_id?: string
+          id?: string
+          ip_address?: string | null
+          method?: string
+          note?: string | null
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "policy_acknowledgements_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "policy_acknowledgements_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "policy_acknowledgements_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "policy_acknowledgements_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "policy_acknowledgements_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "policy_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      policy_audiences: {
+        Row: {
+          branch_id: string | null
+          created_at: string
+          department_id: string | null
+          employment_type: string | null
+          grade_id: string | null
+          id: string
+          position_id: string | null
+          version_id: string
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string
+          department_id?: string | null
+          employment_type?: string | null
+          grade_id?: string | null
+          id?: string
+          position_id?: string | null
+          version_id: string
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string
+          department_id?: string | null
+          employment_type?: string | null
+          grade_id?: string | null
+          id?: string
+          position_id?: string | null
+          version_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "policy_audiences_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "policy_audiences_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "policy_audiences_grade_id_fkey"
+            columns: ["grade_id"]
+            isOneToOne: false
+            referencedRelation: "job_grades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "policy_audiences_position_id_fkey"
+            columns: ["position_id"]
+            isOneToOne: false
+            referencedRelation: "positions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "policy_audiences_version_id_fkey"
+            columns: ["version_id"]
+            isOneToOne: false
+            referencedRelation: "policy_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      policy_versions: {
+        Row: {
+          acknowledgement_due_days: number
+          applies_to_all: boolean
+          approved_at: string | null
+          approved_by: string | null
+          body: string | null
+          created_at: string
+          created_by: string | null
+          document_id: string | null
+          effective_from: string
+          effective_to: string | null
+          id: string
+          policy_id: string
+          published_at: string | null
+          published_by: string | null
+          requires_acknowledgement: boolean
+          status: string
+          summary_of_changes: string | null
+          updated_at: string
+          version_number: number
+        }
+        Insert: {
+          acknowledgement_due_days?: number
+          applies_to_all?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          body?: string | null
+          created_at?: string
+          created_by?: string | null
+          document_id?: string | null
+          effective_from: string
+          effective_to?: string | null
+          id?: string
+          policy_id: string
+          published_at?: string | null
+          published_by?: string | null
+          requires_acknowledgement?: boolean
+          status?: string
+          summary_of_changes?: string | null
+          updated_at?: string
+          version_number: number
+        }
+        Update: {
+          acknowledgement_due_days?: number
+          applies_to_all?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          body?: string | null
+          created_at?: string
+          created_by?: string | null
+          document_id?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          id?: string
+          policy_id?: string
+          published_at?: string | null
+          published_by?: string | null
+          requires_acknowledgement?: boolean
+          status?: string
+          summary_of_changes?: string | null
+          updated_at?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "policy_versions_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "policy_versions_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "policies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       position_headcount: {
         Row: {
           approved_by: string | null
@@ -9498,6 +11459,145 @@ export type Database = {
             columns: ["reports_to_position_id"]
             isOneToOne: false
             referencedRelation: "positions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ppe_issues: {
+        Row: {
+          company_id: string
+          condition_on_return: string | null
+          created_at: string
+          employee_acknowledged_at: string | null
+          employee_id: string
+          fit_tested_on: string | null
+          id: string
+          issued_by: string | null
+          issued_on: string
+          note: string | null
+          ppe_type_id: string
+          quantity: number
+          replacement_due: string | null
+          returned_on: string | null
+          serial_number: string | null
+          size: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          condition_on_return?: string | null
+          created_at?: string
+          employee_acknowledged_at?: string | null
+          employee_id: string
+          fit_tested_on?: string | null
+          id?: string
+          issued_by?: string | null
+          issued_on?: string
+          note?: string | null
+          ppe_type_id: string
+          quantity?: number
+          replacement_due?: string | null
+          returned_on?: string | null
+          serial_number?: string | null
+          size?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          condition_on_return?: string | null
+          created_at?: string
+          employee_acknowledged_at?: string | null
+          employee_id?: string
+          fit_tested_on?: string | null
+          id?: string
+          issued_by?: string | null
+          issued_on?: string
+          note?: string | null
+          ppe_type_id?: string
+          quantity?: number
+          replacement_due?: string | null
+          returned_on?: string | null
+          serial_number?: string | null
+          size?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ppe_issues_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ppe_issues_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "ppe_issues_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ppe_issues_ppe_type_id_fkey"
+            columns: ["ppe_type_id"]
+            isOneToOne: false
+            referencedRelation: "ppe_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ppe_types: {
+        Row: {
+          code: string
+          company_id: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_archived: boolean
+          name: string
+          replacement_months: number | null
+          requires_fit_test: boolean
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          company_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_archived?: boolean
+          name: string
+          replacement_months?: number | null
+          requires_fit_test?: boolean
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          company_id?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_archived?: boolean
+          name?: string
+          replacement_months?: number | null
+          requires_fit_test?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ppe_types_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -10257,6 +12357,119 @@ export type Database = {
           },
         ]
       }
+      return_to_work: {
+        Row: {
+          absence_end: string | null
+          absence_start: string
+          adjustments_agreed: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          employee_id: string
+          fit_for_full_duties: boolean | null
+          id: string
+          injury_id: string | null
+          interview_held_on: string | null
+          interviewer_employee_id: string | null
+          medical_clearance_document_id: string | null
+          notes: string | null
+          restrictions: string | null
+          review_date: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          absence_end?: string | null
+          absence_start: string
+          adjustments_agreed?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          employee_id: string
+          fit_for_full_duties?: boolean | null
+          id?: string
+          injury_id?: string | null
+          interview_held_on?: string | null
+          interviewer_employee_id?: string | null
+          medical_clearance_document_id?: string | null
+          notes?: string | null
+          restrictions?: string | null
+          review_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          absence_end?: string | null
+          absence_start?: string
+          adjustments_agreed?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          employee_id?: string
+          fit_for_full_duties?: boolean | null
+          id?: string
+          injury_id?: string | null
+          interview_held_on?: string | null
+          interviewer_employee_id?: string | null
+          medical_clearance_document_id?: string | null
+          notes?: string | null
+          restrictions?: string | null
+          review_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "return_to_work_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "return_to_work_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "return_to_work_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "return_to_work_injury_id_fkey"
+            columns: ["injury_id"]
+            isOneToOne: false
+            referencedRelation: "hse_injuries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "return_to_work_interviewer_employee_id_fkey"
+            columns: ["interviewer_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "return_to_work_interviewer_employee_id_fkey"
+            columns: ["interviewer_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "return_to_work_medical_clearance_document_id_fkey"
+            columns: ["medical_clearance_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       return_to_work_interviews: {
         Row: {
           absence_id: string
@@ -10751,6 +12964,59 @@ export type Database = {
             columns: ["requested_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sanction_types: {
+        Row: {
+          code: string
+          company_id: string | null
+          created_at: string
+          default_validity_months: number | null
+          description: string | null
+          ends_employment: boolean
+          id: string
+          is_archived: boolean
+          name: string
+          requires_hearing: boolean
+          severity_rank: number
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          company_id?: string | null
+          created_at?: string
+          default_validity_months?: number | null
+          description?: string | null
+          ends_employment?: boolean
+          id?: string
+          is_archived?: boolean
+          name: string
+          requires_hearing?: boolean
+          severity_rank?: number
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          company_id?: string | null
+          created_at?: string
+          default_validity_months?: number | null
+          description?: string | null
+          ends_employment?: boolean
+          id?: string
+          is_archived?: boolean
+          name?: string
+          requires_hearing?: boolean
+          severity_rank?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sanction_types_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -12648,6 +14914,265 @@ export type Database = {
           },
         ]
       }
+      whistleblowing_investigations: {
+        Row: {
+          completed_on: string | null
+          created_at: string
+          created_by: string | null
+          external_firm: string | null
+          findings: string | null
+          id: string
+          investigator_employee_id: string | null
+          is_external: boolean
+          recommendation: string | null
+          report_document_id: string | null
+          report_id: string
+          started_on: string
+          terms_of_reference: string | null
+          updated_at: string
+        }
+        Insert: {
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          external_firm?: string | null
+          findings?: string | null
+          id?: string
+          investigator_employee_id?: string | null
+          is_external?: boolean
+          recommendation?: string | null
+          report_document_id?: string | null
+          report_id: string
+          started_on?: string
+          terms_of_reference?: string | null
+          updated_at?: string
+        }
+        Update: {
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          external_firm?: string | null
+          findings?: string | null
+          id?: string
+          investigator_employee_id?: string | null
+          is_external?: boolean
+          recommendation?: string | null
+          report_document_id?: string | null
+          report_id?: string
+          started_on?: string
+          terms_of_reference?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whistleblowing_investigations_investigator_employee_id_fkey"
+            columns: ["investigator_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "whistleblowing_investigations_investigator_employee_id_fkey"
+            columns: ["investigator_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whistleblowing_investigations_report_document_id_fkey"
+            columns: ["report_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whistleblowing_investigations_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "whistleblowing_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whistleblowing_messages: {
+        Row: {
+          author_user_id: string | null
+          body: string
+          created_at: string
+          direction: string
+          id: string
+          report_id: string
+        }
+        Insert: {
+          author_user_id?: string | null
+          body: string
+          created_at?: string
+          direction: string
+          id?: string
+          report_id: string
+        }
+        Update: {
+          author_user_id?: string | null
+          body?: string
+          created_at?: string
+          direction?: string
+          id?: string
+          report_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whistleblowing_messages_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "whistleblowing_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whistleblowing_reports: {
+        Row: {
+          access_code_hash: string | null
+          assigned_to_employee_id: string | null
+          category: string
+          channel: string
+          closed_at: string | null
+          closed_by: string | null
+          company_id: string | null
+          concerns_department_id: string | null
+          concerns_employee_id: string | null
+          created_at: string
+          detail: string | null
+          id: string
+          is_anonymous: boolean
+          outcome: string | null
+          outcome_summary: string | null
+          received_on: string
+          reference: string
+          reporter_contact: string | null
+          reporter_employee_id: string | null
+          retaliation_check_due: string | null
+          retaliation_note: string | null
+          retaliation_reported: boolean
+          status: string
+          summary: string
+          triage_note: string | null
+          updated_at: string
+        }
+        Insert: {
+          access_code_hash?: string | null
+          assigned_to_employee_id?: string | null
+          category?: string
+          channel?: string
+          closed_at?: string | null
+          closed_by?: string | null
+          company_id?: string | null
+          concerns_department_id?: string | null
+          concerns_employee_id?: string | null
+          created_at?: string
+          detail?: string | null
+          id?: string
+          is_anonymous?: boolean
+          outcome?: string | null
+          outcome_summary?: string | null
+          received_on?: string
+          reference: string
+          reporter_contact?: string | null
+          reporter_employee_id?: string | null
+          retaliation_check_due?: string | null
+          retaliation_note?: string | null
+          retaliation_reported?: boolean
+          status?: string
+          summary: string
+          triage_note?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_code_hash?: string | null
+          assigned_to_employee_id?: string | null
+          category?: string
+          channel?: string
+          closed_at?: string | null
+          closed_by?: string | null
+          company_id?: string | null
+          concerns_department_id?: string | null
+          concerns_employee_id?: string | null
+          created_at?: string
+          detail?: string | null
+          id?: string
+          is_anonymous?: boolean
+          outcome?: string | null
+          outcome_summary?: string | null
+          received_on?: string
+          reference?: string
+          reporter_contact?: string | null
+          reporter_employee_id?: string | null
+          retaliation_check_due?: string | null
+          retaliation_note?: string | null
+          retaliation_reported?: boolean
+          status?: string
+          summary?: string
+          triage_note?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whistleblowing_reports_assigned_to_employee_id_fkey"
+            columns: ["assigned_to_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "whistleblowing_reports_assigned_to_employee_id_fkey"
+            columns: ["assigned_to_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whistleblowing_reports_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whistleblowing_reports_concerns_department_id_fkey"
+            columns: ["concerns_department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whistleblowing_reports_concerns_employee_id_fkey"
+            columns: ["concerns_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "whistleblowing_reports_concerns_employee_id_fkey"
+            columns: ["concerns_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whistleblowing_reports_reporter_employee_id_fkey"
+            columns: ["reporter_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "whistleblowing_reports_reporter_employee_id_fkey"
+            columns: ["reporter_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       work_experience: {
         Row: {
           created_at: string
@@ -13158,6 +15683,7 @@ export type Database = {
       }
     }
     Functions: {
+      acknowledge_ppe_issue: { Args: { p_issue: string }; Returns: string }
       allocate_number: {
         Args: { p_company_id: string; p_entity: string }
         Returns: string
@@ -13239,6 +15765,10 @@ export type Database = {
         Args: { p_action: string; p_correction: string; p_note?: string }
         Returns: string
       }
+      decide_disciplinary_appeal: {
+        Args: { p_appeal: string; p_outcome: string; p_reason: string }
+        Returns: string
+      }
       decide_employee_loan: {
         Args: { p_action: string; p_loan: string; p_note?: string }
         Returns: string
@@ -13289,6 +15819,7 @@ export type Database = {
         Args: { p_company?: string; p_date?: string }
         Returns: Json
       }
+      expire_disciplinary_sanctions: { Args: never; Returns: Json }
       explain_performance_review: {
         Args: { p_review: string }
         Returns: {
@@ -13332,6 +15863,25 @@ export type Database = {
         }
         Returns: Json
       }
+      hse_statistics: {
+        Args: { p_company: string; p_from: string; p_to: string }
+        Returns: {
+          measure: string
+          note: string
+          value: number
+        }[]
+      }
+      live_sanctions: {
+        Args: { p_employee: string }
+        Returns: {
+          days_remaining: number
+          expires_on: string
+          issued_on: string
+          sanction_id: string
+          sanction_name: string
+          severity_rank: number
+        }[]
+      }
       notify_user_rpc: {
         Args: {
           p_action_path?: string
@@ -13347,7 +15897,24 @@ export type Database = {
         }
         Returns: string
       }
+      open_anonymous_report: {
+        Args: { p_code: string; p_reference: string }
+        Returns: Json
+      }
+      outstanding_policy_acknowledgements: {
+        Args: { p_employee: string }
+        Returns: {
+          due_on: string
+          effective_from: string
+          is_overdue: boolean
+          policy_code: string
+          policy_title: string
+          version_id: string
+          version_number: number
+        }[]
+      }
       publish_payslips: { Args: { p_run: string }; Returns: number }
+      publish_policy_version: { Args: { p_version: string }; Returns: number }
       publish_roster: { Args: { p_roster: string }; Returns: Json }
       reconcile_leave_balances: {
         Args: { p_company?: string }
@@ -13393,6 +15960,7 @@ export type Database = {
         Args: { p_days_ahead?: number }
         Returns: Json
       }
+      run_hse_reminders: { Args: never; Returns: Json }
       run_leave_accrual: {
         Args: { p_company?: string; p_dry_run?: boolean; p_period: string }
         Returns: Json
@@ -13407,6 +15975,7 @@ export type Database = {
         Args: { p_days_ahead?: number }
         Returns: Json
       }
+      run_relations_reminders: { Args: never; Returns: Json }
       set_employee_compensation: {
         Args: {
           p_basic: number
@@ -13420,6 +15989,16 @@ export type Database = {
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      submit_anonymous_report: {
+        Args: {
+          p_category: string
+          p_channel?: string
+          p_company: string
+          p_detail?: string
+          p_summary: string
+        }
+        Returns: Json
+      }
       submit_leave_request: {
         Args: {
           p_document?: string
@@ -13432,6 +16011,16 @@ export type Database = {
           p_request_id: string
           p_start: string
           p_start_half?: string
+        }
+        Returns: Json
+      }
+      submit_named_report: {
+        Args: {
+          p_category: string
+          p_channel?: string
+          p_contact?: string
+          p_detail?: string
+          p_summary: string
         }
         Returns: Json
       }

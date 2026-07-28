@@ -33,7 +33,10 @@ export type NavIconName =
   | "coins"
   | "user-search"
   | "target"
-  | "graduation-cap";
+  | "graduation-cap"
+  | "scale"
+  | "shield"
+  | "book";
 
 export interface NavItem {
   title: string;
@@ -182,6 +185,56 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: "Relations & safety",
+    items: [
+      {
+        title: "Policies",
+        href: "/policies",
+        icon: "book",
+        permission: PERMISSIONS.POLICIES_READ,
+      },
+      {
+        title: "Disciplinary",
+        href: "/relations/discipline",
+        icon: "scale",
+        permission: PERMISSIONS.DISCIPLINE_READ,
+      },
+      {
+        title: "Grievances",
+        href: "/relations/grievances",
+        icon: "inbox",
+        permission: PERMISSIONS.GRIEVANCES_HANDLE,
+      },
+      {
+        title: "Whistleblowing",
+        href: "/relations/whistleblowing",
+        icon: "shield",
+        permission: PERMISSIONS.WHISTLEBLOWING_HANDLE,
+      },
+      {
+        title: "Health & safety",
+        href: "/safety",
+        icon: "shield",
+        permission: PERMISSIONS.SAFETY_READ,
+      },
+      {
+        // Supervisors and line managers hold safety.inspect without
+        // safety.read, so the hub above is invisible to exactly the people
+        // this permission exists for. They get their own entry.
+        title: "Safety inspections",
+        href: "/safety/inspections",
+        icon: "clipboard-check",
+        permission: PERMISSIONS.SAFETY_INSPECT,
+      },
+      {
+        title: "Report a safety concern",
+        href: "/safety/report",
+        icon: "shield",
+        permission: PERMISSIONS.SAFETY_REPORT,
+      },
+    ],
+  },
+  {
     title: "Self-service",
     items: [
       { title: "My profile", href: "/my/profile", icon: "user-circle" },
@@ -189,6 +242,8 @@ export const NAV_SECTIONS: NavSection[] = [
       { title: "My payslips", href: "/my/payslips", icon: "receipt" },
       { title: "My performance", href: "/my/performance", icon: "target" },
       { title: "My training", href: "/my/training", icon: "graduation-cap" },
+      { title: "My policies", href: "/my/policies", icon: "book" },
+      { title: "Raise a concern", href: "/my/concerns", icon: "shield" },
     ],
   },
   {

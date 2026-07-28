@@ -4,6 +4,57 @@ All notable changes must be recorded.
 
 ## Unreleased
 
+### Phase 6 — Employee relations: policies, discipline, grievances, whistleblowing, health and safety (2026-07-28)
+
+**Added**
+
+- Ten migrations (53–62) and 28 tables, all with row level security:
+  versioned policies with immutable published versions, audiences and
+  append-only acknowledgements; disciplinary cases, allegations,
+  investigations, append-only evidence, hearings, sanction types, sanctions
+  with expiry and appeals; grievances with meetings and actions;
+  **whistleblowing reports that store no link to an anonymous reporter**;
+  incidents, injuries, investigations, corrective actions with the hierarchy
+  of control, PPE, inspections and return to work.
+- `submit_anonymous_report` / `open_anonymous_report` — a reference and a
+  one-time access code whose bcrypt hash alone is stored, granted to `anon` so
+  a concern can be raised without an account.
+- `publish_policy_version`, `outstanding_policy_acknowledgements`,
+  `live_sanctions`, `decide_disciplinary_appeal`,
+  `expire_disciplinary_sanctions`, `hse_statistics`, `run_hse_reminders`,
+  `run_relations_reminders`.
+- Eleven permissions: `policies.read`/`manage`/`report`,
+  `discipline.investigate`/`decide`/`appeal`, `grievances.handle`,
+  `whistleblowing.handle`, `safety.report`/`investigate`/`inspect`.
+- UI: `/policies`, `/relations/discipline`, `/relations/grievances`,
+  `/relations/whistleblowing`, `/safety` with reporting, inspections and PPE,
+  plus `/my/policies`, `/my/concerns` and `/my/safety`.
+- Three scheduled jobs: safety reminders, relations reminders (retaliation
+  checks, policy reviews, overdue acknowledgements) and sanction expiry.
+- Tests: pgTAP suites 19–21 (93 new assertions, 456 total across 21 suites)
+  and `tests/unit/relations-math.test.ts`. `scripts/verify-live8.mjs`.
+- Docs 53–58 and ADRs 024–027. Risks R-024, R-025, R-026.
+
+**Fixed**
+
+- `discipline.appeal` was created, granted and never checked —
+  `decide_disciplinary_appeal` tested `discipline.manage`, so the separation
+  between the office imposing a sanction and the one hearing the appeal did
+  not hold (migration 58).
+- An employee had no row-level-security path to lodge a whistleblowing report
+  in their own name, so the application layer was using a service-role client
+  to bypass RLS; replaced by `submit_named_report` (migration 60).
+- An employee confirming receipt of their own PPE updated zero rows, so the
+  control explained itself instead of working; replaced by
+  `acknowledge_ppe_issue` (migration 61).
+- Four modules carried hand-written copies of the Phase 6 schema, written
+  while the generated types lagged. They now alias the generated types
+  (ADR-006), so they cannot drift from the database.
+- Injuries, incident involvement, investigations, findings, actions and
+  allegations had no natural key, so the same fact could be recorded twice —
+  which would double-count an injury and its days lost in the safety
+  statistics (migration 62).
+
 ### Phase 5 — Talent: recruitment, onboarding, performance, training, succession (2026-07-28)
 
 **Added**

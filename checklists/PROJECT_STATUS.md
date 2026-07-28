@@ -2,7 +2,7 @@
 
 Allowed states: `Not started`, `In progress`, `Implemented`, `Tested`, `Completed`, `Blocked`.
 
-Last updated: 2026-07-28 (Phase 5 talent — see docs/47 and docs/52).
+Last updated: 2026-07-28 (Phase 6 employee relations — see docs/53 and docs/58).
 
 ## Blockers
 
@@ -124,11 +124,17 @@ Phase 6 (Employee relations) may begin.
 
 ## Phase 6 — Employee relations
 
-- [ ] Discipline
-- [ ] Grievances and whistleblowing
-- [ ] Health and safety
-- [ ] Policies and acknowledgements
-- [ ] Restricted storage/access tests
+- [x] Discipline — **Tested** (notice before hearing, hearing before sanction, investigator separated from decision-maker, appeal separated from the original decider, immutable minutes and determined allegations, warnings that expire and stop counting)
+- [x] Grievances and whistleblowing — **Tested** (grievances handled by someone who is neither the raiser nor the subject; **anonymous reports store no reporter link at all**, reachable only by reference and a bcrypt-hashed one-time code, with de-anonymisation refused)
+- [x] Health and safety — **Tested** (incidents, anonymous near-miss reporting, root-cause investigation, corrective actions on the hierarchy of control, PPE, inspections, return to work, statistics that carry their caveats)
+- [x] Policies and acknowledgements — **Tested** (immutable published versions, audiences, append-only acknowledgements, computed outstanding list)
+- [x] Restricted storage/access tests — **Tested** (suite 20: 41 assertions on exactly who can read a case, a grievance, a report and an injury)
+
+Phase 6 exit criteria met on the live development database (2026-07-28):
+456/456 pgTAP assertions across 21 suites, 76/76 unit tests and 238/238
+live HTTP checks across Phases 1-6.
+
+Phase 7 (Supporting operations) may begin.
 
 ## Phase 7 — Supporting operations
 

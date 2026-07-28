@@ -81,6 +81,25 @@ const JOBS = {
     run: async (admin: ReturnType<typeof getAdminSupabase>) =>
       admin.rpc("run_performance_reminders"),
   },
+  // Phase 6.
+  "safety-reminders": {
+    jobKey: "safety.reminders",
+    logicalKey: (now: Date) => now.toISOString().slice(0, 10),
+    run: async (admin: ReturnType<typeof getAdminSupabase>) =>
+      admin.rpc("run_hse_reminders"),
+  },
+  "relations-reminders": {
+    jobKey: "relations.reminders",
+    logicalKey: (now: Date) => now.toISOString().slice(0, 10),
+    run: async (admin: ReturnType<typeof getAdminSupabase>) =>
+      admin.rpc("run_relations_reminders"),
+  },
+  "expire-sanctions": {
+    jobKey: "discipline.expire_sanctions",
+    logicalKey: (now: Date) => now.toISOString().slice(0, 10),
+    run: async (admin: ReturnType<typeof getAdminSupabase>) =>
+      admin.rpc("expire_disciplinary_sanctions"),
+  },
 } as const;
 
 export async function POST(

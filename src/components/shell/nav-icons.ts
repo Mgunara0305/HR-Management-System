@@ -17,6 +17,9 @@ import {
   Network,
   Coins,
   GraduationCap,
+  BookOpen,
+  Scale,
+  ShieldCheck,
   Palmtree,
   Receipt,
   Target,
@@ -61,4 +64,7 @@ export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
   "user-search": UserSearch,
   target: Target,
   "graduation-cap": GraduationCap,
+  scale: Scale,
+  shield: ShieldCheck,
+  book: BookOpen,
 };

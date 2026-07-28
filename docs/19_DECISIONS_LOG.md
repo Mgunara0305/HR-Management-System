@@ -314,3 +314,78 @@ call sites keep working.
 
 **Consequences.** One place records what someone can do. The Phase 2 UI keeps
 its user-facing vocabulary while writing to the unified column.
+
+## ADR-024 — Anonymity is structural, not a display setting
+
+**Context.** A whistleblowing scheme is only used if people believe it. A
+"hide my name" checkbox that still stores the reporter id is worse than no
+scheme: it invites disclosure while implying protection.
+
+**Decision.** An anonymous report stores no reporter id, no contact and no
+`created_by`. A trigger refuses reporter details on an anonymous report and
+refuses de-anonymisation afterwards. Follow-up is by reference plus a one-time
+access code, of which only a bcrypt hash is stored; a wrong code and an
+unknown reference return the same message.
+
+**Consequences.** No administrator, database export or legal order can resolve
+an anonymous report back to a person, because the information is not there.
+The reporter cannot log in and see their own report either — the system does
+not know it is theirs. That trade is stated plainly at the point the code is
+issued, because it is the cost of the guarantee rather than a limitation to be
+hidden.
+
+---
+
+## ADR-025 — Natural justice belongs in the database
+
+**Context.** "The employee was told before the hearing" and "the investigator
+did not judge their own case" are the facts an outcome stands or falls on.
+Enforced in the interface, they hold only for the path someone remembered to
+guard.
+
+**Decision.** Notice before hearing, hearing before sanction, separation of
+investigator from decision-maker, separation of appeal from the original
+decision, and written justification for proceeding in absence are all triggers
+and function checks. Held minutes, determined allegations and collected
+evidence are immutable.
+
+**Consequences.** A case assembled by a script or an integration is subject to
+the same procedure as one assembled through the UI. Where a control blocks
+something, the database supplies the sentence explaining why, and the
+interface shows it unchanged.
+
+---
+
+## ADR-026 — A manager's hierarchy does not reach relations records
+
+**Context.** The reporting hierarchy grants managers visibility of leave,
+attendance and performance for their reports. Extending it to disciplinary
+cases and grievances would be the natural next step.
+
+**Decision.** It stops. A disciplinary case is visible to the employee, the
+people running it and HR; a grievance to whoever raised it, the handler and
+HR. Neither is visible to the line manager by virtue of being their manager.
+
+**Consequences.** The manager is frequently a party to the matter — the person
+who reported the conduct, or the person complained about. A procedure whose
+other side can read the file is not one anyone should rely on. Managers who
+genuinely need access are granted a discipline or grievance permission
+explicitly, which is auditable, rather than acquiring it by org chart.
+
+---
+
+## ADR-027 — Statistics carry their caveats as data
+
+**Context.** A lost-time injury frequency rate computed over a small number of
+hours is arithmetically correct and practically meaningless, and it will be
+compared against an industry benchmark built on millions of hours.
+
+**Decision.** `hse_statistics` returns a `note` column alongside each measure,
+and the interface renders it. The near-miss count carries a note saying a high
+figure usually indicates good reporting; the frequency rate carries one saying
+it is indicative only when numbers are small.
+
+**Consequences.** The caveat travels with the number into every screen, export
+and report, rather than living in a footnote somebody removes. It also stops
+the near-miss count reading as bad news, which is how reporting gets quietly
+discouraged.
