@@ -4,6 +4,51 @@ All notable changes must be recorded.
 
 ## Unreleased
 
+### Phase 4 — Payroll (2026-07-28)
+
+**Added**
+
+- Eight migrations (27–34): effective-dated `employee_compensation` with a
+  history guard, bank accounts and statutory details; payroll groups,
+  periods, earning and deduction types; **`statutory_rule_sets` + `tax_bands`
+  holding every tax band, rate, ceiling and threshold as approved,
+  effective-dated data with a source reference**; benefits, loans with
+  atomic repayment schedules and append-only repayments; payroll runs,
+  versions, frozen employee snapshots, earning/deduction/employer-contribution
+  lines, source links, exceptions, approvals, payslips, bank batches and
+  accounting journals; RLS on all Phase 4 tables plus `payroll.export` and
+  `payslips.read_own`.
+- `calculate_payroll_run` — proration, recurring items, approved overtime
+  from Phase 3, statutory rules evaluated in kind order (social security →
+  pension → income tax → levy) honouring `reduces_taxable`, loan instalments,
+  YTD accumulation and seven anomaly checks.
+- `transition_payroll_run` — the draft→calculated→submitted→approved→locked→
+  paid lifecycle with separation of duties (the submitter cannot approve) and
+  a reason-gated, version-preserving reopen.
+- `generate_payslips` / `publish_payslips` / `generate_bank_batch` /
+  `generate_payroll_journal` / `reconcile_payroll_run`.
+- UI: `/payroll` run list, `/payroll/[id]` processing workspace,
+  `/payroll/configuration`, `/payroll/loans`, `/my/payslips` with a printable
+  payslip, and `/employees/[id]/payroll`.
+- Tests: pgTAP suites 10–12 (76 new assertions, 236 total across 12 suites),
+  `tests/unit/payroll-math.test.ts` (41 unit tests reproducing the engine's
+  arithmetic independently), and `scripts/verify-live6.mjs`.
+- Docs 41–46: implementation report, payroll configuration, processing,
+  outputs and loans/benefits guides, live-verification report. ADRs 015–018.
+  Risks R-020, R-021.
+
+**Fixed**
+
+- Statutory contributions flagged `reduces_taxable` were computed after
+  taxable pay was fixed, so income tax was charged on an unreduced base.
+- The generated accounting journal did not balance: employer contributions
+  were debited as expense with no matching liability credit.
+- `payroll_employee_snapshots.ytd_tax` was never written, so every payslip
+  reported zero year-to-date tax (migration 34).
+- Tax bands behind a locked payroll run could be edited by a user holding
+  `payroll.configure` without `payroll.read`, because the application guard
+  read an RLS-gated table and saw nothing to protect (migration 33).
+
 ### Phase 3 — Leave, attendance, shifts, rosters, absence, overtime (2026-07-27)
 
 **Added**

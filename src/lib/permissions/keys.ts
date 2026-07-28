@@ -50,6 +50,8 @@ export const PERMISSIONS = {
   PAYROLL_APPROVE: "payroll.approve",
   PAYROLL_REOPEN: "payroll.reopen",
   PAYROLL_CONFIGURE: "payroll.configure",
+  PAYROLL_EXPORT: "payroll.export",
+  PAYSLIPS_READ_OWN: "payslips.read_own",
   RECRUITMENT_READ: "recruitment.read",
   RECRUITMENT_MANAGE: "recruitment.manage",
   PERFORMANCE_READ: "performance.read",

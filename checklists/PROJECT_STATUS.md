@@ -2,7 +2,7 @@
 
 Allowed states: `Not started`, `In progress`, `Implemented`, `Tested`, `Completed`, `Blocked`.
 
-Last updated: 2026-07-27 (Phase 3 live verification — see docs/32 and docs/33).
+Last updated: 2026-07-28 (Phase 4 payroll live verification — see docs/41 and docs/46).
 
 ## Blockers
 
@@ -80,20 +80,29 @@ Residual items in docs/33 §7. Phase 4 (Payroll) may begin.
 
 ## Phase 4 — Payroll
 
-- [ ] Payroll configuration and periods
-- [ ] Effective-dated rules
-- [ ] Earnings, deductions, and contributions
-- [ ] Source imports
-- [ ] Calculation and snapshots
-- [ ] Exceptions/anomalies
-- [ ] Approval and lock
-- [ ] Controlled reopen
-- [ ] Payslips
-- [ ] Bank file
-- [ ] Accounting journals
-- [ ] Reports and reconciliation
-- [ ] Benefits, loans, and advances
-- [ ] Parallel payroll sign-off
+- [x] Payroll configuration and periods — **Tested** (groups, periods, earning/deduction types)
+- [x] Effective-dated rules — **Tested** (`statutory_rule_sets` + `tax_bands`; no rate in code; provenance and approver required; versions frozen once they price a locked run)
+- [x] Earnings, deductions, and contributions — **Tested**
+- [x] Source imports — **Tested** (approved overtime and loan schedules consumed via `payroll_source_links`; attendance/leave interfaces from Phase 3)
+- [x] Calculation and snapshots — **Tested** (frozen snapshots incl. `rule_versions`; 23 assertions vs an independent hand calculation)
+- [x] Exceptions/anomalies — **Tested** (4 blockers, 4 warnings; blockers stop submission)
+- [x] Approval and lock — **Tested** (separation of duties in SQL; locked results immutable by trigger)
+- [x] Controlled reopen — **Tested** (permission + ≥10-char reason; previous version archived)
+- [x] Payslips — **Tested** (generate → publish; publication gates employee visibility)
+- [x] Bank file — **Tested** (batch total = run net; export gated on `payroll.export` and audited)
+- [x] Accounting journals — **Tested** (balanced double entry incl. employer-contribution liability)
+- [x] Reports and reconciliation — **Tested** (five control checks, all tying on the live run)
+- [x] Benefits, loans, and advances — **Tested** (atomic schedules, self-approval refused, repayment posted once)
+- [ ] Parallel payroll sign-off — **Not started.** Requires authorised statutory rates, a parallel run against the existing process, and written sign-off (R-013, R-020)
+
+Phase 4 exit criteria met on the live development database (2026-07-28):
+236/236 pgTAP assertions, 41/41 unit tests, 141/141 HTTP checks across
+Phases 1–4. The June run was calculated live — 32 employees, net 28,442.52,
+zero exceptions, all five reconciliation checks tying.
+
+**Phase 4 is complete for engineering purposes but must not process real pay
+until the parallel run and professional sign-off are done.** Phase 5 (Talent)
+may begin.
 
 ## Phase 5 — Talent
 

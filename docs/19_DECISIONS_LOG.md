@@ -161,3 +161,73 @@
 - **Reason:**
 - **Consequences:**
 - **Related requirements:**
+
+## ADR-015 — Statutory rates are data, never code
+
+**Context.** Tax bands, contribution rates and ceilings change by law, often
+mid-year, and differ by jurisdiction. Any figure compiled into the
+application becomes a deployment to change and an invisible assumption.
+
+**Decision.** All statutory parameters live in `statutory_rule_sets` and
+`tax_bands` as effective-dated rows. Each version carries `source_reference`
+(where the figures came from) and `approved_by`/`approved_at`. The engine
+resolves rules by period end date. No rate, band, ceiling or threshold
+appears in SQL function bodies or TypeScript.
+
+**Consequences.** A rate change is a configuration action with provenance, not
+a release. Historical runs keep their rules. The system ships with no legal
+rates at all, so a deployment cannot accidentally pay someone using
+developer placeholders — the seed is explicit that its figures are fictional.
+
+---
+
+## ADR-016 — Payroll results are frozen snapshots, not live joins
+
+**Context.** A payslip must still be explainable years later, after the
+employee has changed grade, bank, department and name.
+
+**Decision.** `payroll_employee_snapshots` copies the employee facts that
+affect or explain pay at calculation time — name, employee number, grade,
+department, cost centre, masked bank account, tax number, basic salary,
+proration — and stores the resolved statutory rule versions and their results
+in a `rule_versions` JSON column. Payslips render from the snapshot, never
+from a join to current master data.
+
+**Consequences.** Storage cost per run is higher. In exchange, reprinting a
+payslip cannot produce a different document than the one originally issued,
+and an auditor can see which rule version produced each figure without
+reconstructing history.
+
+---
+
+## ADR-017 — Separation of duties enforced in the database
+
+**Context.** "The preparer cannot approve" is a control that must hold
+regardless of entry point — UI, API, direct SQL, or a future integration.
+
+**Decision.** `transition_payroll_run` compares the approving user against
+`submitted_by` and raises `42501` when they match, and `decide_employee_loan`
+does the same against the requester. Permission checks alone are not
+sufficient, because one person can legitimately hold both `payroll.process`
+and `payroll.approve`.
+
+**Consequences.** A single-person payroll team cannot complete a run without a
+second authorised person. This is intentional; the alternative is a control
+that exists only in the interface.
+
+---
+
+## ADR-018 — Locking consumes sources; reopening releases only what is safe
+
+**Context.** Overtime and loan instalments must be paid exactly once, but a
+run may legitimately need reopening.
+
+**Decision.** Locking marks overtime `locked_by_payroll` and loan schedule
+rows `paid`, writing `loan_repayments` with an idempotency key. Reopening
+releases overtime (it has not left the business) but leaves loan repayments
+posted (they have reduced a real balance). Reversing a repayment is a
+deliberate correction, not a side effect of reopening.
+
+**Consequences.** Reopen-and-recalculate is safe for the common case
+(a late allowance, a wrong salary) without silently unwinding financial
+postings.

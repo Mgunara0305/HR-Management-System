@@ -27,7 +27,10 @@ export type NavIconName =
   | "palm"
   | "clock"
   | "clipboard-check"
-  | "chart";
+  | "chart"
+  | "wallet"
+  | "receipt"
+  | "coins";
 
 export interface NavItem {
   title: string;
@@ -118,10 +121,34 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: "Payroll",
+    items: [
+      {
+        title: "Payroll runs",
+        href: "/payroll",
+        icon: "wallet",
+        permission: PERMISSIONS.PAYROLL_READ,
+      },
+      {
+        title: "Payroll configuration",
+        href: "/payroll/configuration",
+        icon: "coins",
+        permission: PERMISSIONS.PAYROLL_CONFIGURE,
+      },
+      {
+        title: "Loans & advances",
+        href: "/payroll/loans",
+        icon: "coins",
+        permission: PERMISSIONS.LOANS_READ,
+      },
+    ],
+  },
+  {
     title: "Self-service",
     items: [
       { title: "My profile", href: "/my/profile", icon: "user-circle" },
       { title: "My team", href: "/my/team", icon: "team" },
+      { title: "My payslips", href: "/my/payslips", icon: "receipt" },
     ],
   },
   {

@@ -124,3 +124,47 @@ export type OvertimeRecordRow = Tables<"overtime_records">;
 export type ToilLedgerRow = Tables<"time_off_in_lieu_ledger">;
 export type AttendanceImportJobRow = Tables<"attendance_import_jobs">;
 export type AttendanceImportRowRow = Tables<"attendance_import_rows">;
+
+// Payroll master (Phase 4)
+export type EmployeeCompensationRow = Tables<"employee_compensation">;
+export type EmployeeBankAccountRow = Tables<"employee_bank_accounts">;
+export type EmployeeStatutoryDetailRow = Tables<"employee_statutory_details">;
+
+// Payroll configuration (Phase 4)
+export type PayrollGroupRow = Tables<"payroll_groups">;
+export type EmployeePayrollAssignmentRow = Tables<"employee_payroll_assignments">;
+export type PayrollPeriodRow = Tables<"payroll_periods">;
+export type EarningTypeRow = Tables<"earning_types">;
+export type DeductionTypeRow = Tables<"deduction_types">;
+export type StatutoryRuleSetRow = Tables<"statutory_rule_sets">;
+export type TaxBandRow = Tables<"tax_bands">;
+export type StatutoryRuleAssignmentRow = Tables<"statutory_rule_assignments">;
+export type ExchangeRateRow = Tables<"exchange_rates">;
+export type RecurringEarningRow = Tables<"employee_recurring_earnings">;
+export type RecurringDeductionRow = Tables<"employee_recurring_deductions">;
+
+// Benefits and loans (Phase 4)
+export type BenefitTypeRow = Tables<"benefit_types">;
+export type BenefitPlanRow = Tables<"benefit_plans">;
+export type EmployeeBenefitRow = Tables<"employee_benefits">;
+export type LoanTypeRow = Tables<"loan_types">;
+export type EmployeeLoanRow = Tables<"employee_loans">;
+export type LoanScheduleRow = Tables<"loan_repayment_schedules">;
+export type LoanRepaymentRow = Tables<"loan_repayments">;
+export type SalaryAdvanceRow = Tables<"salary_advance_requests">;
+
+// Payroll runs and outputs (Phase 4)
+export type PayrollRunRow = Tables<"payroll_runs">;
+export type PayrollRunVersionRow = Tables<"payroll_run_versions">;
+export type PayrollSnapshotRow = Tables<"payroll_employee_snapshots">;
+export type PayrollEarningRow = Tables<"payroll_earnings">;
+export type PayrollDeductionRow = Tables<"payroll_deductions">;
+export type PayrollEmployerContributionRow = Tables<"payroll_employer_contributions">;
+export type PayrollSourceLinkRow = Tables<"payroll_source_links">;
+export type PayrollExceptionRow = Tables<"payroll_exceptions">;
+export type PayrollApprovalRow = Tables<"payroll_approvals">;
+export type PayslipRow = Tables<"payslips">;
+export type BankPaymentBatchRow = Tables<"bank_payment_batches">;
+export type BankPaymentItemRow = Tables<"bank_payment_items">;
+export type AccountingJournalRow = Tables<"accounting_journals">;
+export type AccountingJournalLineRow = Tables<"accounting_journal_lines">;

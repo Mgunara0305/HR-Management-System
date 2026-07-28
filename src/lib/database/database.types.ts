@@ -174,6 +174,108 @@ export type Database = {
           },
         ]
       }
+      accounting_journal_lines: {
+        Row: {
+          cost_centre_id: string | null
+          credit: number
+          debit: number
+          description: string
+          gl_account: string
+          id: string
+          journal_id: string
+          line_no: number
+        }
+        Insert: {
+          cost_centre_id?: string | null
+          credit?: number
+          debit?: number
+          description: string
+          gl_account: string
+          id?: string
+          journal_id: string
+          line_no: number
+        }
+        Update: {
+          cost_centre_id?: string | null
+          credit?: number
+          debit?: number
+          description?: string
+          gl_account?: string
+          id?: string
+          journal_id?: string
+          line_no?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounting_journal_lines_cost_centre_id_fkey"
+            columns: ["cost_centre_id"]
+            isOneToOne: false
+            referencedRelation: "cost_centres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accounting_journal_lines_journal_id_fkey"
+            columns: ["journal_id"]
+            isOneToOne: false
+            referencedRelation: "accounting_journals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      accounting_journals: {
+        Row: {
+          company_id: string
+          created_at: string
+          generated_by: string | null
+          id: string
+          journal_date: string
+          reference: string
+          run_id: string
+          status: string
+          total_credit: number
+          total_debit: number
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          generated_by?: string | null
+          id?: string
+          journal_date: string
+          reference: string
+          run_id: string
+          status?: string
+          total_credit?: number
+          total_debit?: number
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          generated_by?: string | null
+          id?: string
+          journal_date?: string
+          reference?: string
+          run_id?: string
+          status?: string
+          total_credit?: number
+          total_debit?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounting_journals_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accounting_journals_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attendance_breaks: {
         Row: {
           break_end: string | null
@@ -558,6 +660,130 @@ export type Database = {
           },
         ]
       }
+      bank_payment_batches: {
+        Row: {
+          company_id: string
+          confirmed_at: string | null
+          currency_code: string
+          format: string
+          generated_at: string
+          generated_by: string | null
+          id: string
+          item_count: number
+          payment_date: string
+          reference: string
+          run_id: string
+          status: string
+          total_amount: number
+        }
+        Insert: {
+          company_id: string
+          confirmed_at?: string | null
+          currency_code?: string
+          format?: string
+          generated_at?: string
+          generated_by?: string | null
+          id?: string
+          item_count?: number
+          payment_date: string
+          reference: string
+          run_id: string
+          status?: string
+          total_amount?: number
+        }
+        Update: {
+          company_id?: string
+          confirmed_at?: string | null
+          currency_code?: string
+          format?: string
+          generated_at?: string
+          generated_by?: string | null
+          id?: string
+          item_count?: number
+          payment_date?: string
+          reference?: string
+          run_id?: string
+          status?: string
+          total_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_payment_batches_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_payment_batches_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bank_payment_items: {
+        Row: {
+          account_name: string
+          account_number: string
+          amount: number
+          bank_name: string | null
+          batch_id: string
+          branch_code: string | null
+          created_at: string
+          employee_id: string
+          id: string
+          reference: string | null
+        }
+        Insert: {
+          account_name: string
+          account_number: string
+          amount: number
+          bank_name?: string | null
+          batch_id: string
+          branch_code?: string | null
+          created_at?: string
+          employee_id: string
+          id?: string
+          reference?: string | null
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          amount?: number
+          bank_name?: string | null
+          batch_id?: string
+          branch_code?: string | null
+          created_at?: string
+          employee_id?: string
+          id?: string
+          reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_payment_items_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "bank_payment_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_payment_items_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "bank_payment_items_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       beneficiaries: {
         Row: {
           benefit_type: string
@@ -608,6 +834,139 @@ export type Database = {
             columns: ["employee_id"]
             isOneToOne: false
             referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      benefit_plans: {
+        Row: {
+          benefit_type_id: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          deduction_type_id: string | null
+          earning_type_id: string | null
+          effective_from: string
+          effective_to: string | null
+          employee_amount: number
+          employee_percent: number | null
+          employer_amount: number
+          employer_percent: number | null
+          id: string
+          is_archived: boolean
+          name: string
+          provider: string | null
+          waiting_period_months: number
+        }
+        Insert: {
+          benefit_type_id: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          deduction_type_id?: string | null
+          earning_type_id?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          employee_amount?: number
+          employee_percent?: number | null
+          employer_amount?: number
+          employer_percent?: number | null
+          id?: string
+          is_archived?: boolean
+          name: string
+          provider?: string | null
+          waiting_period_months?: number
+        }
+        Update: {
+          benefit_type_id?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          deduction_type_id?: string | null
+          earning_type_id?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          employee_amount?: number
+          employee_percent?: number | null
+          employer_amount?: number
+          employer_percent?: number | null
+          id?: string
+          is_archived?: boolean
+          name?: string
+          provider?: string | null
+          waiting_period_months?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "benefit_plans_benefit_type_id_fkey"
+            columns: ["benefit_type_id"]
+            isOneToOne: false
+            referencedRelation: "benefit_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "benefit_plans_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "benefit_plans_deduction_type_id_fkey"
+            columns: ["deduction_type_id"]
+            isOneToOne: false
+            referencedRelation: "deduction_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "benefit_plans_earning_type_id_fkey"
+            columns: ["earning_type_id"]
+            isOneToOne: false
+            referencedRelation: "earning_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      benefit_types: {
+        Row: {
+          category: string
+          code: string
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_archived: boolean
+          name: string
+        }
+        Insert: {
+          category?: string
+          code: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_archived?: boolean
+          name: string
+        }
+        Update: {
+          category?: string
+          code?: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_archived?: boolean
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "benefit_types_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -856,6 +1215,62 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "cost_centres_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      deduction_types: {
+        Row: {
+          category: string
+          code: string
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          employer_matched: boolean
+          gl_account: string | null
+          id: string
+          is_archived: boolean
+          is_system: boolean
+          name: string
+          priority: number
+          reduces_taxable: boolean
+        }
+        Insert: {
+          category?: string
+          code: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          employer_matched?: boolean
+          gl_account?: string | null
+          id?: string
+          is_archived?: boolean
+          is_system?: boolean
+          name: string
+          priority?: number
+          reduces_taxable?: boolean
+        }
+        Update: {
+          category?: string
+          code?: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          employer_matched?: boolean
+          gl_account?: string | null
+          id?: string
+          is_archived?: boolean
+          is_system?: boolean
+          name?: string
+          priority?: number
+          reduces_taxable?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deduction_types_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
@@ -1297,6 +1712,71 @@ export type Database = {
           },
         ]
       }
+      earning_types: {
+        Row: {
+          affects_pension: boolean
+          affects_social_security: boolean
+          category: string
+          code: string
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          gl_account: string | null
+          id: string
+          is_archived: boolean
+          is_recurring_default: boolean
+          is_taxable: boolean
+          name: string
+          prorate_on_partial_period: boolean
+          sort_order: number
+          taxable_portion: number
+        }
+        Insert: {
+          affects_pension?: boolean
+          affects_social_security?: boolean
+          category?: string
+          code: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          gl_account?: string | null
+          id?: string
+          is_archived?: boolean
+          is_recurring_default?: boolean
+          is_taxable?: boolean
+          name: string
+          prorate_on_partial_period?: boolean
+          sort_order?: number
+          taxable_portion?: number
+        }
+        Update: {
+          affects_pension?: boolean
+          affects_social_security?: boolean
+          category?: string
+          code?: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          gl_account?: string | null
+          id?: string
+          is_archived?: boolean
+          is_recurring_default?: boolean
+          is_taxable?: boolean
+          name?: string
+          prorate_on_partial_period?: boolean
+          sort_order?: number
+          taxable_portion?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "earning_types_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       emergency_contacts: {
         Row: {
           alt_phone: string | null
@@ -1589,6 +2069,174 @@ export type Database = {
           },
         ]
       }
+      employee_bank_accounts: {
+        Row: {
+          account_name: string
+          account_number: string
+          account_type: string
+          bank_name: string
+          branch_code: string | null
+          branch_name: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          employee_id: string
+          id: string
+          is_archived: boolean
+          is_primary: boolean
+          is_verified: boolean
+          split_percent: number | null
+          swift_code: string | null
+          updated_at: string
+          updated_by: string | null
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          account_name: string
+          account_number: string
+          account_type?: string
+          bank_name: string
+          branch_code?: string | null
+          branch_name?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          employee_id: string
+          id?: string
+          is_archived?: boolean
+          is_primary?: boolean
+          is_verified?: boolean
+          split_percent?: number | null
+          swift_code?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          account_type?: string
+          bank_name?: string
+          branch_code?: string | null
+          branch_name?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          employee_id?: string
+          id?: string
+          is_archived?: boolean
+          is_primary?: boolean
+          is_verified?: boolean
+          split_percent?: number | null
+          swift_code?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_bank_accounts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_bank_accounts_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_bank_accounts_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_benefits: {
+        Row: {
+          benefit_plan_id: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          dependants_count: number
+          effective_from: string
+          effective_to: string | null
+          employee_amount_override: number | null
+          employee_id: string
+          employer_amount_override: number | null
+          id: string
+          status: string
+        }
+        Insert: {
+          benefit_plan_id: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          dependants_count?: number
+          effective_from?: string
+          effective_to?: string | null
+          employee_amount_override?: number | null
+          employee_id: string
+          employer_amount_override?: number | null
+          id?: string
+          status?: string
+        }
+        Update: {
+          benefit_plan_id?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          dependants_count?: number
+          effective_from?: string
+          effective_to?: string | null
+          employee_amount_override?: number | null
+          employee_id?: string
+          employer_amount_override?: number | null
+          id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_benefits_benefit_plan_id_fkey"
+            columns: ["benefit_plan_id"]
+            isOneToOne: false
+            referencedRelation: "benefit_plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_benefits_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_benefits_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_benefits_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employee_calendar_assignments: {
         Row: {
           calendar_id: string
@@ -1740,6 +2388,79 @@ export type Database = {
             columns: ["requested_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_compensation: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          basic_salary: number
+          change_reason: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          effective_from: string
+          effective_to: string | null
+          employee_id: string
+          hourly_divisor: number | null
+          id: string
+          pay_frequency: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          basic_salary: number
+          change_reason?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          effective_from: string
+          effective_to?: string | null
+          employee_id: string
+          hourly_divisor?: number | null
+          id?: string
+          pay_frequency?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          basic_salary?: number
+          change_reason?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          effective_from?: string
+          effective_to?: string | null
+          employee_id?: string
+          hourly_divisor?: number | null
+          id?: string
+          pay_frequency?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_compensation_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_compensation_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_compensation_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
             referencedColumns: ["id"]
           },
         ]
@@ -2112,6 +2833,143 @@ export type Database = {
           },
         ]
       }
+      employee_loans: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          balance: number
+          company_id: string
+          created_at: string
+          currency_code: string
+          decision_note: string | null
+          document_id: string | null
+          employee_id: string
+          end_date: string | null
+          guarantor_contact: string | null
+          guarantor_name: string | null
+          id: string
+          instalment_amount: number
+          interest_method: string
+          interest_rate_percent: number
+          loan_type_id: string
+          principal: number
+          purpose: string | null
+          reference: string
+          requested_by: string
+          start_date: string
+          status: string
+          term_months: number
+          total_repayable: number
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          balance?: number
+          company_id: string
+          created_at?: string
+          currency_code?: string
+          decision_note?: string | null
+          document_id?: string | null
+          employee_id: string
+          end_date?: string | null
+          guarantor_contact?: string | null
+          guarantor_name?: string | null
+          id?: string
+          instalment_amount: number
+          interest_method?: string
+          interest_rate_percent?: number
+          loan_type_id: string
+          principal: number
+          purpose?: string | null
+          reference: string
+          requested_by: string
+          start_date: string
+          status?: string
+          term_months: number
+          total_repayable: number
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          balance?: number
+          company_id?: string
+          created_at?: string
+          currency_code?: string
+          decision_note?: string | null
+          document_id?: string | null
+          employee_id?: string
+          end_date?: string | null
+          guarantor_contact?: string | null
+          guarantor_name?: string | null
+          id?: string
+          instalment_amount?: number
+          interest_method?: string
+          interest_rate_percent?: number
+          loan_type_id?: string
+          principal?: number
+          purpose?: string | null
+          reference?: string
+          requested_by?: string
+          start_date?: string
+          status?: string
+          term_months?: number
+          total_repayable?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_loans_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_loans_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_loans_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_loans_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_loans_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_loans_loan_type_id_fkey"
+            columns: ["loan_type_id"]
+            isOneToOne: false
+            referencedRelation: "loan_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_loans_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employee_notes: {
         Row: {
           author_id: string
@@ -2173,6 +3031,58 @@ export type Database = {
             columns: ["employee_id"]
             isOneToOne: false
             referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_payroll_assignments: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          effective_to: string | null
+          employee_id: string
+          id: string
+          payroll_group_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          employee_id: string
+          id?: string
+          payroll_group_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          employee_id?: string
+          id?: string
+          payroll_group_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_payroll_assignments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_payroll_assignments_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_payroll_assignments_payroll_group_id_fkey"
+            columns: ["payroll_group_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_groups"
             referencedColumns: ["id"]
           },
         ]
@@ -2244,6 +3154,154 @@ export type Database = {
           },
         ]
       }
+      employee_recurring_deductions: {
+        Row: {
+          amount: number | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          deduction_type_id: string
+          effective_from: string
+          effective_to: string | null
+          employee_id: string
+          id: string
+          note: string | null
+          percent_of_basic: number | null
+        }
+        Insert: {
+          amount?: number | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          deduction_type_id: string
+          effective_from?: string
+          effective_to?: string | null
+          employee_id: string
+          id?: string
+          note?: string | null
+          percent_of_basic?: number | null
+        }
+        Update: {
+          amount?: number | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          deduction_type_id?: string
+          effective_from?: string
+          effective_to?: string | null
+          employee_id?: string
+          id?: string
+          note?: string | null
+          percent_of_basic?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_recurring_deductions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_recurring_deductions_deduction_type_id_fkey"
+            columns: ["deduction_type_id"]
+            isOneToOne: false
+            referencedRelation: "deduction_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_recurring_deductions_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_recurring_deductions_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_recurring_earnings: {
+        Row: {
+          amount: number | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          earning_type_id: string
+          effective_from: string
+          effective_to: string | null
+          employee_id: string
+          id: string
+          note: string | null
+          percent_of_basic: number | null
+        }
+        Insert: {
+          amount?: number | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          earning_type_id: string
+          effective_from?: string
+          effective_to?: string | null
+          employee_id: string
+          id?: string
+          note?: string | null
+          percent_of_basic?: number | null
+        }
+        Update: {
+          amount?: number | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          earning_type_id?: string
+          effective_from?: string
+          effective_to?: string | null
+          employee_id?: string
+          id?: string
+          note?: string | null
+          percent_of_basic?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_recurring_earnings_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_recurring_earnings_earning_type_id_fkey"
+            columns: ["earning_type_id"]
+            isOneToOne: false
+            referencedRelation: "earning_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_recurring_earnings_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_recurring_earnings_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employee_skills: {
         Row: {
           created_at: string
@@ -2289,6 +3347,79 @@ export type Database = {
             columns: ["skill_id"]
             isOneToOne: false
             referencedRelation: "skills"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employee_statutory_details: {
+        Row: {
+          company_id: string
+          employee_id: string
+          medical_aid_number: string | null
+          medical_aid_scheme: string | null
+          pension_number: string | null
+          pension_scheme: string | null
+          social_security_number: string | null
+          tax_directive_rate: number | null
+          tax_number: string | null
+          tax_status: string
+          union_member: boolean
+          union_name: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          company_id: string
+          employee_id: string
+          medical_aid_number?: string | null
+          medical_aid_scheme?: string | null
+          pension_number?: string | null
+          pension_scheme?: string | null
+          social_security_number?: string | null
+          tax_directive_rate?: number | null
+          tax_number?: string | null
+          tax_status?: string
+          union_member?: boolean
+          union_name?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          company_id?: string
+          employee_id?: string
+          medical_aid_number?: string | null
+          medical_aid_scheme?: string | null
+          pension_number?: string | null
+          pension_scheme?: string | null
+          social_security_number?: string | null
+          tax_directive_rate?: number | null
+          tax_number?: string | null
+          tax_status?: string
+          union_member?: boolean
+          union_name?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_statutory_details_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_statutory_details_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: true
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_statutory_details_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: true
+            referencedRelation: "employees"
             referencedColumns: ["id"]
           },
         ]
@@ -2440,6 +3571,53 @@ export type Database = {
             columns: ["working_calendar_id"]
             isOneToOne: false
             referencedRelation: "working_calendars"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exchange_rates: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          effective_to: string | null
+          from_currency: string
+          id: string
+          rate: number
+          source: string | null
+          to_currency: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          effective_from: string
+          effective_to?: string | null
+          from_currency: string
+          id?: string
+          rate: number
+          source?: string | null
+          to_currency: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          from_currency?: string
+          id?: string
+          rate?: number
+          source?: string | null
+          to_currency?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exchange_rates_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -3662,6 +4840,183 @@ export type Database = {
           },
         ]
       }
+      loan_repayment_schedules: {
+        Row: {
+          due_date: string
+          id: string
+          instalment_no: number
+          interest_due: number
+          loan_id: string
+          principal_due: number
+          status: string
+          total_due: number
+        }
+        Insert: {
+          due_date: string
+          id?: string
+          instalment_no: number
+          interest_due?: number
+          loan_id: string
+          principal_due?: number
+          status?: string
+          total_due: number
+        }
+        Update: {
+          due_date?: string
+          id?: string
+          instalment_no?: number
+          interest_due?: number
+          loan_id?: string
+          principal_due?: number
+          status?: string
+          total_due?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loan_repayment_schedules_loan_id_fkey"
+            columns: ["loan_id"]
+            isOneToOne: false
+            referencedRelation: "employee_loans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loan_repayments: {
+        Row: {
+          amount: number
+          balance_after: number
+          created_at: string
+          created_by: string | null
+          id: string
+          idempotency_key: string
+          interest_part: number
+          loan_id: string
+          paid_on: string
+          payroll_run_id: string | null
+          principal_part: number
+          schedule_id: string | null
+          source: string
+        }
+        Insert: {
+          amount: number
+          balance_after: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          idempotency_key: string
+          interest_part?: number
+          loan_id: string
+          paid_on?: string
+          payroll_run_id?: string | null
+          principal_part?: number
+          schedule_id?: string | null
+          source?: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          idempotency_key?: string
+          interest_part?: number
+          loan_id?: string
+          paid_on?: string
+          payroll_run_id?: string | null
+          principal_part?: number
+          schedule_id?: string | null
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_loan_repayments_run"
+            columns: ["payroll_run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loan_repayments_loan_id_fkey"
+            columns: ["loan_id"]
+            isOneToOne: false
+            referencedRelation: "employee_loans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loan_repayments_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "loan_repayment_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loan_types: {
+        Row: {
+          code: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          deduction_type_id: string | null
+          id: string
+          interest_method: string
+          interest_rate_percent: number
+          is_archived: boolean
+          max_amount: number | null
+          max_percent_of_net: number
+          max_term_months: number | null
+          name: string
+          requires_guarantor: boolean
+        }
+        Insert: {
+          code: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          deduction_type_id?: string | null
+          id?: string
+          interest_method?: string
+          interest_rate_percent?: number
+          is_archived?: boolean
+          max_amount?: number | null
+          max_percent_of_net?: number
+          max_term_months?: number | null
+          name: string
+          requires_guarantor?: boolean
+        }
+        Update: {
+          code?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          deduction_type_id?: string | null
+          id?: string
+          interest_method?: string
+          interest_rate_percent?: number
+          is_archived?: boolean
+          max_amount?: number | null
+          max_percent_of_net?: number
+          max_term_months?: number | null
+          name?: string
+          requires_guarantor?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loan_types_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loan_types_deduction_type_id_fkey"
+            columns: ["deduction_type_id"]
+            isOneToOne: false
+            referencedRelation: "deduction_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       locations: {
         Row: {
           address: string | null
@@ -4243,6 +5598,960 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_approvals: {
+        Row: {
+          acted_at: string
+          action: string
+          actor_id: string
+          comment: string | null
+          id: string
+          run_id: string
+          stage: string
+          totals: Json | null
+        }
+        Insert: {
+          acted_at?: string
+          action: string
+          actor_id: string
+          comment?: string | null
+          id?: string
+          run_id: string
+          stage: string
+          totals?: Json | null
+        }
+        Update: {
+          acted_at?: string
+          action?: string
+          actor_id?: string
+          comment?: string | null
+          id?: string
+          run_id?: string
+          stage?: string
+          totals?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_approvals_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_approvals_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_deductions: {
+        Row: {
+          amount: number
+          basis_amount: number | null
+          code: string
+          created_at: string
+          currency_code: string
+          deduction_type_id: string
+          description: string
+          id: string
+          rule_set_id: string | null
+          run_id: string
+          snapshot_id: string
+          source_id: string | null
+          source_type: string | null
+        }
+        Insert: {
+          amount: number
+          basis_amount?: number | null
+          code: string
+          created_at?: string
+          currency_code?: string
+          deduction_type_id: string
+          description: string
+          id?: string
+          rule_set_id?: string | null
+          run_id: string
+          snapshot_id: string
+          source_id?: string | null
+          source_type?: string | null
+        }
+        Update: {
+          amount?: number
+          basis_amount?: number | null
+          code?: string
+          created_at?: string
+          currency_code?: string
+          deduction_type_id?: string
+          description?: string
+          id?: string
+          rule_set_id?: string | null
+          run_id?: string
+          snapshot_id?: string
+          source_id?: string | null
+          source_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_deductions_deduction_type_id_fkey"
+            columns: ["deduction_type_id"]
+            isOneToOne: false
+            referencedRelation: "deduction_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_deductions_rule_set_id_fkey"
+            columns: ["rule_set_id"]
+            isOneToOne: false
+            referencedRelation: "statutory_rule_sets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_deductions_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_deductions_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_employee_snapshots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_earnings: {
+        Row: {
+          amount: number
+          code: string
+          created_at: string
+          currency_code: string
+          description: string
+          earning_type_id: string
+          id: string
+          quantity: number | null
+          rate: number | null
+          run_id: string
+          snapshot_id: string
+          source_id: string | null
+          source_type: string | null
+          taxable_amount: number
+        }
+        Insert: {
+          amount: number
+          code: string
+          created_at?: string
+          currency_code?: string
+          description: string
+          earning_type_id: string
+          id?: string
+          quantity?: number | null
+          rate?: number | null
+          run_id: string
+          snapshot_id: string
+          source_id?: string | null
+          source_type?: string | null
+          taxable_amount?: number
+        }
+        Update: {
+          amount?: number
+          code?: string
+          created_at?: string
+          currency_code?: string
+          description?: string
+          earning_type_id?: string
+          id?: string
+          quantity?: number | null
+          rate?: number | null
+          run_id?: string
+          snapshot_id?: string
+          source_id?: string | null
+          source_type?: string | null
+          taxable_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_earnings_earning_type_id_fkey"
+            columns: ["earning_type_id"]
+            isOneToOne: false
+            referencedRelation: "earning_types"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_earnings_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_earnings_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_employee_snapshots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_employee_snapshots: {
+        Row: {
+          bank_account_id: string | null
+          bank_account_masked: string | null
+          bank_name: string | null
+          basic_salary: number
+          branch_id: string | null
+          calculation_notes: Json
+          company_id: string
+          compensation_id: string | null
+          cost_centre_id: string | null
+          cost_to_company: number
+          created_at: string
+          currency_code: string
+          days_in_period: number | null
+          days_worked: number | null
+          department_id: string | null
+          employee_id: string
+          employee_number: string | null
+          full_name: string
+          gross: number
+          id: string
+          job_title: string | null
+          net_pay: number
+          proration_factor: number
+          rule_versions: Json
+          run_id: string
+          tax_number: string | null
+          tax_status: string | null
+          taxable_gross: number
+          total_deductions: number
+          total_employer: number
+          unpaid_days: number
+          ytd_gross: number
+          ytd_net: number
+          ytd_tax: number
+          ytd_taxable: number
+        }
+        Insert: {
+          bank_account_id?: string | null
+          bank_account_masked?: string | null
+          bank_name?: string | null
+          basic_salary?: number
+          branch_id?: string | null
+          calculation_notes?: Json
+          company_id: string
+          compensation_id?: string | null
+          cost_centre_id?: string | null
+          cost_to_company?: number
+          created_at?: string
+          currency_code?: string
+          days_in_period?: number | null
+          days_worked?: number | null
+          department_id?: string | null
+          employee_id: string
+          employee_number?: string | null
+          full_name: string
+          gross?: number
+          id?: string
+          job_title?: string | null
+          net_pay?: number
+          proration_factor?: number
+          rule_versions?: Json
+          run_id: string
+          tax_number?: string | null
+          tax_status?: string | null
+          taxable_gross?: number
+          total_deductions?: number
+          total_employer?: number
+          unpaid_days?: number
+          ytd_gross?: number
+          ytd_net?: number
+          ytd_tax?: number
+          ytd_taxable?: number
+        }
+        Update: {
+          bank_account_id?: string | null
+          bank_account_masked?: string | null
+          bank_name?: string | null
+          basic_salary?: number
+          branch_id?: string | null
+          calculation_notes?: Json
+          company_id?: string
+          compensation_id?: string | null
+          cost_centre_id?: string | null
+          cost_to_company?: number
+          created_at?: string
+          currency_code?: string
+          days_in_period?: number | null
+          days_worked?: number | null
+          department_id?: string | null
+          employee_id?: string
+          employee_number?: string | null
+          full_name?: string
+          gross?: number
+          id?: string
+          job_title?: string | null
+          net_pay?: number
+          proration_factor?: number
+          rule_versions?: Json
+          run_id?: string
+          tax_number?: string | null
+          tax_status?: string | null
+          taxable_gross?: number
+          total_deductions?: number
+          total_employer?: number
+          unpaid_days?: number
+          ytd_gross?: number
+          ytd_net?: number
+          ytd_tax?: number
+          ytd_taxable?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_employee_snapshots_bank_account_id_fkey"
+            columns: ["bank_account_id"]
+            isOneToOne: false
+            referencedRelation: "employee_bank_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_employee_snapshots_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_employee_snapshots_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_employee_snapshots_compensation_id_fkey"
+            columns: ["compensation_id"]
+            isOneToOne: false
+            referencedRelation: "employee_compensation"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_employee_snapshots_cost_centre_id_fkey"
+            columns: ["cost_centre_id"]
+            isOneToOne: false
+            referencedRelation: "cost_centres"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_employee_snapshots_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_employee_snapshots_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "payroll_employee_snapshots_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_employee_snapshots_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_employer_contributions: {
+        Row: {
+          amount: number
+          basis_amount: number | null
+          code: string
+          created_at: string
+          currency_code: string
+          description: string
+          id: string
+          rule_set_id: string | null
+          run_id: string
+          snapshot_id: string
+        }
+        Insert: {
+          amount: number
+          basis_amount?: number | null
+          code: string
+          created_at?: string
+          currency_code?: string
+          description: string
+          id?: string
+          rule_set_id?: string | null
+          run_id: string
+          snapshot_id: string
+        }
+        Update: {
+          amount?: number
+          basis_amount?: number | null
+          code?: string
+          created_at?: string
+          currency_code?: string
+          description?: string
+          id?: string
+          rule_set_id?: string | null
+          run_id?: string
+          snapshot_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_employer_contributions_rule_set_id_fkey"
+            columns: ["rule_set_id"]
+            isOneToOne: false
+            referencedRelation: "statutory_rule_sets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_employer_contributions_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_employer_contributions_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_employee_snapshots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_exceptions: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          code: string
+          created_at: string
+          detail: Json
+          employee_id: string | null
+          id: string
+          message: string
+          note: string | null
+          run_id: string
+          severity: string
+          snapshot_id: string | null
+          status: string
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          code: string
+          created_at?: string
+          detail?: Json
+          employee_id?: string | null
+          id?: string
+          message: string
+          note?: string | null
+          run_id: string
+          severity?: string
+          snapshot_id?: string | null
+          status?: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          code?: string
+          created_at?: string
+          detail?: Json
+          employee_id?: string | null
+          id?: string
+          message?: string
+          note?: string | null
+          run_id?: string
+          severity?: string
+          snapshot_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_exceptions_acknowledged_by_fkey"
+            columns: ["acknowledged_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_exceptions_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "payroll_exceptions_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_exceptions_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_exceptions_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_employee_snapshots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_groups: {
+        Row: {
+          code: string
+          company_id: string
+          cost_centre_id: string | null
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          frequency: string
+          hourly_divisor: number
+          id: string
+          is_archived: boolean
+          name: string
+          payslip_footer: string | null
+          period_days: number
+          rounding_dp: number
+          rounding_mode: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          code: string
+          company_id: string
+          cost_centre_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          frequency?: string
+          hourly_divisor?: number
+          id?: string
+          is_archived?: boolean
+          name: string
+          payslip_footer?: string | null
+          period_days?: number
+          rounding_dp?: number
+          rounding_mode?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          code?: string
+          company_id?: string
+          cost_centre_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          frequency?: string
+          hourly_divisor?: number
+          id?: string
+          is_archived?: boolean
+          name?: string
+          payslip_footer?: string | null
+          period_days?: number
+          rounding_dp?: number
+          rounding_mode?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_groups_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_groups_cost_centre_id_fkey"
+            columns: ["cost_centre_id"]
+            isOneToOne: false
+            referencedRelation: "cost_centres"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_periods: {
+        Row: {
+          code: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          payment_date: string
+          payroll_group_id: string
+          period_end: string
+          period_start: string
+          status: string
+          tax_year: number
+        }
+        Insert: {
+          code: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          payment_date: string
+          payroll_group_id: string
+          period_end: string
+          period_start: string
+          status?: string
+          tax_year: number
+        }
+        Update: {
+          code?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          payment_date?: string
+          payroll_group_id?: string
+          period_end?: string
+          period_start?: string
+          status?: string
+          tax_year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_periods_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_periods_payroll_group_id_fkey"
+            columns: ["payroll_group_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_run_versions: {
+        Row: {
+          approved_by: string | null
+          created_at: string
+          id: string
+          reason: string | null
+          reopened_by: string | null
+          run_id: string
+          status_at_close: string
+          totals: Json
+          version: number
+        }
+        Insert: {
+          approved_by?: string | null
+          created_at?: string
+          id?: string
+          reason?: string | null
+          reopened_by?: string | null
+          run_id: string
+          status_at_close: string
+          totals: Json
+          version: number
+        }
+        Update: {
+          approved_by?: string | null
+          created_at?: string
+          id?: string
+          reason?: string | null
+          reopened_by?: string | null
+          run_id?: string
+          status_at_close?: string
+          totals?: Json
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_run_versions_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_runs: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          calculated_at: string | null
+          calculated_by: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          employee_count: number
+          id: string
+          locked_at: string | null
+          locked_by: string | null
+          notes: string | null
+          paid_at: string | null
+          payment_reference: string | null
+          payroll_group_id: string
+          period_id: string
+          reference: string
+          run_type: string
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          total_cost: number
+          total_deductions: number
+          total_employer: number
+          total_gross: number
+          total_net: number
+          total_taxable: number
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          calculated_at?: string | null
+          calculated_by?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          employee_count?: number
+          id?: string
+          locked_at?: string | null
+          locked_by?: string | null
+          notes?: string | null
+          paid_at?: string | null
+          payment_reference?: string | null
+          payroll_group_id: string
+          period_id: string
+          reference: string
+          run_type?: string
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          total_cost?: number
+          total_deductions?: number
+          total_employer?: number
+          total_gross?: number
+          total_net?: number
+          total_taxable?: number
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          calculated_at?: string | null
+          calculated_by?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          employee_count?: number
+          id?: string
+          locked_at?: string | null
+          locked_by?: string | null
+          notes?: string | null
+          paid_at?: string | null
+          payment_reference?: string | null
+          payroll_group_id?: string
+          period_id?: string
+          reference?: string
+          run_type?: string
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          total_cost?: number
+          total_deductions?: number
+          total_employer?: number
+          total_gross?: number
+          total_net?: number
+          total_taxable?: number
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_runs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_runs_payroll_group_id_fkey"
+            columns: ["payroll_group_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_runs_period_id_fkey"
+            columns: ["period_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_periods"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payroll_source_links: {
+        Row: {
+          amount: number | null
+          created_at: string
+          id: string
+          note: string | null
+          run_id: string
+          snapshot_id: string | null
+          source_id: string
+          source_type: string
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          run_id: string
+          snapshot_id?: string | null
+          source_id: string
+          source_type: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          run_id?: string
+          snapshot_id?: string | null
+          source_id?: string
+          source_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_source_links_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_source_links_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_employee_snapshots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payslips: {
+        Row: {
+          company_id: string
+          created_at: string
+          document_id: string | null
+          employee_id: string
+          id: string
+          payslip_number: string
+          period_code: string
+          published: boolean
+          published_at: string | null
+          run_id: string
+          snapshot_id: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          document_id?: string | null
+          employee_id: string
+          id?: string
+          payslip_number: string
+          period_code: string
+          published?: boolean
+          published_at?: string | null
+          run_id: string
+          snapshot_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          document_id?: string | null
+          employee_id?: string
+          id?: string
+          payslip_number?: string
+          period_code?: string
+          published?: boolean
+          published_at?: string | null
+          run_id?: string
+          snapshot_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payslips_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payslips_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payslips_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "payslips_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payslips_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payslips_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_employee_snapshots"
             referencedColumns: ["id"]
           },
         ]
@@ -4996,6 +7305,97 @@ export type Database = {
           },
         ]
       }
+      salary_advance_requests: {
+        Row: {
+          amount: number
+          company_id: string
+          created_at: string
+          currency_code: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          employee_id: string
+          id: string
+          reason: string
+          recover_in_period_id: string | null
+          requested_by: string
+          status: string
+        }
+        Insert: {
+          amount: number
+          company_id: string
+          created_at?: string
+          currency_code?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          employee_id: string
+          id?: string
+          reason: string
+          recover_in_period_id?: string | null
+          requested_by: string
+          status?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string
+          created_at?: string
+          currency_code?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          employee_id?: string
+          id?: string
+          reason?: string
+          recover_in_period_id?: string | null
+          requested_by?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "salary_advance_requests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salary_advance_requests_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salary_advance_requests_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "salary_advance_requests_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salary_advance_requests_recover_in_period_id_fkey"
+            columns: ["recover_in_period_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_periods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "salary_advance_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       scheduled_jobs: {
         Row: {
           created_at: string
@@ -5389,6 +7789,160 @@ export type Database = {
         }
         Relationships: []
       }
+      statutory_rule_assignments: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          effective_from: string
+          effective_to: string | null
+          id: string
+          rule_set_id: string
+          scope_ref: string | null
+          scope_type: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          id?: string
+          rule_set_id: string
+          scope_ref?: string | null
+          scope_type: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          id?: string
+          rule_set_id?: string
+          scope_ref?: string | null
+          scope_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "statutory_rule_assignments_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "statutory_rule_assignments_rule_set_id_fkey"
+            columns: ["rule_set_id"]
+            isOneToOne: false
+            referencedRelation: "statutory_rule_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      statutory_rule_sets: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          basis: string
+          basis_rule_id: string | null
+          calculation: string
+          ceiling_amount: number | null
+          code: string
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          deduction_type_id: string | null
+          effective_from: string
+          effective_to: string | null
+          employee_rate: number | null
+          employer_rate: number | null
+          fixed_amount: number | null
+          floor_amount: number | null
+          id: string
+          is_active: boolean
+          kind: string
+          name: string
+          period_basis: string
+          source_reference: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          basis?: string
+          basis_rule_id?: string | null
+          calculation: string
+          ceiling_amount?: number | null
+          code: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          deduction_type_id?: string | null
+          effective_from: string
+          effective_to?: string | null
+          employee_rate?: number | null
+          employer_rate?: number | null
+          fixed_amount?: number | null
+          floor_amount?: number | null
+          id?: string
+          is_active?: boolean
+          kind: string
+          name: string
+          period_basis?: string
+          source_reference?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          basis?: string
+          basis_rule_id?: string | null
+          calculation?: string
+          ceiling_amount?: number | null
+          code?: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          deduction_type_id?: string | null
+          effective_from?: string
+          effective_to?: string | null
+          employee_rate?: number | null
+          employer_rate?: number | null
+          fixed_amount?: number | null
+          floor_amount?: number | null
+          id?: string
+          is_active?: boolean
+          kind?: string
+          name?: string
+          period_basis?: string
+          source_reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "statutory_rule_sets_basis_rule_id_fkey"
+            columns: ["basis_rule_id"]
+            isOneToOne: false
+            referencedRelation: "statutory_rule_sets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "statutory_rule_sets_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "statutory_rule_sets_deduction_type_id_fkey"
+            columns: ["deduction_type_id"]
+            isOneToOne: false
+            referencedRelation: "deduction_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       system_settings: {
         Row: {
           category: string
@@ -5438,6 +7992,44 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tax_bands: {
+        Row: {
+          band_order: number
+          cumulative_at_lower: number | null
+          id: string
+          lower_bound: number
+          rate_percent: number
+          rule_set_id: string
+          upper_bound: number | null
+        }
+        Insert: {
+          band_order: number
+          cumulative_at_lower?: number | null
+          id?: string
+          lower_bound?: number
+          rate_percent: number
+          rule_set_id: string
+          upper_bound?: number | null
+        }
+        Update: {
+          band_order?: number
+          cumulative_at_lower?: number | null
+          id?: string
+          lower_bound?: number
+          rate_percent?: number
+          rule_set_id?: string
+          upper_bound?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tax_bands_rule_set_id_fkey"
+            columns: ["rule_set_id"]
+            isOneToOne: false
+            referencedRelation: "statutory_rule_sets"
             referencedColumns: ["id"]
           },
         ]
@@ -6126,6 +8718,7 @@ export type Database = {
           portion: number
         }[]
       }
+      calculate_payroll_run: { Args: { p_run: string }; Returns: Json }
       current_employee_id: { Args: never; Returns: string }
       current_user_permissions: {
         Args: never
@@ -6135,6 +8728,10 @@ export type Database = {
       }
       decide_attendance_correction: {
         Args: { p_action: string; p_correction: string; p_note?: string }
+        Returns: string
+      }
+      decide_employee_loan: {
+        Args: { p_action: string; p_loan: string; p_note?: string }
         Returns: string
       }
       decide_leave_adjustment: {
@@ -6178,6 +8775,9 @@ export type Database = {
         }
         Returns: string
       }
+      generate_bank_batch: { Args: { p_run: string }; Returns: string }
+      generate_payroll_journal: { Args: { p_run: string }; Returns: string }
+      generate_payslips: { Args: { p_run: string }; Returns: number }
       get_effective_setting: {
         Args: {
           p_category: string
@@ -6202,6 +8802,7 @@ export type Database = {
         }
         Returns: string
       }
+      publish_payslips: { Args: { p_run: string }; Returns: number }
       publish_roster: { Args: { p_roster: string }; Returns: Json }
       reconcile_leave_balances: {
         Args: { p_company?: string }
@@ -6212,6 +8813,16 @@ export type Database = {
           leave_year_id: string
           ledger_sum: number
           projected: number
+        }[]
+      }
+      reconcile_payroll_run: {
+        Args: { p_run: string }
+        Returns: {
+          actual: number
+          check_name: string
+          difference: number
+          expected: number
+          ok: boolean
         }[]
       }
       record_clock_event: {
@@ -6241,6 +8852,17 @@ export type Database = {
         Args: { p_dry_run?: boolean; p_from_year: string }
         Returns: Json
       }
+      set_employee_compensation: {
+        Args: {
+          p_basic: number
+          p_currency?: string
+          p_effective_from: string
+          p_employee: string
+          p_hourly_divisor?: number
+          p_reason?: string
+        }
+        Returns: string
+      }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       submit_leave_request: {
@@ -6259,6 +8881,10 @@ export type Database = {
         Returns: Json
       }
       toil_balance: { Args: { p_employee: string }; Returns: number }
+      transition_payroll_run: {
+        Args: { p_action: string; p_note?: string; p_run: string }
+        Returns: string
+      }
       unread_notification_count: { Args: never; Returns: number }
       user_has_permission: { Args: { perm: string }; Returns: boolean }
       user_has_permission_in_company: {

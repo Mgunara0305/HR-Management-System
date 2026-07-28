@@ -15,7 +15,10 @@ import {
   Layers,
   LayoutDashboard,
   Network,
+  Coins,
   Palmtree,
+  Receipt,
+  Wallet,
   ScrollText,
   Settings,
   Upload,
@@ -49,4 +52,7 @@ export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
   clock: Clock,
   "clipboard-check": ClipboardCheck,
   chart: BarChart3,
+  wallet: Wallet,
+  receipt: Receipt,
+  coins: Coins,
 };
