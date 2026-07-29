@@ -7,6 +7,38 @@
 -- ---------------------------------------------------------------------------
 -- Skills
 -- ---------------------------------------------------------------------------
+-- Phase 2 (migration 14) already defined `skills` and `employee_skills` for
+-- the employee talent tab: a group-wide catalogue keyed on name, with a fixed
+-- 1..5 `proficiency`. Phase 5 needs a company-scoped catalogue, a configurable
+-- rating scale, certification and expiry, so it supersedes them under the same
+-- names — two catalogues of "skills" would record the same fact twice and
+-- drift. Migration 43 restores what Phase 2 relied on (`years_experience`, an
+-- automatic company, name-only creation) on top of the Phase 5 shape.
+--
+-- Dropping the superseded tables has to happen here rather than being assumed.
+-- It was missing until the Phase 9 migration rehearsal: the development
+-- database had these tables dropped by hand during Phase 5, so this migration
+-- worked there and failed on a replay from nothing — taking ten later
+-- migrations down with it, including the one that revokes `assets.read` from
+-- every role. A fresh deployment would have produced a database that was both
+-- broken and less secure than the one it was tested on.
+--
+-- The guard is on the Phase 2 `proficiency` column so this only ever removes
+-- the superseded shape, never a populated Phase 5 table.
+do $supersede$
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'employee_skills'
+      and column_name = 'proficiency'
+  ) then
+    drop table if exists public.employee_skills cascade;
+    drop table if exists public.skills cascade;
+  end if;
+end
+$supersede$;
+
 create table public.skills (
   id           uuid primary key default gen_random_uuid(),
   company_id   uuid references public.companies (id),   -- null = group catalogue

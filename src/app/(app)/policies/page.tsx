@@ -325,9 +325,9 @@ export default async function PoliciesPage() {
                   {/* Coverage — POLICIES_REPORT */}
                   {canReport && current ? (
                     <section className="grid gap-1 rounded-md border p-3">
-                      <h3 className="text-sm font-medium">
+                      <h2 className="text-sm font-medium">
                         Acknowledgement coverage
-                      </h3>
+                      </h2>
                       {!current.requires_acknowledgement ? (
                         <p className="text-sm text-muted-foreground">
                           This version does not ask for an acknowledgement, so
@@ -363,7 +363,7 @@ export default async function PoliciesPage() {
                   {canManage ? (
                     <section className="grid gap-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-sm font-medium">Versions</h3>
+                        <h2 className="text-sm font-medium">Versions</h2>
                         <div className="flex flex-wrap gap-2">
                           <NewVersionDialog
                             policyId={policy.id}

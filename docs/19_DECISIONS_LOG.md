@@ -509,3 +509,65 @@ the calling code is where somebody will one day add an exception.
 **Consequences.** The in-app record is always written, so there is a trail of
 what the system tried to tell somebody, and a channel the recipient switched
 off is recorded as `skipped` with the reason rather than silently dropped.
+
+---
+
+## ADR-034 — A migration rehearsal is the only proof the schema can be built
+
+**Context.** Nine phases were verified against a development database built
+incrementally, with corrective migrations applied on top of state that already
+existed. That answers "does the schema work?" It never answers "can it be
+built from nothing?", which is the only question a first deployment asks.
+
+**Decision.** `scripts/rehearse-migrations.mjs` creates a throwaway database,
+gives it the objects Supabase provisions before any project migration runs,
+replays every migration in order, and reconciles nine inventories — tables,
+columns, policies, functions, triggers, RLS, permissions, roles and grants —
+against the development database.
+
+The platform baseline is deliberately faithful rather than convenient: `auth`,
+`storage`, the roles and the extensions are created, and nothing else, because
+making the rehearsal easier than the real thing defeats it.
+
+**Consequences.** It immediately found 11 failures from one root cause, in code
+that had passed 605 assertions. It must stay in CI; the value is entirely in
+running it every time, since the failure mode is a migration written today that
+happens to work on a database shaped by yesterday.
+
+---
+
+## ADR-035 — Whole-database invariants, not per-feature checks
+
+**Context.** Security tests written per feature verify the feature. They cannot
+catch a property that is wrong across the schema, because nobody writes a test
+for a table they did not think about.
+
+**Decision.** pgTAP suite 28 asks questions of the entire database and is
+written so that a table or function added later is covered automatically:
+every table forces RLS, every `SECURITY DEFINER` function pins its
+`search_path`, no view reads as its owner, `anon` holds nothing, nothing is
+granted to `PUBLIC`.
+
+**Consequences.** It found two systemic gaps that eight phases of feature tests
+had not — TRUNCATE granted on 133 tables outside every policy, and 132 tables
+where RLS was enabled but not forced. A test that must be updated when someone
+adds a table is a test that will not be updated, so none of these enumerate.
+
+---
+
+## ADR-036 — The go-live gate is computed, not written down
+
+**Context.** The software was finished before the configuration was. Statutory
+rates, travel rates and seeded accounts all still carried development values,
+and every one of them decides what a real person is paid or who can sign in.
+
+**Decision.** `app.production_readiness()` computes the list of things that
+must be true before anyone is paid by this system, and
+`supabase/checks/readiness.sql` exits non-zero while any blocker remains.
+
+**Consequences.** Documents are read once, at the wrong time, by somebody who
+is not the person deploying. A computed gate cannot fall out of date, and it
+found something that was not on the hand-written list: nine seeded accounts
+sharing a known password. It is deliberately not a failing test — the
+placeholders are correct during development — it is a gate a deployment
+consults.

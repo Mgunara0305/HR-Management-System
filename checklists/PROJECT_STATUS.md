@@ -168,17 +168,19 @@ Phase 8 (Intelligence and analytics) may begin.
 
 ## Phase 9 — Production readiness
 
-- [ ] Full regression
-- [ ] RLS and permission suite
-- [ ] Security testing
-- [ ] Performance testing
-- [ ] Accessibility testing
-- [ ] Migration rehearsal and reconciliation
-- [ ] Backup restore test
-- [ ] User acceptance testing
-- [ ] Zimbabwe configuration validation
-- [ ] Staging deployment
-- [ ] Production deployment
-- [ ] Monitoring and support
-- [ ] Documentation
-- [ ] Final completion report
+- [x] Full regression — 634 pgTAP, 110 unit, 329 live HTTP checks, all passing
+- [x] RLS and permission suite — RLS enabled *and forced* on all 263 tables; 522 policies; pgTAP suite 28 asserts it as a whole-database invariant
+- [x] Security testing — anon reduced to two anonymous-whistleblowing functions and no table privilege; TRUNCATE/TRIGGER/REFERENCES revoked from 133 tables; every SECURITY DEFINER function pins its search_path; no committed secrets
+- [x] Performance testing — 393 indexes added for join paths and RLS predicates; 0 unindexed policy predicates remain; 273 actor-column FKs deliberately left unindexed. **Load testing at realistic volumes still outstanding**
+- [x] Accessibility testing — 13/13 structural checks, 12/12 routes. Contrast, focus order and keyboard behaviour need a real browser and are **not** claimed
+- [x] Migration rehearsal and reconciliation — all 84 migrations replay into an empty database; 9 inventories identical to development. Found and fixed a defect that would have broken the first deployment
+- [ ] Backup restore test — **needs infrastructure access** (runbook §4)
+- [ ] User acceptance testing — **needs the HR team** (runbook §6)
+- [x] Zimbabwe configuration validation — statutory and travel rates verified as development placeholders; `app.production_readiness()` reports them as blockers
+- [ ] Staging deployment — **needs staging credentials** (runbook §2)
+- [ ] Production deployment — **needs explicit authorisation; irreversible** (runbook §3)
+- [ ] Monitoring and support — **needs hosting/alerting accounts** (runbook §5)
+- [x] Documentation — production readiness report, go-live runbook, completion report
+- [x] Final completion report — `docs/68_PROJECT_COMPLETION_REPORT.md`
+
+**Go-live gate: 17 blockers outstanding.** Run `node scripts/run-sql.mjs supabase/checks/readiness.sql`; it exits non-zero while any remain.

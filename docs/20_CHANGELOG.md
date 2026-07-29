@@ -381,3 +381,35 @@ All notable changes must be recorded.
 - Role dashboards do not yet show metric definitions (carried to Phase 9).
 - The assistant console's client-side interaction is unverified in a real browser (R-030); everything beneath it is covered by pgTAP and the HTTP harness.
 - Excel and PDF export are declared per report but only CSV is implemented.
+
+## [0.9.0] — 2026-07-29 — Phase 9: production readiness
+
+### Added
+- `scripts/rehearse-migrations.mjs` — replays all 84 migrations into a throwaway database and reconciles nine inventories against development.
+- `scripts/perf-audit.mjs` — unindexed foreign keys, unindexed RLS predicates, timings and table sizes.
+- `scripts/a11y-audit.mjs` — structural accessibility across 12 routes.
+- pgTAP suite 28: whole-database security invariants.
+- `app.production_readiness()` and `supabase/checks/readiness.sql` — a computed go-live gate that exits non-zero while blockers remain.
+- `docs/66_PHASE9_PRODUCTION_READINESS.md`, `docs/67_GO_LIVE_RUNBOOK.md`, `docs/68_PROJECT_COMPLETION_REPORT.md`.
+
+### Fixed
+- **Migrations did not replay onto an empty database.** Migration 40 recreated the Phase 2 `skills` tables, which had been dropped by hand during Phase 5. A first deployment would have lost 20 tables, 134 policies and 12 permissions — and kept `assets.read` granted to every role, because the migration that revokes it never ran.
+- `/policies` skipped a heading level; the accessibility tool itself was wrong twice, reading only literal markup and so reporting missing headings on any page that streamed.
+
+### Security
+- `anon` reduced to no table privilege anywhere and exactly two functions (anonymous whistleblowing submit and reopen).
+- TRUNCATE, TRIGGER and REFERENCES revoked from `anon` and `authenticated` on all 133 affected tables. **Row level security does not restrict TRUNCATE**, so these sat outside every policy in the system.
+- Row level security now *forced*, not merely enabled, on all 263 tables.
+- Every view required to be `security_invoker`, so none reads past the policies beneath it.
+
+### Performance
+- 393 indexes for join paths and RLS policy predicates; 0 unindexed policy predicates remain. 273 actor-column foreign keys (`created_by` and similar) deliberately left unindexed — written once, never filtered, and an index on each would be paid on every write across the schema.
+
+### Database migrations
+`20260728000082` – `20260728000084`, plus a correction to `20260728000040`.
+
+### Known limitations
+- **17 go-live blockers outstanding**, all configuration: placeholder statutory and travel rates, and nine seeded development accounts.
+- Backup restore test, UAT, staging and production deployment, and monitoring need infrastructure access and authorisation — see the runbook.
+- Load testing at realistic data volumes not done.
+- Accessibility verified structurally only; contrast, focus order and keyboard behaviour are not claimed.
