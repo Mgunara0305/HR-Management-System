@@ -152,7 +152,10 @@ check(
 const empLetters = await get("/letters", emp);
 check(
   "an employee cannot open letter administration",
-  empLetters.status !== 200 || !/template/i.test(empLetters.html),
+  // Match on real content, not the word "template" — which also appears
+  // inside Tailwind class names in the rendered markup.
+  empLetters.status !== 200
+    || !/Employment confirmation|EMPCONF|SALCONF/.test(empLetters.html),
 );
 const empEng = await get("/engagement", emp);
 check(

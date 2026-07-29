@@ -862,6 +862,56 @@ export async function addExpenseLineAction(
 }
 
 /**
+ * Read back a line the moment after it was written.
+ *
+ * `app.price_expense_line` overwrites the amount and the currency on a per diem
+ * or mileage line from the rate in force on its date, so the only honest way to
+ * tell the claimant what the line is worth is to ask the database what it
+ * actually wrote. Nothing here multiplies a rate by a quantity — that is the
+ * whole reason the trigger exists.
+ */
+export async function readPricedExpenseLineAction(lineId: string): Promise<
+  ActionResult<{
+    lineType: string;
+    amountClaimed: number;
+    amountInClaimCurrency: number | null;
+    currencyCode: string;
+    perDiemDays: number | null;
+    distanceKm: number | null;
+  }>
+> {
+  try {
+    await getAccessContext();
+    parseOrThrow(uuidSchema, lineId);
+
+    const supabase = await getServerSupabase();
+    const { data: line, error } = await supabase
+      .from("expense_lines")
+      .select(
+        "line_type, amount_claimed, amount_in_claim_currency, currency_code, per_diem_days, distance_km",
+      )
+      .eq("id", lineId)
+      .maybeSingle();
+    if (error) return sqlFail(error);
+    if (!line) return fail("NOT_FOUND", "Expense line not found.");
+
+    return ok({
+      lineType: line.line_type,
+      amountClaimed: Number(line.amount_claimed),
+      amountInClaimCurrency:
+        line.amount_in_claim_currency === null
+          ? null
+          : Number(line.amount_in_claim_currency),
+      currencyCode: line.currency_code,
+      perDiemDays: line.per_diem_days === null ? null : Number(line.per_diem_days),
+      distanceKm: line.distance_km === null ? null : Number(line.distance_km),
+    });
+  } catch (err) {
+    return toActionResult(err);
+  }
+}
+
+/**
  * Send a draft claim for approval.
  *
  * A claim with no lines is refused here rather than being sent on to a reviewer

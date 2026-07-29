@@ -2,7 +2,7 @@
 
 Allowed states: `Not started`, `In progress`, `Implemented`, `Tested`, `Completed`, `Blocked`.
 
-Last updated: 2026-07-28 (Phase 6 employee relations — see docs/53 and docs/58).
+Last updated: 2026-07-29 (Phase 7 supporting operations — see docs/59 and docs/64).
 
 ## Blockers
 
@@ -138,12 +138,22 @@ Phase 7 (Supporting operations) may begin.
 
 ## Phase 7 — Supporting operations
 
-- [ ] Assets
-- [ ] Travel and expenses
-- [ ] HR helpdesk
-- [ ] Engagement
-- [ ] Offboarding
-- [ ] Document/letter generation
+- [x] Assets — **Tested** (one live holder per asset enforced, acknowledgement as the employee's own act, condition on return, loss and damage with a cost-recovery decision that requires reasoning and freezes once taken)
+- [x] Travel and expenses — **Tested** (per diem and mileage rates as effective-dated configuration with a source reference and approver; the claimant enters days or kilometres and the database prices the line; duplicate detection that warns rather than blocks; nobody approves their own claim)
+- [x] HR helpdesk — **Tested** (service levels stamped onto a ticket when it opens, so a later change cannot make a breach look compliant; internal notes separated from replies; satisfaction rated only by the raiser)
+- [x] Engagement — **Tested** (anonymous responses carry no respondent link, undeclared attributes are stripped on insert, and results below the configured minimum return **no average and no response count**)
+- [x] Offboarding — **Tested** (clearance generated from the assets, loans, advances and leave actually outstanding; final pay refused while a mandatory item is open; completion archives the employee record rather than deleting it)
+- [x] Document/letter generation — **Tested** (versioned templates approved before use, declared merge fields, a compensation gate on letters disclosing pay, and the issued text stored rather than re-rendered)
+
+Phase 7 exit criteria met on the live development database (2026-07-29):
+534/534 pgTAP assertions across 24 suites, 97/97 unit tests and 285/285
+live HTTP checks across Phases 1-7.
+
+**The seeded per diem and mileage rates are development placeholders** and,
+like the payroll statutory rates, must be replaced with authorised figures
+before anyone is reimbursed against them (R-027).
+
+Phase 8 (Intelligence and analytics) may begin.
 
 ## Phase 8 — Intelligence and analytics
 

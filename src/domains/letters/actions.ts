@@ -539,6 +539,63 @@ export async function generateLetterAction(
 }
 
 /**
+ * Approve a letter that is waiting for it.
+ *
+ * A template marked `requires_approval_to_issue` produces a letter in
+ * `pending_approval`, and `issue_letter` refuses to send one in that state.
+ * Approving is the separate reading step that lets it be issued; the text is
+ * not touched, only the decision that it may go out.
+ */
+export async function approveLetterAction(
+  letterId: string,
+): Promise<ActionResult<{ status: string }>> {
+  try {
+    const ctx = await getAccessContext();
+    parseOrThrow(uuidSchema, letterId);
+    const supabase = await getServerSupabase();
+
+    const { data: letter } = await supabase
+      .from("generated_letters")
+      .select("id, company_id, status, employee_id")
+      .eq("id", letterId)
+      .maybeSingle();
+    if (!letter) return fail("NOT_FOUND", "Letter not found.");
+    await requirePermissionInCompany(PERMISSIONS.LETTERS_ISSUE, letter.company_id);
+
+    if (letter.status !== "pending_approval") {
+      return fail(
+        "CONFLICT",
+        `Only a letter awaiting approval can be approved (this one is ${letter.status}).`,
+      );
+    }
+
+    const { error } = await supabase
+      .from("generated_letters")
+      .update({
+        status: "approved",
+        approved_by: ctx.userId,
+        approved_at: new Date().toISOString(),
+      })
+      .eq("id", letterId);
+    if (error) return sqlFail(error);
+
+    await writeAudit({
+      action: "letters.letter_approved",
+      entityType: "generated_letters",
+      entityId: letterId,
+      companyId: letter.company_id,
+      previousValues: { status: letter.status },
+      newValues: { status: "approved", employee_id: letter.employee_id },
+    });
+    revalidatePath(`/letters/${letterId}`);
+    revalidatePath("/letters");
+    return ok({ status: "approved" });
+  } catch (err) {
+    return toActionResult(err);
+  }
+}
+
+/**
  * Issue a letter.
  *
  * The function writes its own audit entry, so this action does not add a

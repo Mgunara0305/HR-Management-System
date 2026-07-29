@@ -80,6 +80,12 @@ function useDialogForm(
       if (result.ok) {
         toast.success(successMessage);
         close();
+      } else {
+        // The database's own words, not a rewording of them: it refuses to
+        // resolve a ticket with no note saying what was done, and that refusal
+        // is more use to the reader than "something went wrong". The inline
+        // banner keeps it on screen after the toast has gone.
+        toast.error(result.message);
       }
       return result;
     },

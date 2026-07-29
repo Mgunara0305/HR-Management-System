@@ -294,6 +294,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { title: "My assets", href: "/my/assets", icon: "box" },
       { title: "My expenses", href: "/my/expenses", icon: "wallet-cards" },
       { title: "My requests", href: "/my/requests", icon: "life-buoy" },
+      { title: "Surveys & ideas", href: "/my/engagement", icon: "megaphone" },
     ],
   },
   {

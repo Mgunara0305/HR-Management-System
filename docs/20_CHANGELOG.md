@@ -4,6 +4,50 @@ All notable changes must be recorded.
 
 ## Unreleased
 
+### Phase 7 — Supporting operations: assets, expenses, helpdesk, engagement, offboarding, letters (2026-07-29)
+
+**Added**
+
+- Ten migrations (63–72) and 30 tables, all with row level security:
+  asset register with one live holder per asset enforced, acknowledgement and
+  a frozen cost-recovery decision; **effective-dated per diem and mileage
+  rates with the claimant entering days or kilometres and the database
+  pricing the line**; travel requests, advances, claims and lines with
+  duplicate detection; helpdesk with service levels stamped onto each ticket;
+  surveys whose anonymous responses carry no respondent link and whose
+  results are suppressed below a configured minimum; suggestions and
+  recognition; offboarding with clearance generated from real records;
+  versioned letter templates with declared merge fields.
+- `acknowledge_asset_assignment`, `outstanding_assets`,
+  `decide_expense_claim`, `rate_helpdesk_ticket`, `helpdesk_sla_performance`,
+  `run_helpdesk_escalation`, `survey_results`, `generate_clearance_list`,
+  `approve_final_settlement`, `complete_offboarding`, `generate_letter`,
+  `issue_letter`.
+- Seventeen permissions across assets, expenses, helpdesk, engagement,
+  offboarding and letters.
+- Tests: pgTAP suites 22–24 (78 new assertions, 534 total across 24 suites)
+  and `tests/unit/operations-math.test.ts`. `scripts/verify-live9.mjs`.
+- UI: `/assets`, `/expenses`, `/helpdesk`, `/engagement`, `/offboarding`,
+  `/letters` and the employee surfaces `/my/assets`, `/my/expenses`,
+  `/my/requests`, `/my/engagement` — 20 routes.
+- Docs 59–64 and ADRs 028–030. Risks R-027, R-028, R-029.
+
+**Fixed**
+
+- `generate_clearance_list` queried `leave_balances`, which does not exist —
+  the Phase 3 projection is `leave_balance_projections`. A plpgsql body is
+  not resolved at creation, so this would first have failed for a real
+  leaver (migration 68).
+- `expenses.read` was granted to every role alongside `expenses.claim`, and
+  the policy treats it as company-wide sight — so an ordinary employee and the
+  IT administrator could read every expense claim in the company. Seeing your
+  own claim needs no permission; the policy already admits the claimant
+  (migration 72).
+- An approved settlement's totals were guarded but its components were not,
+  and BEFORE triggers fire in name order — so editing a component passed a
+  guard comparing totals that had not yet been recalculated, and the compute
+  trigger then moved the net payable (migration 71).
+
 ### Phase 6 — Employee relations: policies, discipline, grievances, whistleblowing, health and safety (2026-07-28)
 
 **Added**

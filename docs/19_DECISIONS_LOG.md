@@ -389,3 +389,57 @@ it is indicative only when numbers are small.
 and report, rather than living in a footnote somebody removes. It also stops
 the near-miss count reading as bad news, which is how reporting gets quietly
 discouraged.
+
+## ADR-028 — The claimant does not price their own claim
+
+**Context.** Per diem and mileage are the two expense lines where the amount
+follows mechanically from a policy rate. Letting a claimant type the amount
+invites both honest error and quiet inconsistency, and makes a rate change
+impossible to apply evenly.
+
+**Decision.** Rates are effective-dated rows carrying a source reference and
+an approver. For `per_diem` and `mileage` lines the claimant supplies days or
+kilometres, and a `before insert` trigger resolves the rate in force on the
+line's date and computes the amount, overwriting whatever the caller sent.
+
+**Consequences.** A rate correction applies consistently to everything priced
+after it, and never retrospectively to a claim already incurred. Only receipt
+lines carry a typed amount — and those are the ones a receipt is required
+for. The same reasoning as ADR-015 for statutory rates.
+
+---
+
+## ADR-029 — Small groups are suppressed in the database
+
+**Context.** An anonymous survey that can be filtered by department leaks in
+a small department. Leaving suppression to whoever writes the report means it
+holds for the dashboard and not the CSV export.
+
+**Decision.** `survey_results` applies the threshold itself and returns no
+average **and no response count** for a group below it. A survey declares
+which attributes it will report on, and anything else is stripped from the
+response at insert time. Grouping by an undeclared attribute raises rather
+than returning an empty split. Raw response rows are restricted to engagement
+managers.
+
+**Consequences.** Every consumer inherits the protection. Suppressing the
+count as well as the average matters: "3 responses, withheld" in a team of
+four identifies who did not answer.
+
+---
+
+## ADR-030 — A clearance list is evidence, not a checklist
+
+**Context.** Offboarding checklists are typically typed once and ticked. The
+items that get missed are the ones nobody remembered to add — a laptop, an
+unrepaid advance.
+
+**Decision.** `generate_clearance_list` builds the list from what the asset,
+loan, advance and leave records actually show outstanding, tagging each item
+with its `source`. It can be regenerated as things settle without
+duplicating, and final pay cannot be approved while a mandatory item is open.
+
+**Consequences.** The list reflects the system's own state rather than
+somebody's memory, and the person clearing an item can see where it came
+from. An item still has to be actioned by a human; the system only ensures
+nobody has to remember it exists.
