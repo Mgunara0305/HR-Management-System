@@ -21,7 +21,7 @@ export async function NotificationBell() {
           className={
             "absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-semibold " +
             (count > 0
-              ? "bg-destructive text-white"
+              ? "bg-primary text-primary-foreground"
               : "bg-muted text-muted-foreground")
           }
         >

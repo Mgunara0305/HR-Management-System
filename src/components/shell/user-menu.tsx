@@ -43,8 +43,8 @@ export function UserMenu({
           className="rounded-full"
           aria-label="Account menu"
         >
-          <Avatar className="size-8">
-            <AvatarFallback className="text-xs">
+          <Avatar className="size-9">
+            <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
               {initials(fullName, email)}
             </AvatarFallback>
           </Avatar>
