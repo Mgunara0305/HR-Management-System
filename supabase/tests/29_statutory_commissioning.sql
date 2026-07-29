@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(36);
+select plan(39);
 
 set local role authenticated;
 set local request.jwt.claims to
@@ -227,6 +227,39 @@ select lives_ok($$
   update public.payroll_runs set notes = 'preview still permitted'
   where id = (select id from public.payroll_runs order by created_at desc limit 1)
 $$, 'A run on uncommissioned rates can still be edited and previewed');
+
+-- ---------------------------------------------------------------------------
+-- The recorded basis is the one actually charged on
+-- ---------------------------------------------------------------------------
+-- A deduction line has to reconcile on its own terms. Recording pre-cap
+-- earnings next to a capped amount makes the line imply a rate nobody set,
+-- which is how a correct payroll becomes an unanswerable query. Found by
+-- scripts/verify-nssa-ceiling.mjs.
+select is(
+  (select count(*)::int
+   from public.payroll_deductions d
+   join public.statutory_rule_sets r on r.id = d.rule_set_id
+   where r.ceiling_amount is not null
+     and d.basis_amount > r.ceiling_amount + 0.005),
+  0, 'No deduction records a basis above the rule ceiling it was capped by');
+
+select is(
+  (select count(*)::int
+   from public.payroll_employer_contributions c
+   join public.statutory_rule_sets r on r.id = c.rule_set_id
+   where r.ceiling_amount is not null
+     and c.basis_amount > r.ceiling_amount + 0.005),
+  0, 'Nor does any employer contribution');
+
+-- A wage-bill levy belongs to the run. If one is ever attached to a snapshot
+-- it has been charged to a person, which is the failure that matters.
+select is(
+  (select count(*)::int
+   from public.payroll_employer_contributions c
+   join public.statutory_rule_sets r on r.id = c.rule_set_id
+   join public.statutory_rule_types t on t.code = r.rule_type
+   where t.scope = 'per_run' and c.snapshot_id is not null),
+  0, 'No per-run employer levy is attributed to an individual employee');
 
 -- ---------------------------------------------------------------------------
 -- Travel is commissioned separately from statute

@@ -25,6 +25,13 @@
 --    employer and cost totals. They produce no employee deduction, which is
 --    why they could not be expressed as a per-employee contribution.
 --
+-- 5. **The recorded basis is the one actually charged on.** Where a ceiling
+--    applies, the deduction previously recorded the pre-cap earnings next to a
+--    capped amount, so the line did not multiply out — 4,800.00 basis against
+--    31.50 at a stated 4.5%. `app.calc_statutory` now returns the applied
+--    basis and the engine records it, with the pre-cap figure kept in the
+--    frozen rule-version snapshot for reconciliation.
+--
 -- Recalculating an existing run is unaffected where no credits are configured
 -- and no per_run rule exists — which is the case for every seeded run, so the
 -- Phase 4 figures are unchanged.
@@ -428,8 +435,8 @@ begin
           amount, basis_amount, rule_set_id, currency_code, source_type, source_id
         ) values (
           v_snapshot, p_run, v_rule.deduction_type_id, v_rule.code, v_rule.name,
-          v_tax_amount, v_basis, v_rule.id, v_rule.currency_code,
-          'statutory_rule', v_rule.id
+          v_tax_amount, coalesce(v_calc.applied_basis, v_basis), v_rule.id,
+          v_rule.currency_code, 'statutory_rule', v_rule.id
         );
         v_deductions := v_deductions + v_tax_amount;
 
@@ -451,7 +458,7 @@ begin
         ) values (
           v_snapshot, p_run, v_rule.code, v_rule.name,
           app.pay_round(v_calc.employer_amount, v_group.rounding_mode, v_group.rounding_dp),
-          v_basis, v_rule.id, v_rule.currency_code
+          coalesce(v_calc.applied_basis, v_basis), v_rule.id, v_rule.currency_code
         );
         v_employer := v_employer + app.pay_round(v_calc.employer_amount,
                         v_group.rounding_mode, v_group.rounding_dp);
@@ -461,7 +468,8 @@ begin
         v_rule.code, jsonb_build_object(
           'rule_set_id', v_rule.id,
           'effective_from', v_rule.effective_from,
-          'basis', v_basis,
+          'basis', coalesce(v_calc.applied_basis, v_basis),
+          'basis_before_cap', v_basis,
           'employee_amount', v_tax_amount));
     end loop;
 

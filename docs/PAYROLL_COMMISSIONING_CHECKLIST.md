@@ -175,3 +175,27 @@ design.
   must be reapplied by hand.
 
 - [ ] Rollback route agreed and understood **before** the first payment, not after
+
+---
+
+## Appendix — worked-example scripts
+
+Three scripts prove the calculation bases behave as specified. Each runs inside
+a transaction that is rolled back, using fictional figures chosen so the
+arithmetic can be checked by hand. None commissions anything.
+
+```bash
+node scripts/verify-aids-levy-base.mjs
+node scripts/verify-nssa-ceiling.mjs
+node scripts/verify-zimdef-wage-bill.mjs
+```
+
+Run them again after commissioning real rates — with the real bands, ceiling
+and percentages in place they become the arithmetic half of §6, and the figures
+they print can go straight into the sign-off evidence.
+
+Each is built around a control, because a single employee proves less than it
+appears to: an employee with no credit shows the AIDS levy base is credits and
+not something arbitrary; two employees far apart above the NSSA ceiling show
+the contribution has genuinely stopped moving; and a before-and-after on the
+whole run shows ZIMDEF changed the employer cost and nobody's net pay.
