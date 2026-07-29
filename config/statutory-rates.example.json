@@ -1,0 +1,92 @@
+{
+  "_README": [
+    "Authorised payroll and travel rates. Copy to config/statutory-rates.json,",
+    "fill in with figures from the actual instruments, and apply with:",
+    "    node scripts/commission-rates.mjs --confirm",
+    "",
+    "Every figure here decides what a real person is paid or reimbursed.",
+    "The script refuses anything incomplete: no missing sourceReference, no",
+    "text containing 'placeholder', no missing approver, no missing effective",
+    "date, and tax bands must start at zero and be contiguous.",
+    "",
+    "config/statutory-rates.json is gitignored. These are not secrets, but they",
+    "are authorised figures for a specific company and do not belong in a",
+    "shared repository where they could be copied into another one.",
+    "",
+    "Do NOT edit a rate that a completed payroll run has already used. Add a",
+    "new one with a later effectiveFrom; the engine resolves by date and runs",
+    "hold frozen snapshots, so history stays correct."
+  ],
+
+  "approverEmail": "the.person.who.authorised@yourcompany.example",
+
+  "statutory": [
+    {
+      "code": "PAYE",
+      "name": "Pay As You Earn",
+      "kind": "income_tax",
+      "calculation": "banded",
+      "basis": "taxable_income",
+      "currencyCode": "USD",
+      "periodBasis": "monthly",
+      "effectiveFrom": "YYYY-MM-DD",
+      "sourceReference": "Statutory Instrument number, title and date — the instrument itself, not 'as advised'",
+      "bands": [
+        { "lowerBound": 0, "upperBound": 0, "ratePercent": 0 }
+      ]
+    },
+    {
+      "code": "SSEC",
+      "name": "Social security contribution",
+      "kind": "social_security",
+      "calculation": "percentage",
+      "basis": "insurable_earnings",
+      "currencyCode": "USD",
+      "periodBasis": "monthly",
+      "effectiveFrom": "YYYY-MM-DD",
+      "sourceReference": "Instrument and date",
+      "employeeRate": 0,
+      "employerRate": 0,
+      "ceilingAmount": null
+    },
+    {
+      "code": "LEVY",
+      "name": "Levy",
+      "kind": "levy",
+      "calculation": "percentage",
+      "basis": "gross",
+      "currencyCode": "USD",
+      "periodBasis": "monthly",
+      "effectiveFrom": "YYYY-MM-DD",
+      "sourceReference": "Instrument and date",
+      "employeeRate": 0,
+      "employerRate": 0
+    }
+  ],
+
+  "perDiem": [
+    {
+      "companyName": "Acacia Retail",
+      "destinationType": "domestic",
+      "dailyAmount": 0,
+      "currencyCode": "USD",
+      "accommodationProvidedAmount": null,
+      "mealsProvidedAmount": null,
+      "effectiveFrom": "YYYY-MM-DD",
+      "sourceReference": "Board or HR policy reference and date"
+    }
+  ],
+
+  "mileage": [
+    {
+      "companyName": "Acacia Retail",
+      "vehicleType": "car",
+      "ratePerKm": 0,
+      "currencyCode": "USD",
+      "thresholdKm": null,
+      "rateAboveThreshold": null,
+      "effectiveFrom": "YYYY-MM-DD",
+      "sourceReference": "Board or HR policy reference and date"
+    }
+  ]
+}

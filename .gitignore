@@ -42,3 +42,7 @@ next-env.d.ts
 
 # Supabase CLI local state
 supabase/.temp/
+
+# Authorised rate figures for a specific company — not secrets, but not
+# something to copy between deployments by accident.
+config/statutory-rates.json

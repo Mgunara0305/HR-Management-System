@@ -19,6 +19,23 @@ This must report **0 blockers**. It currently reports 17.
 
 ### 1a. Statutory rates (3 blockers)
 
+```bash
+cp config/statutory-rates.example.json config/statutory-rates.json
+```
+
+Fill it in with figures from the current Zimbabwean instruments, then:
+
+```bash
+node scripts/commission-rates.mjs
+```
+
+That validates and changes nothing. Add `--confirm` to apply. It refuses a
+missing or template `sourceReference`, an approver who is not a real user, a
+malformed date, tax bands that do not start at zero or are not contiguous, a
+negative rate, a percentage above 100, a mileage taper that would pay more per
+kilometre for a longer journey, and any attempt to edit a rate a completed
+payroll run has already used.
+
 Replace the placeholder PAYE, levy and social security rule sets with the
 figures from the current Zimbabwean instruments. For each one set
 `source_reference` to the instrument it comes from — a statutory instrument
@@ -45,8 +62,23 @@ so the figure on screen is the figure the database calculated.
 
 ### 1c. Development accounts (9 blockers)
 
+```bash
+node scripts/remove-dev-accounts.mjs --confirm
+```
+
 Nine seeded accounts ending `@zimgroup.example` share a known password. Remove
 them from `auth.users` before the system holds real data.
+
+The script **refuses to run against the development database** — it detects the
+seeded demonstration companies — because those accounts are how this system is
+verified: all ten HTTP harnesses sign in as them and the pgTAP suites
+impersonate their user ids. Removing them there makes 329 live checks
+unrunnable without making anything safer. Run it against the database that will
+hold real employee data.
+
+Employee records are detached from the login rather than deleted: payroll runs,
+payslips, leave ledgers and audit rows still refer to them, and those are
+append-only by design.
 
 Create real accounts through the invitation flow instead. Public signup is
 disabled; the system is invite-only by design.
