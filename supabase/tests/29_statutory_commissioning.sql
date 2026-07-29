@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(39);
+select plan(44);
 
 set local role authenticated;
 set local request.jwt.claims to
@@ -87,6 +87,67 @@ select is(
 select is(
   (select count(*)::int from public.statutory_rule_sets where status <> 'draft'),
   0, 'Every seeded statutory rule is still a draft');
+
+-- ---------------------------------------------------------------------------
+-- PAYE bands are marginal, not whole-amount
+-- ---------------------------------------------------------------------------
+-- A progressive scale implemented as "find the band, apply its rate to the
+-- whole amount" looks right in a spot-check and produces a cliff at every
+-- boundary, where earning a cent more takes home substantially less.
+select is(
+  (select employee_amount from app.calc_statutory(
+     (select r from public.statutory_rule_sets r where r.code = 'PAYE'), 500, 12)),
+  40.00::numeric,
+  'Only the excess above the threshold is taxed: 500 gives 40.00, not 100.00');
+
+select ok(
+  (select employee_amount from app.calc_statutory(
+     (select r from public.statutory_rule_sets r where r.code = 'PAYE'), 1000.01, 12))
+  - (select employee_amount from app.calc_statutory(
+     (select r from public.statutory_rule_sets r where r.code = 'PAYE'), 1000, 12))
+  < 0.01,
+  'A cent over a band boundary costs a fraction of a cent, not a band''s worth');
+
+select ok(
+  (1000.01 - (select employee_amount from app.calc_statutory(
+     (select r from public.statutory_rule_sets r where r.code = 'PAYE'), 1000.01, 12)))
+  > (1000.00 - (select employee_amount from app.calc_statutory(
+     (select r from public.statutory_rule_sets r where r.code = 'PAYE'), 1000, 12))),
+  'Net pay rises when gross rises across a band boundary — no cliff');
+
+-- ---------------------------------------------------------------------------
+-- NEC is resolved per company
+-- ---------------------------------------------------------------------------
+-- Councils differ by industry and plenty of employers have none. A rule scoped
+-- to one company must not reach another's employees.
+insert into public.statutory_rule_sets
+  (company_id, code, name, rule_type, kind, calculation, basis, calculation_base,
+   currency_code, period_basis, pay_frequency, jurisdiction, employee_rate,
+   employer_rate, effective_from, entered_by, source_reference, status,
+   is_placeholder, is_active)
+select c.id, 'NEC_SUITE_TEST', 'Suite NEC', 'NEC_OR_INDUSTRY_RULE', 'levy',
+       'percentage', 'gross', 'gross', 'USD', 'period', 'monthly', 'ZW',
+       1.5, 2.0, current_date - 365, '11111111-1111-1111-1111-111111111101',
+       'Suite fixture', 'draft', true, true
+from public.companies c where c.name = 'Acacia Retail';
+
+select is(
+  (select count(*)::int from app.resolve_statutory_rules(
+     (select e.id from public.employees e
+      join public.companies c on c.id = e.company_id
+      where c.name = 'Acacia Retail' and e.employment_status = 'active'
+      order by e.employee_number limit 1), current_date)
+   where code = 'NEC_SUITE_TEST'),
+  1, 'The company the NEC rule belongs to resolves it');
+
+select is(
+  (select count(*)::int from app.resolve_statutory_rules(
+     (select e.id from public.employees e
+      join public.companies c on c.id = e.company_id
+      where c.name = 'Mopani Foods' and e.employment_status = 'active'
+      order by e.employee_number limit 1), current_date)
+   where code = 'NEC_SUITE_TEST'),
+  0, 'Another company in the same group does not resolve it');
 
 -- ---------------------------------------------------------------------------
 -- Commissioning cannot be a formality

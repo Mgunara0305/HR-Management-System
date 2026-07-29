@@ -180,22 +180,34 @@ design.
 
 ## Appendix — worked-example scripts
 
-Three scripts prove the calculation bases behave as specified. Each runs inside
-a transaction that is rolled back, using fictional figures chosen so the
-arithmetic can be checked by hand. None commissions anything.
+Five scripts prove the calculation bases behave as specified — one per
+statutory rule type. Each runs inside a transaction that is rolled back, using
+fictional figures chosen so the arithmetic can be checked by hand. None
+commissions anything.
 
 ```bash
+node scripts/verify-paye-bands.mjs
 node scripts/verify-aids-levy-base.mjs
 node scripts/verify-nssa-ceiling.mjs
 node scripts/verify-zimdef-wage-bill.mjs
+node scripts/verify-nec-company-scope.mjs
 ```
 
 Run them again after commissioning real rates — with the real bands, ceiling
 and percentages in place they become the arithmetic half of §6, and the figures
 they print can go straight into the sign-off evidence.
 
-Each is built around a control, because a single employee proves less than it
-appears to: an employee with no credit shows the AIDS levy base is credits and
-not something arbitrary; two employees far apart above the NSSA ceiling show
-the contribution has genuinely stopped moving; and a before-and-after on the
-whole run shows ZIMDEF changed the employer cost and nobody's net pay.
+Each is built around a control, because a single subject proves less than it
+appears to:
+
+| Script | What the control rules out |
+|---|---|
+| PAYE bands | A whole-amount scale looks right at most incomes. Boundary pairs and a net-pay monotonicity check rule out the cliff it would create. The frequency test rules out a twelvefold error from bands stated annually |
+| AIDS levy | An employee with no credit shows the base is credits, not an arbitrary subtraction |
+| NSSA ceiling | Two employees 4,075.00 apart in gross paying identically shows the contribution has genuinely stopped moving — which a lower rate would not do |
+| ZIMDEF | Before-and-after on the whole run shows employer cost rose and no employee's net pay moved at all |
+| NEC | A third company with no council contribution, resolved in the same query, rules out a rule leaking group-wide |
+
+Run them again after commissioning. With the real bands, ceiling and
+percentages in place they become the arithmetic half of §6, and the tables they
+print go straight into the sign-off evidence.
