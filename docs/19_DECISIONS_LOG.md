@@ -443,3 +443,69 @@ duplicating, and final pay cannot be approved while a mandatory item is open.
 somebody's memory, and the person clearing an item can see where it came
 from. An item still has to be actioned by a human; the system only ensures
 nobody has to remember it exists.
+
+---
+
+## ADR-031 — A figure is not reportable without its definition
+
+**Context.** "23 absences" is meaningless until you know whether it counts
+days or occurrences, whether authorised absence is included, and over what
+period. Dashboards routinely show numbers whose derivation nobody can state,
+and those numbers get repeated in meetings and decisions.
+
+**Decision.** A metric is a catalogue row carrying `definition`, `method` and
+where relevant a `caveat`, and every surface that shows the number shows those
+too. Reports name a **function** rather than storing SQL, so a definition
+cannot be edited into an arbitrary query, and migration 78 refuses to apply if
+any catalogue row names a function or permission that does not exist.
+
+**Consequences.** Adding a metric means writing down what it counts, which is
+friction on purpose. Turnover rate has to admit that it mixes resignations
+with the end of fixed-term contracts; incident count has to admit that a rise
+may mean better reporting rather than worse safety.
+
+---
+
+## ADR-032 — The assistant is safe because of what it cannot reach, not what it is told
+
+**Context.** A conversational interface over HR data is the most dangerous
+surface in the system. Its safety cannot rest on instructions, because an
+instruction is a request and an attacker's input is also a request.
+
+**Decision.** The assistant is a router over a fixed set of database
+functions. Every tool is `SECURITY INVOKER`, so row level security evaluates
+as the signed-in user. Pay, medical, disciplinary, grievance and
+whistleblowing categories are marked `ai_accessible = false`, so no tool is
+registered against them and none appears in any tool list — they are *absent*
+rather than filtered. No tool takes an employee identifier, and none returns a
+ranking, a score or a recommendation about a person. A stored refusal-pattern
+check is the backstop, not the control.
+
+**Consequences.** A payroll officer holding `payroll.read` is still offered no
+payroll tool, which will look like a bug until the reasoning is read. A
+language model may be placed in front of this layer without weakening any of
+it, because the model would only ever be choosing between the same tools. The
+cost is that the assistant answers a narrow set of questions well rather than
+any question plausibly.
+
+---
+
+## ADR-033 — Some notifications cannot be switched off, and must say why
+
+**Context.** `notification_preferences` existed from Phase 1 and the profile
+screen wrote to it, but nothing read it. Honouring it raised the question the
+original design skipped: a person must not be able to opt out of being told
+about their own disciplinary hearing, a policy they are required to
+acknowledge, or a safety alert.
+
+**Decision.** A notification category declares `is_mandatory`, and a mandatory
+category must carry `mandatory_reason` — enforced by a check constraint.
+Preferences are consulted only for categories that are not mandatory.
+Mandatory means the recipient cannot switch the category off; it does not mean
+every channel is used, so the category's own defaults still decide what suits
+it. The rule lives on the category rather than in the calling code, because
+the calling code is where somebody will one day add an exception.
+
+**Consequences.** The in-app record is always written, so there is a trail of
+what the system tried to tell somebody, and a channel the recipient switched
+off is recorded as `skipped` with the reason rather than silently dropped.

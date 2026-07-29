@@ -42,7 +42,9 @@ export type NavIconName =
   | "life-buoy"
   | "megaphone"
   | "door-open"
-  | "file-signature";
+  | "file-signature"
+  | "search"
+  | "sparkles";
 
 export interface NavItem {
   title: string;
@@ -335,6 +337,30 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/organisation/calendars",
         icon: "calendar",
         permission: PERMISSIONS.ORGANISATION_READ,
+      },
+    ],
+  },
+  {
+    title: "Insights",
+    items: [
+      {
+        title: "Reports",
+        href: "/reports",
+        icon: "chart",
+        permission: PERMISSIONS.REPORTS_READ,
+      },
+      {
+        title: "Search",
+        href: "/search",
+        icon: "search",
+        // No permission: search returns only what the caller's policies
+        // already admit, so gating the entry point would add nothing.
+      },
+      {
+        title: "Assistant",
+        href: "/assistant",
+        icon: "sparkles",
+        permission: PERMISSIONS.AI_QUERY,
       },
     ],
   },

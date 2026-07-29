@@ -157,14 +157,14 @@ Phase 8 (Intelligence and analytics) may begin.
 
 ## Phase 8 — Intelligence and analytics
 
-- [ ] Governed metric catalogue
-- [ ] Role dashboards
-- [ ] Report catalogue and exports
-- [ ] Global search
-- [ ] AI tool layer
-- [ ] AI assistant
-- [ ] AI evaluation and security tests
-- [ ] Scheduled reports and analytics jobs
+- [x] Governed metric catalogue — 10 metrics carrying definition, method and caveat; migration 78 refuses to apply if any entry names a function or permission that does not exist
+- [ ] Role dashboards — **not done.** The existing dashboard from Phases 2–3 still computes from the database but does not yet show each figure's definition from the metric catalogue. Carried into Phase 9
+- [x] Report catalogue and exports — 8 reports, each a `SECURITY INVOKER` function named by the catalogue; CSV export re-runs server-side and is recorded before the file is handed over (Excel and PDF declared but not implemented)
+- [x] Global search — permission-filtered; a record you cannot open is neither shown nor counted; disciplinary, grievance and whistleblowing records are absent from the surface entirely
+- [x] AI tool layer — five `SECURITY INVOKER` tools; restricted categories have no tool registered against them at all
+- [x] AI assistant — deterministic router with provenance on every figure; a language model may sit in front without any safety property depending on it
+- [x] AI evaluation and security tests — 37 adversarial pgTAP assertions (suite 26); found that the guard was broken outright and that the assistant offered ordinary employees nothing
+- [x] Scheduled reports and analytics jobs — `run_report_schedules` checks each recipient's permission at send time and records a skip with its reason; wired into `/api/jobs/report-schedules`
 
 ## Phase 9 — Production readiness
 

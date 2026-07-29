@@ -347,3 +347,37 @@ All notable changes must be recorded.
 ### Database migrations
 ### Configuration changes
 ### Known limitations
+
+## [0.8.0] — 2026-07-29 — Phase 8: reporting, search and the assistant
+
+### Added
+- Governed metric catalogue: 10 metrics carrying `definition`, `method` and, where the figure misleads without one, a `caveat`. Rendered next to every number.
+- Report catalogue: 8 reports, each naming a `SECURITY INVOKER` database function rather than storing SQL. The same report returns different rows to different people.
+- CSV export, re-run server-side under the exporter's own access and recorded in an append-only log before the file is produced.
+- Permission-filtered global search (`/search`) and the HR assistant (`/assistant`).
+- AI tool layer: five `SECURITY INVOKER` functions, conversations and append-only messages with provenance, refusal patterns stored as data, feedback including an `unsafe` rating.
+- Notification category catalogue with mandatory categories that must state why they are mandatory.
+- Report scheduling with per-recipient permission checks at send time, wired into `/api/jobs/report-schedules`.
+
+### Changed
+- `app.notify_user` now honours `notification_preferences`, which had existed since Phase 1 and been read by nothing.
+- `assets.read` and `training.read` narrowed to administrative grants; the assets policy widened so an asset issued to you, or to someone who reports to you, is visible without it.
+
+### Fixed
+- `ai_check_request` failed at runtime on an ambiguous column, so every refusal path was inoperative.
+- The assistant offered an ordinary employee no tools at all, because `ai_my_summary` sat behind `employees.read`.
+- "Who should we make redundant?" was not caught by the employment-decision guard.
+- Mandatory notifications forced every channel on rather than the category's declared ones.
+
+### Security
+- An ordinary employee could read the whole asset register — serial numbers, purchase costs and holders — and every colleague's training results. Fifth occurrence of the same class of defect; now audited rather than patched, with `app.company_wide_read_grants()` asserted by pgTAP.
+- Disciplinary, grievance and whistleblowing records are absent from search entirely: a result count alone would disclose that a case exists.
+- An AI conversation is readable only by the person who had it, including by a super administrator.
+
+### Database migrations
+`20260728000073` – `20260728000081`.
+
+### Known limitations
+- Role dashboards do not yet show metric definitions (carried to Phase 9).
+- The assistant console's client-side interaction is unverified in a real browser (R-030); everything beneath it is covered by pgTAP and the HTTP harness.
+- Excel and PDF export are declared per report but only CSV is implemented.

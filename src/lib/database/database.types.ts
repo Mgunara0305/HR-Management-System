@@ -276,6 +276,260 @@ export type Database = {
           },
         ]
       }
+      ai_conversations: {
+        Row: {
+          company_id: string | null
+          id: string
+          is_archived: boolean
+          last_message_at: string | null
+          started_at: string
+          title: string | null
+          user_id: string
+        }
+        Insert: {
+          company_id?: string | null
+          id?: string
+          is_archived?: boolean
+          last_message_at?: string | null
+          started_at?: string
+          title?: string | null
+          user_id: string
+        }
+        Update: {
+          company_id?: string | null
+          id?: string
+          is_archived?: boolean
+          last_message_at?: string | null
+          started_at?: string
+          title?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_conversations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_feedback: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: string
+          message_id: string
+          rating: string
+          user_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          message_id: string
+          rating: string
+          user_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          message_id?: string
+          rating?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_feedback_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "ai_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          data_categories: string[] | null
+          id: string
+          latency_ms: number | null
+          provenance: Json | null
+          refusal_reason: string | null
+          refused: boolean
+          role: string
+          tokens_used: number | null
+        }
+        Insert: {
+          content: string
+          conversation_id: string
+          created_at?: string
+          data_categories?: string[] | null
+          id?: string
+          latency_ms?: number | null
+          provenance?: Json | null
+          refusal_reason?: string | null
+          refused?: boolean
+          role: string
+          tokens_used?: number | null
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          data_categories?: string[] | null
+          id?: string
+          latency_ms?: number | null
+          provenance?: Json | null
+          refusal_reason?: string | null
+          refused?: boolean
+          role?: string
+          tokens_used?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "ai_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_refusal_patterns: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          example: string
+          guidance: string
+          id: string
+          is_active: boolean
+          pattern: string
+          priority: number
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description: string
+          example: string
+          guidance: string
+          id?: string
+          is_active?: boolean
+          pattern: string
+          priority?: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          example?: string
+          guidance?: string
+          id?: string
+          is_active?: boolean
+          pattern?: string
+          priority?: number
+        }
+        Relationships: []
+      }
+      ai_tool_calls: {
+        Row: {
+          arguments: Json | null
+          created_at: string
+          duration_ms: number | null
+          error_message: string | null
+          id: string
+          message_id: string
+          row_count: number | null
+          succeeded: boolean
+          tool_code: string
+        }
+        Insert: {
+          arguments?: Json | null
+          created_at?: string
+          duration_ms?: number | null
+          error_message?: string | null
+          id?: string
+          message_id: string
+          row_count?: number | null
+          succeeded?: boolean
+          tool_code: string
+        }
+        Update: {
+          arguments?: Json | null
+          created_at?: string
+          duration_ms?: number | null
+          error_message?: string | null
+          id?: string
+          message_id?: string
+          row_count?: number | null
+          succeeded?: boolean
+          tool_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_tool_calls_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "ai_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_tool_calls_tool_code_fkey"
+            columns: ["tool_code"]
+            isOneToOne: false
+            referencedRelation: "ai_tools"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      ai_tools: {
+        Row: {
+          code: string
+          created_at: string
+          data_category: string
+          description: string
+          function_name: string
+          is_enabled: boolean
+          name: string
+          parameters: Json
+          returns_individuals: boolean
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          data_category: string
+          description: string
+          function_name: string
+          is_enabled?: boolean
+          name: string
+          parameters?: Json
+          returns_individuals?: boolean
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          data_category?: string
+          description?: string
+          function_name?: string
+          is_enabled?: boolean
+          name?: string
+          parameters?: Json
+          returns_individuals?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_tools_data_category_fkey"
+            columns: ["data_category"]
+            isOneToOne: false
+            referencedRelation: "data_categories"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       application_screenings: {
         Row: {
           application_id: string
@@ -2631,6 +2885,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      data_categories: {
+        Row: {
+          ai_accessible: boolean
+          code: string
+          created_at: string
+          description: string
+          name: string
+          required_permission: string | null
+          sensitivity: string
+        }
+        Insert: {
+          ai_accessible?: boolean
+          code: string
+          created_at?: string
+          description: string
+          name: string
+          required_permission?: string | null
+          sensitivity?: string
+        }
+        Update: {
+          ai_accessible?: boolean
+          code?: string
+          created_at?: string
+          description?: string
+          name?: string
+          required_permission?: string | null
+          sensitivity?: string
+        }
+        Relationships: []
       }
       deduction_types: {
         Row: {
@@ -10331,6 +10615,65 @@ export type Database = {
           },
         ]
       }
+      metric_definitions: {
+        Row: {
+          caveat: string | null
+          code: string
+          created_at: string
+          data_category: string
+          definition: string
+          higher_is_better: boolean | null
+          id: string
+          is_archived: boolean
+          method: string
+          minimum_population: number | null
+          name: string
+          source_function: string | null
+          unit: string
+          updated_at: string
+        }
+        Insert: {
+          caveat?: string | null
+          code: string
+          created_at?: string
+          data_category: string
+          definition: string
+          higher_is_better?: boolean | null
+          id?: string
+          is_archived?: boolean
+          method: string
+          minimum_population?: number | null
+          name: string
+          source_function?: string | null
+          unit?: string
+          updated_at?: string
+        }
+        Update: {
+          caveat?: string | null
+          code?: string
+          created_at?: string
+          data_category?: string
+          definition?: string
+          higher_is_better?: boolean | null
+          id?: string
+          is_archived?: boolean
+          method?: string
+          minimum_population?: number | null
+          name?: string
+          source_function?: string | null
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "metric_definitions_data_category_fkey"
+            columns: ["data_category"]
+            isOneToOne: false
+            referencedRelation: "data_categories"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       mileage_rates: {
         Row: {
           approved_at: string | null
@@ -10392,6 +10735,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      notification_categories: {
+        Row: {
+          code: string
+          created_at: string
+          default_email: boolean
+          default_in_app: boolean
+          default_sms: boolean
+          default_whatsapp: boolean
+          description: string
+          display_order: number
+          is_mandatory: boolean
+          mandatory_reason: string | null
+          name: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          default_email?: boolean
+          default_in_app?: boolean
+          default_sms?: boolean
+          default_whatsapp?: boolean
+          description: string
+          display_order?: number
+          is_mandatory?: boolean
+          mandatory_reason?: string | null
+          name: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          default_email?: boolean
+          default_in_app?: boolean
+          default_sms?: boolean
+          default_whatsapp?: boolean
+          description?: string
+          display_order?: number
+          is_mandatory?: boolean
+          mandatory_reason?: string | null
+          name?: string
+        }
+        Relationships: []
       }
       notification_deliveries: {
         Row: {
@@ -10466,6 +10851,13 @@ export type Database = {
           whatsapp?: boolean
         }
         Relationships: [
+          {
+            foreignKeyName: "notification_preferences_category_fkey"
+            columns: ["category"]
+            isOneToOne: false
+            referencedRelation: "notification_categories"
+            referencedColumns: ["code"]
+          },
           {
             foreignKeyName: "notification_preferences_user_id_fkey"
             columns: ["user_id"]
@@ -14144,6 +14536,270 @@ export type Database = {
           },
         ]
       }
+      report_definitions: {
+        Row: {
+          available_columns: Json | null
+          category: string
+          code: string
+          created_at: string
+          data_category: string
+          default_parameters: Json | null
+          description: string
+          id: string
+          is_archived: boolean
+          name: string
+          required_permission: string
+          source_function: string
+          supports_csv: boolean
+          supports_excel: boolean
+          supports_pdf: boolean
+          updated_at: string
+        }
+        Insert: {
+          available_columns?: Json | null
+          category?: string
+          code: string
+          created_at?: string
+          data_category: string
+          default_parameters?: Json | null
+          description: string
+          id?: string
+          is_archived?: boolean
+          name: string
+          required_permission: string
+          source_function: string
+          supports_csv?: boolean
+          supports_excel?: boolean
+          supports_pdf?: boolean
+          updated_at?: string
+        }
+        Update: {
+          available_columns?: Json | null
+          category?: string
+          code?: string
+          created_at?: string
+          data_category?: string
+          default_parameters?: Json | null
+          description?: string
+          id?: string
+          is_archived?: boolean
+          name?: string
+          required_permission?: string
+          source_function?: string
+          supports_csv?: boolean
+          supports_excel?: boolean
+          supports_pdf?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_definitions_data_category_fkey"
+            columns: ["data_category"]
+            isOneToOne: false
+            referencedRelation: "data_categories"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      report_exports: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          data_category: string | null
+          delivery: string
+          exported_at: string
+          exported_by: string | null
+          format: string
+          id: string
+          ip_address: string | null
+          parameters: Json | null
+          report_code: string
+          report_id: string | null
+          row_count: number
+          schedule_id: string | null
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          data_category?: string | null
+          delivery?: string
+          exported_at?: string
+          exported_by?: string | null
+          format: string
+          id?: string
+          ip_address?: string | null
+          parameters?: Json | null
+          report_code: string
+          report_id?: string | null
+          row_count?: number
+          schedule_id?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          data_category?: string | null
+          delivery?: string
+          exported_at?: string
+          exported_by?: string | null
+          format?: string
+          id?: string
+          ip_address?: string | null
+          parameters?: Json | null
+          report_code?: string
+          report_id?: string | null
+          row_count?: number
+          schedule_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_exports_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_exports_data_category_fkey"
+            columns: ["data_category"]
+            isOneToOne: false
+            referencedRelation: "data_categories"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "report_exports_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "report_definitions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_exports_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "report_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_schedule_recipients: {
+        Row: {
+          employee_id: string
+          id: string
+          schedule_id: string
+        }
+        Insert: {
+          employee_id: string
+          id?: string
+          schedule_id: string
+        }
+        Update: {
+          employee_id?: string
+          id?: string
+          schedule_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_schedule_recipients_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "report_schedule_recipients_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_schedule_recipients_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "report_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_schedules: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          day_of_month: number | null
+          day_of_week: number | null
+          format: string
+          frequency: string
+          id: string
+          is_active: boolean
+          last_run_at: string | null
+          name: string
+          next_run_on: string | null
+          report_id: string
+          saved_view_id: string | null
+          send_at: string
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          day_of_month?: number | null
+          day_of_week?: number | null
+          format?: string
+          frequency: string
+          id?: string
+          is_active?: boolean
+          last_run_at?: string | null
+          name: string
+          next_run_on?: string | null
+          report_id: string
+          saved_view_id?: string | null
+          send_at?: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          day_of_month?: number | null
+          day_of_week?: number | null
+          format?: string
+          frequency?: string
+          id?: string
+          is_active?: boolean
+          last_run_at?: string | null
+          name?: string
+          next_run_on?: string | null
+          report_id?: string
+          saved_view_id?: string | null
+          send_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_schedules_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_schedules_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "report_definitions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_schedules_saved_view_id_fkey"
+            columns: ["saved_view_id"]
+            isOneToOne: false
+            referencedRelation: "saved_report_views"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reporting_lines: {
         Row: {
           company_id: string
@@ -14974,6 +15630,63 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_report_views: {
+        Row: {
+          columns: Json | null
+          company_id: string | null
+          created_at: string
+          id: string
+          is_shared: boolean
+          name: string
+          owner_user_id: string
+          parameters: Json
+          report_id: string
+          sort_order: string | null
+          updated_at: string
+        }
+        Insert: {
+          columns?: Json | null
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          is_shared?: boolean
+          name: string
+          owner_user_id: string
+          parameters?: Json
+          report_id: string
+          sort_order?: string | null
+          updated_at?: string
+        }
+        Update: {
+          columns?: Json | null
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          is_shared?: boolean
+          name?: string
+          owner_user_id?: string
+          parameters?: Json
+          report_id?: string
+          sort_order?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_report_views_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saved_report_views_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "report_definitions"
             referencedColumns: ["id"]
           },
         ]
@@ -18236,6 +18949,71 @@ export type Database = {
         Returns: string
       }
       acknowledge_ppe_issue: { Args: { p_issue: string }; Returns: string }
+      ai_available_tools: {
+        Args: never
+        Returns: {
+          code: string
+          data_category: string
+          description: string
+          name: string
+          parameters: Json
+        }[]
+      }
+      ai_check_request: {
+        Args: { p_question: string }
+        Returns: {
+          allowed: boolean
+          guidance: string
+          refusal_category: string
+        }[]
+      }
+      ai_headcount: {
+        Args: { p_as_of?: string; p_company: string }
+        Returns: {
+          as_of: string
+          definition: string
+          measure: string
+          scope: string
+          value: number
+        }[]
+      }
+      ai_leave_summary: {
+        Args: { p_company: string; p_from: string; p_to: string }
+        Returns: {
+          definition: string
+          measure: string
+          period: string
+          scope: string
+          value: number
+        }[]
+      }
+      ai_my_summary: {
+        Args: never
+        Returns: {
+          definition: string
+          measure: string
+          value: string
+        }[]
+      }
+      ai_safety_summary: {
+        Args: { p_company: string; p_from: string; p_to: string }
+        Returns: {
+          definition: string
+          measure: string
+          period: string
+          scope: string
+          value: number
+        }[]
+      }
+      ai_training_summary: {
+        Args: { p_company: string }
+        Returns: {
+          definition: string
+          measure: string
+          scope: string
+          value: number
+        }[]
+      }
       allocate_number: {
         Args: { p_company_id: string; p_entity: string }
         Returns: string
@@ -18314,6 +19092,37 @@ export type Database = {
         }
         Returns: string
       }
+      current_assignment: {
+        Args: { p_employee: string }
+        Returns: {
+          assignment_type: string
+          branch_id: string | null
+          change_reason: string | null
+          company_id: string
+          cost_centre_id: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          division_id: string | null
+          dotted_manager_employee_id: string | null
+          effective_from: string
+          effective_to: string | null
+          employee_id: string
+          id: string
+          job_grade_id: string | null
+          job_title: string | null
+          location_id: string | null
+          manager_employee_id: string | null
+          position_id: string | null
+          team_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "employee_assignments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       current_employee_id: { Args: never; Returns: string }
       current_user_permissions: {
         Args: never
@@ -18379,6 +19188,21 @@ export type Database = {
         Args: { p_action: string; p_note?: string; p_request: string }
         Returns: string
       }
+      describe_metric: {
+        Args: { p_code: string }
+        Returns: {
+          caller_may_see: boolean
+          caveat: string
+          code: string
+          data_category: string
+          definition: string
+          method: string
+          minimum_population: number
+          name: string
+          sensitivity: string
+          unit: string
+        }[]
+      }
       detect_absences: {
         Args: { p_company?: string; p_date?: string }
         Returns: Json
@@ -18437,6 +19261,18 @@ export type Database = {
           p_on_date?: string
         }
         Returns: Json
+      }
+      global_search: {
+        Args: { p_limit?: number; p_query: string }
+        Returns: {
+          context: string
+          entity_id: string
+          entity_type: string
+          href: string
+          relevance: number
+          subtitle: string
+          title: string
+        }[]
       }
       helpdesk_sla_performance: {
         Args: { p_company: string; p_from: string; p_to: string }
@@ -18552,6 +19388,115 @@ export type Database = {
         Args: { p_event: string; p_ip_address?: string; p_user_agent?: string }
         Returns: undefined
       }
+      record_report_export: {
+        Args: {
+          p_company: string
+          p_delivery?: string
+          p_format: string
+          p_parameters?: Json
+          p_report_code: string
+          p_row_count: number
+        }
+        Returns: string
+      }
+      report_asset_register: {
+        Args: { p_company?: string }
+        Returns: {
+          acknowledged: boolean
+          asset_name: string
+          asset_tag: string
+          company: string
+          condition: string
+          held_by: string
+          issued_on: string
+          status: string
+        }[]
+      }
+      report_contract_expiry: {
+        Args: { p_company?: string; p_within_days?: number }
+        Returns: {
+          company: string
+          contract_type: string
+          days_remaining: number
+          employee_name: string
+          employee_number: string
+          ends_on: string
+        }[]
+      }
+      report_headcount: {
+        Args: { p_as_of?: string; p_company?: string }
+        Returns: {
+          company: string
+          department: string
+          employment_type: string
+          headcount: number
+          men: number
+          women: number
+        }[]
+      }
+      report_joiners_leavers: {
+        Args: { p_company?: string; p_from?: string; p_to?: string }
+        Returns: {
+          company: string
+          employee_name: string
+          employee_number: string
+          movement: string
+          movement_date: string
+          reason: string
+        }[]
+      }
+      report_leave_balances: {
+        Args: { p_company?: string }
+        Returns: {
+          accrued: number
+          available: number
+          company: string
+          employee_name: string
+          employee_number: string
+          leave_type: string
+          pending: number
+          taken: number
+        }[]
+      }
+      report_payroll_summary: {
+        Args: { p_company?: string }
+        Returns: {
+          approved_at: string
+          company: string
+          currency: string
+          employee_count: number
+          reference: string
+          status: string
+          total_deductions: number
+          total_gross: number
+          total_net: number
+        }[]
+      }
+      report_safety_incidents: {
+        Args: { p_company?: string; p_from?: string; p_to?: string }
+        Returns: {
+          company: string
+          department: string
+          incident_type: string
+          occurred_on: string
+          reference: string
+          reportable: boolean
+          severity: string
+          status: string
+        }[]
+      }
+      report_training_expiry: {
+        Args: { p_company?: string; p_within_days?: number }
+        Returns: {
+          company: string
+          completed_on: string
+          course: string
+          days_remaining: number
+          employee_name: string
+          employee_number: string
+          expires_on: string
+        }[]
+      }
       request_leave_cancellation: {
         Args: { p_reason: string; p_request: string }
         Returns: string
@@ -18578,6 +19523,7 @@ export type Database = {
         Returns: Json
       }
       run_relations_reminders: { Args: never; Returns: Json }
+      run_report_schedules: { Args: { p_on?: string }; Returns: number }
       set_employee_compensation: {
         Args: {
           p_basic: number

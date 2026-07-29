@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
+  Search,
+  Sparkles,
   Bell,
   Briefcase,
   ClipboardCheck,
@@ -79,4 +81,6 @@ export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
   megaphone: Megaphone,
   "door-open": DoorOpen,
   "file-signature": FileSignature,
+  search: Search,
+  sparkles: Sparkles,
 };

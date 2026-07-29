@@ -115,6 +115,9 @@ export const PERMISSIONS = {
   SETTINGS_MANAGE: "settings.manage",
   AI_QUERY: "ai.query",
   AI_QUERY_SENSITIVE: "ai.query_sensitive",
+  AI_FEEDBACK_REVIEW: "ai.feedback_review",
+  REPORTS_SCHEDULE: "reports.schedule",
+  REPORTS_CONFIGURE: "reports.configure",
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

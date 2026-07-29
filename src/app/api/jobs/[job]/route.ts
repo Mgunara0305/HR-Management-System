@@ -100,6 +100,18 @@ const JOBS = {
     run: async (admin: ReturnType<typeof getAdminSupabase>) =>
       admin.rpc("expire_disciplinary_sanctions"),
   },
+  // Phase 8. Each recipient's permission is re-checked at send time rather
+  // than when the schedule was created, so a schedule set up months ago stops
+  // delivering to somebody who has since changed role. A skipped recipient is
+  // recorded in the export log with the reason.
+  "report-schedules": {
+    jobKey: "reports.run_schedules",
+    logicalKey: (now: Date) => now.toISOString().slice(0, 10),
+    run: async (admin: ReturnType<typeof getAdminSupabase>, now: Date) =>
+      admin.rpc("run_report_schedules", {
+        p_on: now.toISOString().slice(0, 10),
+      }),
+  },
 } as const;
 
 export async function POST(

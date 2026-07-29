@@ -69,3 +69,19 @@ Allowed statuses: `Not started`, `In progress`, `Implemented`, `Tested`, `Comple
 - `Tested` means required automated/manual tests pass.
 - `Completed` means documentation, deployment implications, and acceptance evidence are also finished.
 - `Blocked` must include the exact missing dependency and owner.
+
+## Phase 8 — Intelligence and analytics
+
+| Requirement | Where it is implemented | How it is verified |
+|---|---|---|
+| REP-001 governed metrics | `metric_definitions` with definition/method/caveat; `describe_metric`; rendered on `/reports` | pgTAP 25 (definitions non-empty, caveats present); harness 10 |
+| REP-002 export audit | append-only `report_exports`; `record_report_export` refuses an export the caller could not run | pgTAP 25 (category and row count recorded, employee refused, record immutable) |
+| REP-003 report catalogue | 8 `SECURITY INVOKER` functions named by `report_definitions.source_function` | pgTAP 25; harness 10 (same report, different rows per caller) |
+| REP-004 scheduled reports | `run_report_schedules`; recipients are employees; permission checked at send time | pgTAP 27 (12 assertions) |
+| SRCH-001 global search | `global_search`, permission-filtered, cases absent from the surface | pgTAP 25; harness 10 |
+| AI-001 tool layer | five `SECURITY INVOKER` functions; `ai_available_tools` filtered per caller | pgTAP 26 (no tool is SECURITY DEFINER; none takes an employee id) |
+| AI-002 restricted categories | `data_categories.ai_accessible = false` for pay, medical, discipline, grievance, whistleblowing | pgTAP 26; harness 10 (payroll officer offered no payroll tool) |
+| AI-003 provenance | `ai_messages.provenance`; every tool returns its own definition | pgTAP 26 (every figure carries a definition) |
+| AI-004 refusals | `ai_refusal_patterns` as data; `ai_check_request` | pgTAP 26 (14 refusal and allow assertions); migration 80 self-checks |
+| AI-005 conversation privacy | RLS: a conversation is the asker's own | pgTAP 26 (a super administrator cannot read another's conversation) |
+| NTF-001 preferences | `notification_categories`; `app.notification_channels`; `notify_user` rewritten | pgTAP 25 (mandatory states a reason; channels respected) |
