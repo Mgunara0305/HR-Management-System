@@ -36,7 +36,13 @@ export type NavIconName =
   | "graduation-cap"
   | "scale"
   | "shield"
-  | "book";
+  | "book"
+  | "box"
+  | "wallet-cards"
+  | "life-buoy"
+  | "megaphone"
+  | "door-open"
+  | "file-signature";
 
 export interface NavItem {
   title: string;
@@ -235,6 +241,47 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: "Operations",
+    items: [
+      {
+        title: "Assets",
+        href: "/assets",
+        icon: "box",
+        permission: PERMISSIONS.ASSETS_READ,
+      },
+      {
+        title: "Expenses",
+        href: "/expenses",
+        icon: "wallet-cards",
+        permission: PERMISSIONS.EXPENSES_READ,
+      },
+      {
+        title: "HR helpdesk",
+        href: "/helpdesk",
+        icon: "life-buoy",
+        permission: PERMISSIONS.HELPDESK_HANDLE,
+      },
+      {
+        title: "Engagement",
+        href: "/engagement",
+        icon: "megaphone",
+        permission: PERMISSIONS.ENGAGEMENT_MANAGE,
+      },
+      {
+        title: "Offboarding",
+        href: "/offboarding",
+        icon: "door-open",
+        permission: PERMISSIONS.OFFBOARDING_READ,
+      },
+      {
+        title: "Letters",
+        href: "/letters",
+        icon: "file-signature",
+        permission: PERMISSIONS.LETTERS_GENERATE,
+      },
+    ],
+  },
+  {
     title: "Self-service",
     items: [
       { title: "My profile", href: "/my/profile", icon: "user-circle" },
@@ -244,6 +291,9 @@ export const NAV_SECTIONS: NavSection[] = [
       { title: "My training", href: "/my/training", icon: "graduation-cap" },
       { title: "My policies", href: "/my/policies", icon: "book" },
       { title: "Raise a concern", href: "/my/concerns", icon: "shield" },
+      { title: "My assets", href: "/my/assets", icon: "box" },
+      { title: "My expenses", href: "/my/expenses", icon: "wallet-cards" },
+      { title: "My requests", href: "/my/requests", icon: "life-buoy" },
     ],
   },
   {
