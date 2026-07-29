@@ -132,7 +132,20 @@ Every input is labelled, every button has an accessible name, tables use `<th>`,
 the document declares a language, and there is one `<h1>` and a labelled
 navigation landmark per page.
 
-**Not checked, and not claimed:** colour contrast, focus order, focus
+**Colour contrast is now checked** by `scripts/contrast-audit.mjs`, added after
+the Phase 9 restyle introduced a brand palette. It converts the oklch source
+values to sRGB and computes WCAG 2.1 ratios for the pairs a user actually
+reads, in both themes. All pass AA; three light-theme pairs were passing by
+hundredths and have been given real margin.
+
+Worth recording that the audit's first version was wrong in the direction that
+matters: it applied WCAG's 3:1 non-text rule to background surfaces, and
+reported four failures against a design that was fine. That rule governs the
+boundary of a UI component, not whether a card is a slightly different grey
+from the page. Surface separation is now reported as a figure rather than
+asserted as a threshold.
+
+**Still not checked, and not claimed:** focus order, focus
 visibility, keyboard traps, live-region announcements, and anything that only
 exists after hydration. Those need a real browser, and the in-app browser could
 not hydrate any page in this environment. Claiming a WCAG pass on the strength
