@@ -39,9 +39,9 @@ select is(
 select is(
   (select amount from public.payroll_deductions d
    join public.payroll_employee_snapshots s on s.id = d.snapshot_id
-   where s.employee_number = 'ACA-0001' and d.code = 'SSEC'
+   where s.employee_number = 'ACA-0001' and d.code = 'NSSA_POBS'
      and d.run_id = 'f1000004-0000-0000-0000-000000000001'),
-  31.50::numeric, 'Social security is 4.5% of the capped basis (700)');
+  31.50::numeric, 'NSSA is 4.5% of the capped basis (700)');
 
 select is(
   (select taxable_gross from public.payroll_employee_snapshots
@@ -67,9 +67,9 @@ select is(
 select is(
   (select amount from public.payroll_deductions d
    join public.payroll_employee_snapshots s on s.id = d.snapshot_id
-   where s.employee_number = 'ACA-0001' and d.code = 'LEVY'
+   where s.employee_number = 'ACA-0001' and d.code = 'AIDS_LEVY'
      and d.run_id = 'f1000004-0000-0000-0000-000000000001'),
-  35.12::numeric, 'Levy is 3% of the income-tax result');
+  35.12::numeric, 'The AIDS levy is 3% of the PAYE result');
 
 select is(
   (select total_deductions from public.payroll_employee_snapshots
@@ -103,9 +103,9 @@ select ok(
 select is(
   (select amount from public.payroll_employer_contributions c
    join public.payroll_employee_snapshots s on s.id = c.snapshot_id
-   where s.employee_number = 'ACA-0001' and c.code = 'SSEC'
+   where s.employee_number = 'ACA-0001' and c.code = 'NSSA_POBS'
      and c.run_id = 'f1000004-0000-0000-0000-000000000001'),
-  31.50::numeric, 'Employer social security is computed separately');
+  31.50::numeric, 'Employer NSSA is computed separately');
 
 select is(
   (select cost_to_company from public.payroll_employee_snapshots

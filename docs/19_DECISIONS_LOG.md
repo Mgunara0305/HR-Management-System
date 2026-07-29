@@ -571,3 +571,69 @@ found something that was not on the hand-written list: nine seeded accounts
 sharing a known password. It is deliberately not a failing test — the
 placeholders are correct during development — it is a gate a deployment
 consults.
+
+---
+
+## ADR-037 — Statutory rules are distinct types with declared calculation bases
+
+**Context.** The model had five generic `kind` values and the engine ordered
+them with a hardcoded CASE. That was wrong in substance, not just in shape: the
+AIDS levy was charged on PAYE *before credits* — because credits did not exist
+— which overstates it for everybody entitled to one. ZIMDEF could not be
+expressed at all, because it is employer-only and charged on the company's
+wage bill rather than on any individual. NEC had nowhere to say that it varies
+by industry and by company.
+
+**Decision.** `statutory_rule_types` and `statutory_calculation_bases` are
+catalogues. Each type declares its calculation sequence, its base, whether it
+has employee and employer components, and whether it is charged per employee or
+per run. The engine reads all of it. PAYE credits are modelled, versioned with
+the tax table they belong to, and itemised on the payslip.
+
+**Consequences.** Adding a statutory rule is a row, not a code change. The
+AIDS levy is charged on tax after credits. ZIMDEF produces an employer cost and
+no employee deduction. A payslip shows each levy under its own name rather than
+"levy". The cost is a larger schema and a migration that renamed `SSEC` and
+`LEVY` to what they actually are.
+
+---
+
+## ADR-038 — A rate becomes usable only when three people have handled it
+
+**Context.** The first commissioning tool validated format and applied figures.
+That is not commissioning: it means one person who can type can change what
+every employee is paid, and format validation cannot tell a correct tax rate
+from a plausible one.
+
+**Decision.** A statutory or travel rate carries `status` (draft → verified →
+approved → superseded), `entered_by`, `verified_by` and `approved_by`, and the
+database refuses any two of those being the same person. Verification requires
+a real source reference, the source document and its publication date. The
+figures are digested into a checksum which is **sealed on approval**, so an
+edit afterwards is detectable rather than being silently absorbed.
+
+**Consequences.** Importing rates creates drafts and nothing else. The first
+version of the checksum was worse than useless — a trigger recomputed it when a
+band changed, so tampering updated the very value meant to detect it. Sealing
+it on approval was the fix, found by the test that was supposed to prove the
+feature worked.
+
+---
+
+## ADR-039 — Uncommissioned rates block payment, not calculation
+
+**Context.** A payroll calculated on placeholder rates is a test result. The
+danger is not that it exists; it is that it looks exactly like a real one.
+
+**Decision.** Calculation stays open, because previewing a configuration is how
+anybody checks it. Everything downstream is closed by trigger: approval,
+locking, payment, payslip publication, bank file generation, accounting
+journals and statutory returns. Each refusal names the offending rules and why.
+Any run in that state carries `TEST PAYROLL — NOT FOR PAYMENT OR STATUTORY
+SUBMISSION` wherever it is displayed.
+
+**Consequences.** The Phase 4 lifecycle test had to commission rules before it
+could approve a run — which is the correct shape for that test, and now proves
+the gate lets a properly commissioned run through as well as blocking one that
+is not. Travel rates gate expense payment separately, because they are company
+policy rather than statute and are fixed by different people.

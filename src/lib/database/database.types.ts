@@ -5936,6 +5936,81 @@ export type Database = {
           },
         ]
       }
+      employee_statutory_credits: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          credit_type_id: string
+          effective_from: string
+          effective_to: string | null
+          employee_id: string
+          evidence_document_id: string | null
+          id: string
+          note: string | null
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          credit_type_id: string
+          effective_from: string
+          effective_to?: string | null
+          employee_id: string
+          evidence_document_id?: string | null
+          id?: string
+          note?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          credit_type_id?: string
+          effective_from?: string
+          effective_to?: string | null
+          employee_id?: string
+          evidence_document_id?: string | null
+          id?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_statutory_credits_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_statutory_credits_credit_type_id_fkey"
+            columns: ["credit_type_id"]
+            isOneToOne: false
+            referencedRelation: "statutory_credit_types"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "employee_statutory_credits_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "employee_statutory_credits_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_statutory_credits_evidence_document_id_fkey"
+            columns: ["evidence_document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employee_statutory_details: {
         Row: {
           company_id: string
@@ -10684,13 +10759,23 @@ export type Database = {
           effective_from: string
           effective_to: string | null
           engine_size_cc: number | null
+          entered_by: string | null
+          environment_scope: string
           id: string
+          is_placeholder: boolean
+          policy_approved_on: string | null
+          policy_document: string | null
+          policy_reference: string | null
           rate_above_threshold: number | null
           rate_per_km: number
           source_reference: string | null
+          status: string
           threshold_km: number | null
           updated_at: string
           vehicle_type: string
+          verified_at: string | null
+          verified_by: string | null
+          version: number
         }
         Insert: {
           approved_at?: string | null
@@ -10701,13 +10786,23 @@ export type Database = {
           effective_from: string
           effective_to?: string | null
           engine_size_cc?: number | null
+          entered_by?: string | null
+          environment_scope?: string
           id?: string
+          is_placeholder?: boolean
+          policy_approved_on?: string | null
+          policy_document?: string | null
+          policy_reference?: string | null
           rate_above_threshold?: number | null
           rate_per_km: number
           source_reference?: string | null
+          status?: string
           threshold_km?: number | null
           updated_at?: string
           vehicle_type?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          version?: number
         }
         Update: {
           approved_at?: string | null
@@ -10718,13 +10813,23 @@ export type Database = {
           effective_from?: string
           effective_to?: string | null
           engine_size_cc?: number | null
+          entered_by?: string | null
+          environment_scope?: string
           id?: string
+          is_placeholder?: boolean
+          policy_approved_on?: string | null
+          policy_document?: string | null
+          policy_reference?: string | null
           rate_above_threshold?: number | null
           rate_per_km?: number
           source_reference?: string | null
+          status?: string
           threshold_km?: number | null
           updated_at?: string
           vehicle_type?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          version?: number
         }
         Relationships: [
           {
@@ -12154,7 +12259,7 @@ export type Database = {
           id: string
           rule_set_id: string | null
           run_id: string
-          snapshot_id: string
+          snapshot_id: string | null
         }
         Insert: {
           amount: number
@@ -12166,7 +12271,7 @@ export type Database = {
           id?: string
           rule_set_id?: string | null
           run_id: string
-          snapshot_id: string
+          snapshot_id?: string | null
         }
         Update: {
           amount?: number
@@ -12178,7 +12283,7 @@ export type Database = {
           id?: string
           rule_set_id?: string | null
           run_id?: string
-          snapshot_id?: string
+          snapshot_id?: string | null
         }
         Relationships: [
           {
@@ -12636,6 +12741,68 @@ export type Database = {
           },
         ]
       }
+      payroll_tax_credits: {
+        Row: {
+          amount: number
+          created_at: string
+          credit_type_id: string
+          currency_code: string
+          id: string
+          rule_set_id: string | null
+          run_id: string
+          snapshot_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          credit_type_id: string
+          currency_code: string
+          id?: string
+          rule_set_id?: string | null
+          run_id: string
+          snapshot_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          credit_type_id?: string
+          currency_code?: string
+          id?: string
+          rule_set_id?: string | null
+          run_id?: string
+          snapshot_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_tax_credits_credit_type_id_fkey"
+            columns: ["credit_type_id"]
+            isOneToOne: false
+            referencedRelation: "statutory_credit_types"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "payroll_tax_credits_rule_set_id_fkey"
+            columns: ["rule_set_id"]
+            isOneToOne: false
+            referencedRelation: "statutory_rule_sets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_tax_credits_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_tax_credits_snapshot_id_fkey"
+            columns: ["snapshot_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_employee_snapshots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payslips: {
         Row: {
           company_id: string
@@ -12734,11 +12901,21 @@ export type Database = {
           destination_type: string
           effective_from: string
           effective_to: string | null
+          entered_by: string | null
+          environment_scope: string
           grade_id: string | null
           id: string
+          is_placeholder: boolean
           meals_provided_amount: number | null
+          policy_approved_on: string | null
+          policy_document: string | null
+          policy_reference: string | null
           source_reference: string | null
+          status: string
           updated_at: string
+          verified_at: string | null
+          verified_by: string | null
+          version: number
         }
         Insert: {
           accommodation_provided_amount?: number | null
@@ -12752,11 +12929,21 @@ export type Database = {
           destination_type?: string
           effective_from: string
           effective_to?: string | null
+          entered_by?: string | null
+          environment_scope?: string
           grade_id?: string | null
           id?: string
+          is_placeholder?: boolean
           meals_provided_amount?: number | null
+          policy_approved_on?: string | null
+          policy_document?: string | null
+          policy_reference?: string | null
           source_reference?: string | null
+          status?: string
           updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          version?: number
         }
         Update: {
           accommodation_provided_amount?: number | null
@@ -12770,11 +12957,21 @@ export type Database = {
           destination_type?: string
           effective_from?: string
           effective_to?: string | null
+          entered_by?: string | null
+          environment_scope?: string
           grade_id?: string | null
           id?: string
+          is_placeholder?: boolean
           meals_provided_amount?: number | null
+          policy_approved_on?: string | null
+          policy_document?: string | null
+          policy_reference?: string | null
           source_reference?: string | null
+          status?: string
           updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          version?: number
         }
         Relationships: [
           {
@@ -16120,6 +16317,160 @@ export type Database = {
           },
         ]
       }
+      statutory_calculation_bases: {
+        Row: {
+          code: string
+          created_at: string
+          description: string
+          name: string
+          requires_basis_rule: boolean
+          resolution: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          description: string
+          name: string
+          requires_basis_rule?: boolean
+          resolution: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          description?: string
+          name?: string
+          requires_basis_rule?: boolean
+          resolution?: string
+        }
+        Relationships: []
+      }
+      statutory_credit_types: {
+        Row: {
+          code: string
+          created_at: string
+          credit_basis: string
+          description: string
+          is_active: boolean
+          jurisdiction: string
+          name: string
+          requires_evidence: boolean
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          credit_basis?: string
+          description: string
+          is_active?: boolean
+          jurisdiction?: string
+          name: string
+          requires_evidence?: boolean
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          credit_basis?: string
+          description?: string
+          is_active?: boolean
+          jurisdiction?: string
+          name?: string
+          requires_evidence?: boolean
+        }
+        Relationships: []
+      }
+      statutory_returns: {
+        Row: {
+          authority_reference: string | null
+          company_id: string
+          created_at: string
+          currency_code: string
+          employee_count: number
+          employee_total: number
+          employer_total: number
+          generated_at: string | null
+          generated_by: string | null
+          id: string
+          notes: string | null
+          period_code: string
+          period_end: string
+          period_start: string
+          reference: string | null
+          rule_type: string
+          run_id: string | null
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          authority_reference?: string | null
+          company_id: string
+          created_at?: string
+          currency_code: string
+          employee_count?: number
+          employee_total?: number
+          employer_total?: number
+          generated_at?: string | null
+          generated_by?: string | null
+          id?: string
+          notes?: string | null
+          period_code: string
+          period_end: string
+          period_start: string
+          reference?: string | null
+          rule_type: string
+          run_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          authority_reference?: string | null
+          company_id?: string
+          created_at?: string
+          currency_code?: string
+          employee_count?: number
+          employee_total?: number
+          employer_total?: number
+          generated_at?: string | null
+          generated_by?: string | null
+          id?: string
+          notes?: string | null
+          period_code?: string
+          period_end?: string
+          period_start?: string
+          reference?: string | null
+          rule_type?: string
+          run_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "statutory_returns_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "statutory_returns_rule_type_fkey"
+            columns: ["rule_type"]
+            isOneToOne: false
+            referencedRelation: "statutory_rule_types"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "statutory_returns_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       statutory_rule_assignments: {
         Row: {
           company_id: string | null
@@ -16171,6 +16522,51 @@ export type Database = {
           },
         ]
       }
+      statutory_rule_credits: {
+        Row: {
+          amount: number | null
+          created_at: string
+          credit_type_id: string
+          id: string
+          percentage: number | null
+          period_basis: string
+          rule_set_id: string
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          credit_type_id: string
+          id?: string
+          percentage?: number | null
+          period_basis?: string
+          rule_set_id: string
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          credit_type_id?: string
+          id?: string
+          percentage?: number | null
+          period_basis?: string
+          rule_set_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "statutory_rule_credits_credit_type_id_fkey"
+            columns: ["credit_type_id"]
+            isOneToOne: false
+            referencedRelation: "statutory_credit_types"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "statutory_rule_credits_rule_set_id_fkey"
+            columns: ["rule_set_id"]
+            isOneToOne: false
+            referencedRelation: "statutory_rule_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       statutory_rule_sets: {
         Row: {
           approved_at: string | null
@@ -16178,7 +16574,9 @@ export type Database = {
           basis: string
           basis_rule_id: string | null
           calculation: string
+          calculation_base: string
           ceiling_amount: number | null
+          checksum: string | null
           code: string
           company_id: string | null
           created_at: string
@@ -16189,14 +16587,27 @@ export type Database = {
           effective_to: string | null
           employee_rate: number | null
           employer_rate: number | null
+          entered_by: string | null
+          environment_scope: string
           fixed_amount: number | null
           floor_amount: number | null
           id: string
           is_active: boolean
+          is_placeholder: boolean
+          jurisdiction: string
           kind: string
           name: string
+          pay_frequency: string | null
           period_basis: string
+          rule_type: string
+          source_document: string | null
+          source_published_date: string | null
           source_reference: string | null
+          status: string
+          superseded_by: string | null
+          verified_at: string | null
+          verified_by: string | null
+          version: number
         }
         Insert: {
           approved_at?: string | null
@@ -16204,7 +16615,9 @@ export type Database = {
           basis?: string
           basis_rule_id?: string | null
           calculation: string
+          calculation_base: string
           ceiling_amount?: number | null
+          checksum?: string | null
           code: string
           company_id?: string | null
           created_at?: string
@@ -16215,14 +16628,27 @@ export type Database = {
           effective_to?: string | null
           employee_rate?: number | null
           employer_rate?: number | null
+          entered_by?: string | null
+          environment_scope?: string
           fixed_amount?: number | null
           floor_amount?: number | null
           id?: string
           is_active?: boolean
+          is_placeholder?: boolean
+          jurisdiction?: string
           kind: string
           name: string
+          pay_frequency?: string | null
           period_basis?: string
+          rule_type: string
+          source_document?: string | null
+          source_published_date?: string | null
           source_reference?: string | null
+          status?: string
+          superseded_by?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+          version?: number
         }
         Update: {
           approved_at?: string | null
@@ -16230,7 +16656,9 @@ export type Database = {
           basis?: string
           basis_rule_id?: string | null
           calculation?: string
+          calculation_base?: string
           ceiling_amount?: number | null
+          checksum?: string | null
           code?: string
           company_id?: string | null
           created_at?: string
@@ -16241,14 +16669,27 @@ export type Database = {
           effective_to?: string | null
           employee_rate?: number | null
           employer_rate?: number | null
+          entered_by?: string | null
+          environment_scope?: string
           fixed_amount?: number | null
           floor_amount?: number | null
           id?: string
           is_active?: boolean
+          is_placeholder?: boolean
+          jurisdiction?: string
           kind?: string
           name?: string
+          pay_frequency?: string | null
           period_basis?: string
+          rule_type?: string
+          source_document?: string | null
+          source_published_date?: string | null
           source_reference?: string | null
+          status?: string
+          superseded_by?: string | null
+          verified_at?: string | null
+          verified_by?: string | null
+          version?: number
         }
         Relationships: [
           {
@@ -16257,6 +16698,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "statutory_rule_sets"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "statutory_rule_sets_calculation_base_fkey"
+            columns: ["calculation_base"]
+            isOneToOne: false
+            referencedRelation: "statutory_calculation_bases"
+            referencedColumns: ["code"]
           },
           {
             foreignKeyName: "statutory_rule_sets_company_id_fkey"
@@ -16271,6 +16719,82 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "deduction_types"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "statutory_rule_sets_rule_type_fkey"
+            columns: ["rule_type"]
+            isOneToOne: false
+            referencedRelation: "statutory_rule_types"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "statutory_rule_sets_superseded_by_fkey"
+            columns: ["superseded_by"]
+            isOneToOne: false
+            referencedRelation: "statutory_rule_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      statutory_rule_types: {
+        Row: {
+          calculation_sequence: number
+          code: string
+          created_at: string
+          default_calculation_base: string
+          description: string
+          has_employee_component: boolean
+          has_employer_component: boolean
+          is_active: boolean
+          is_company_specific: boolean
+          jurisdiction: string
+          name: string
+          payslip_label: string
+          requires_bands: boolean
+          requires_ceiling: boolean
+          scope: string
+        }
+        Insert: {
+          calculation_sequence: number
+          code: string
+          created_at?: string
+          default_calculation_base: string
+          description: string
+          has_employee_component?: boolean
+          has_employer_component?: boolean
+          is_active?: boolean
+          is_company_specific?: boolean
+          jurisdiction?: string
+          name: string
+          payslip_label: string
+          requires_bands?: boolean
+          requires_ceiling?: boolean
+          scope?: string
+        }
+        Update: {
+          calculation_sequence?: number
+          code?: string
+          created_at?: string
+          default_calculation_base?: string
+          description?: string
+          has_employee_component?: boolean
+          has_employer_component?: boolean
+          is_active?: boolean
+          is_company_specific?: boolean
+          jurisdiction?: string
+          name?: string
+          payslip_label?: string
+          requires_bands?: boolean
+          requires_ceiling?: boolean
+          scope?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "statutory_rule_types_base_fkey"
+            columns: ["default_calculation_base"]
+            isOneToOne: false
+            referencedRelation: "statutory_calculation_bases"
+            referencedColumns: ["code"]
           },
         ]
       }
@@ -19346,6 +19870,7 @@ export type Database = {
           version_number: number
         }[]
       }
+      payroll_run_disclaimer: { Args: { p_run: string }; Returns: string }
       publish_payslips: { Args: { p_run: string }; Returns: number }
       publish_policy_version: { Args: { p_version: string }; Returns: number }
       publish_roster: { Args: { p_roster: string }; Returns: Json }
@@ -19588,6 +20113,14 @@ export type Database = {
       transition_payroll_run: {
         Args: { p_action: string; p_note?: string; p_run: string }
         Returns: string
+      }
+      uncommissioned_rules_for_run: {
+        Args: { p_run: string }
+        Returns: {
+          code: string
+          reason: string
+          rule_type: string
+        }[]
       }
       unread_notification_count: { Args: never; Returns: number }
       user_has_permission: { Args: { perm: string }; Returns: boolean }

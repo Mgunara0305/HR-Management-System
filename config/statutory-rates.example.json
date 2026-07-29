@@ -1,66 +1,133 @@
 {
   "_README": [
-    "Authorised payroll and travel rates. Copy to config/statutory-rates.json,",
-    "fill in with figures from the actual instruments, and apply with:",
-    "    node scripts/commission-rates.mjs --confirm",
+    "Authorised payroll and travel configuration.",
     "",
-    "Every figure here decides what a real person is paid or reimbursed.",
-    "The script refuses anything incomplete: no missing sourceReference, no",
-    "text containing 'placeholder', no missing approver, no missing effective",
-    "date, and tax bands must start at zero and be contiguous.",
+    "  cp config/statutory-rates.example.json config/statutory-rates.json",
+    "  node scripts/commission-rates.mjs             # validate, change nothing",
+    "  node scripts/commission-rates.mjs --confirm   # apply as DRAFT",
     "",
-    "config/statutory-rates.json is gitignored. These are not secrets, but they",
-    "are authorised figures for a specific company and do not belong in a",
-    "shared repository where they could be copied into another one.",
+    "Applying does NOT make a rate usable. It creates it in `draft`. A rate",
+    "becomes usable only after a second person verifies it and a third approves",
+    "it — the database enforces that those are three different people. Until",
+    "then every payroll using it can be calculated but cannot be approved,",
+    "locked, paid, published, journalled or reported to an authority, and every",
+    "output carries TEST PAYROLL — NOT FOR PAYMENT OR STATUTORY SUBMISSION.",
     "",
-    "Do NOT edit a rate that a completed payroll run has already used. Add a",
-    "new one with a later effectiveFrom; the engine resolves by date and runs",
-    "hold frozen snapshots, so history stays correct."
+    "Statutory rates are set by an instrument outside the company. Travel rates",
+    "are set by the company's own policy. They are commissioned separately and",
+    "are not interchangeable.",
+    "",
+    "config/statutory-rates.json is gitignored."
   ],
 
-  "approverEmail": "the.person.who.authorised@yourcompany.example",
+  "enteredByEmail": "the.person.entering.these@yourcompany.example",
 
   "statutory": [
     {
-      "code": "PAYE",
-      "name": "Pay As You Earn",
-      "kind": "income_tax",
-      "calculation": "banded",
-      "basis": "taxable_income",
+      "_comment": [
+        "PAYE. ruleType must be one of the codes in statutory_rule_types.",
+        "Bands: the first must start at 0, each must begin where the previous",
+        "ends, the last may be open-ended (upperBound null), and rates must not",
+        "decrease as income rises."
+      ],
+      "code": "PAYE_2026",
+      "ruleType": "PAYE",
+      "name": "Pay As You Earn 2026",
+      "calculation": "progressive_bands",
+      "calculationBase": "taxable_income",
       "currencyCode": "USD",
-      "periodBasis": "monthly",
+      "payFrequency": "monthly",
+      "periodBasis": "period",
       "effectiveFrom": "YYYY-MM-DD",
-      "sourceReference": "Statutory Instrument number, title and date — the instrument itself, not 'as advised'",
+      "sourceReference": "e.g. Finance Act 2026, Schedule 3, Part II",
+      "sourceDocument": "e.g. Statutory Instrument 2026-xxx (filename or URL of the copy held on file)",
+      "sourcePublishedDate": "YYYY-MM-DD",
       "bands": [
-        { "lowerBound": 0, "upperBound": 0, "ratePercent": 0 }
+        { "lowerBound": 0, "upperBound": null, "ratePercent": 0 }
+      ],
+      "credits": [
+        { "creditType": "ELDERLY", "amount": 0, "periodBasis": "period" }
       ]
     },
     {
-      "code": "SSEC",
-      "name": "Social security contribution",
-      "kind": "social_security",
+      "_comment": [
+        "AIDS levy. Charged on PAYE AFTER credits — set basisRuleCode to the",
+        "PAYE rule above. It is not a contribution on gross salary."
+      ],
+      "code": "AIDS_LEVY_2026",
+      "ruleType": "AIDS_LEVY",
+      "name": "AIDS Levy",
       "calculation": "percentage",
-      "basis": "insurable_earnings",
+      "calculationBase": "tax_after_credits",
+      "basisRuleCode": "PAYE_2026",
       "currencyCode": "USD",
-      "periodBasis": "monthly",
+      "payFrequency": "monthly",
+      "periodBasis": "period",
       "effectiveFrom": "YYYY-MM-DD",
-      "sourceReference": "Instrument and date",
-      "employeeRate": 0,
-      "employerRate": 0,
-      "ceilingAmount": null
+      "sourceReference": "",
+      "sourceDocument": "",
+      "sourcePublishedDate": "YYYY-MM-DD",
+      "employeeRate": 0
     },
     {
-      "code": "LEVY",
-      "name": "Levy",
-      "kind": "levy",
-      "calculation": "percentage",
-      "basis": "gross",
+      "code": "NSSA_POBS_2026",
+      "ruleType": "NSSA_POBS",
+      "name": "NSSA Pension and Other Benefits Scheme",
+      "calculation": "percentage_capped",
+      "calculationBase": "insurable_earnings",
       "currencyCode": "USD",
-      "periodBasis": "monthly",
+      "payFrequency": "monthly",
+      "periodBasis": "period",
       "effectiveFrom": "YYYY-MM-DD",
-      "sourceReference": "Instrument and date",
+      "sourceReference": "",
+      "sourceDocument": "",
+      "sourcePublishedDate": "YYYY-MM-DD",
       "employeeRate": 0,
-      "employerRate": 0
+      "employerRate": 0,
+      "ceilingAmount": 0
+    },
+    {
+      "_comment": [
+        "ZIMDEF. Employer only, charged on the monthly gross wage bill. There is",
+        "no employee deduction — the validator rejects an employeeRate here.",
+        "Set companyName if only some companies in the group are registered."
+      ],
+      "code": "ZIMDEF_2026",
+      "ruleType": "ZIMDEF_TRAINING_LEVY",
+      "name": "ZIMDEF manpower development levy",
+      "calculation": "percentage",
+      "calculationBase": "wage_bill",
+      "currencyCode": "USD",
+      "payFrequency": "monthly",
+      "periodBasis": "period",
+      "effectiveFrom": "YYYY-MM-DD",
+      "sourceReference": "",
+      "sourceDocument": "",
+      "sourcePublishedDate": "YYYY-MM-DD",
+      "employerRate": 0,
+      "companyName": null
+    },
+    {
+      "_comment": [
+        "NEC. Optional and per company or industry — delete this entry entirely",
+        "if the company has no council contribution. Do not assume the group",
+        "shares one."
+      ],
+      "code": "NEC_RETAIL_2026",
+      "ruleType": "NEC_OR_INDUSTRY_RULE",
+      "name": "NEC contribution",
+      "calculation": "percentage",
+      "calculationBase": "gross",
+      "currencyCode": "USD",
+      "payFrequency": "monthly",
+      "periodBasis": "period",
+      "effectiveFrom": "YYYY-MM-DD",
+      "sourceReference": "",
+      "sourceDocument": "",
+      "sourcePublishedDate": "YYYY-MM-DD",
+      "employeeRate": 0,
+      "employerRate": 0,
+      "companyName": "Acacia Retail"
     }
   ],
 
@@ -73,20 +140,26 @@
       "accommodationProvidedAmount": null,
       "mealsProvidedAmount": null,
       "effectiveFrom": "YYYY-MM-DD",
-      "sourceReference": "Board or HR policy reference and date"
+      "sourceReference": "",
+      "policyDocument": "e.g. Travel and Subsistence Policy v3",
+      "policyReference": "e.g. Board minute 2026-04",
+      "policyApprovedOn": "YYYY-MM-DD"
     }
   ],
 
   "mileage": [
     {
       "companyName": "Acacia Retail",
-      "vehicleType": "car",
+      "vehicleType": "private_car",
       "ratePerKm": 0,
       "currencyCode": "USD",
       "thresholdKm": null,
       "rateAboveThreshold": null,
       "effectiveFrom": "YYYY-MM-DD",
-      "sourceReference": "Board or HR policy reference and date"
+      "sourceReference": "",
+      "policyDocument": "",
+      "policyReference": "",
+      "policyApprovedOn": "YYYY-MM-DD"
     }
   ]
 }

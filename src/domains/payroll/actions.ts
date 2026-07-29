@@ -511,8 +511,17 @@ const ruleSchema = z.object({
   code: z.string().trim().min(2).max(30).toUpperCase(),
   name: z.string().trim().min(3).max(120),
   kind: z.enum(["income_tax", "social_security", "levy", "pension", "other"]),
+  // Which statutory rule this is, and what it is charged on. Both come from
+  // the catalogues rather than a fixed list here, so adding a statutory rule
+  // is a database row — but they are required, because "a levy" is not enough
+  // to know whether it is charged on gross, on tax, or on the wage bill.
+  rule_type: z.string().trim().min(2).max(40),
+  calculation_base: z.string().trim().min(2).max(40),
+  pay_frequency: z.enum(["daily", "weekly", "fortnightly", "monthly", "annual"]),
   calculation: z.enum(["progressive_bands", "percentage", "percentage_capped", "fixed_amount"]),
   basis: z.enum(["taxable_gross", "gross", "basic", "other_rule_result"]),
+  source_document: z.string().trim().min(3, "Name the document this figure comes from").max(300),
+  source_published_date: z.iso.date(),
   employee_rate: z.preprocess((v) => (v === "" ? 0 : Number(v)), z.number().min(0).max(100)),
   employer_rate: z.preprocess((v) => (v === "" ? 0 : Number(v)), z.number().min(0).max(100)),
   ceiling_amount: z.preprocess(
@@ -575,8 +584,17 @@ export async function createStatutoryRuleAction(
       deduction_type_id: input.deduction_type_id,
       effective_from: input.effective_from,
       source_reference: input.source_reference,
-      approved_by: ctx.userId,
-      approved_at: new Date().toISOString(),
+      rule_type: input.rule_type,
+      calculation_base: input.calculation_base,
+      pay_frequency: input.pay_frequency,
+      source_document: input.source_document,
+      source_published_date: input.source_published_date,
+      // Created as a draft, entered by whoever is filling this in. Approval is
+      // a separate act by a different person — stamping approved_by here would
+      // be self-approval, which is the thing commissioning exists to prevent.
+      entered_by: ctx.userId,
+      status: "draft",
+      is_placeholder: false,
     });
     if (error) return sqlFail(error);
 

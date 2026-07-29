@@ -11,6 +11,22 @@ set local role authenticated;
 set local request.jwt.claims to
   '{"sub":"11111111-1111-1111-1111-111111111104","role":"authenticated"}';
 
+-- Commission the statutory rules inside this transaction. Everything from
+-- approval onwards is blocked while a rule is a placeholder (asserted in
+-- suite 29), so a lifecycle test has to start from commissioned rules — and
+-- doing it here also proves the gate lets a properly commissioned run
+-- through, rather than only proving that it blocks.
+update public.statutory_rule_sets set
+  is_placeholder = false,
+  source_reference = 'Test instrument for the lifecycle suite',
+  source_document = 'lifecycle-test.pdf',
+  source_published_date = current_date - 60,
+  entered_by = '11111111-1111-1111-1111-111111111101';
+update public.statutory_rule_sets set
+  status = 'verified', verified_by = '11111111-1111-1111-1111-111111111102';
+update public.statutory_rule_sets set
+  status = 'approved', approved_by = '11111111-1111-1111-1111-111111111103';
+
 select lives_ok(
   $$select public.calculate_payroll_run('f1000004-0000-0000-0000-000000000001')$$,
   'Run calculates');

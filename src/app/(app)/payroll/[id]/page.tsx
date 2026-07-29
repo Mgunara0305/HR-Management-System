@@ -265,8 +265,26 @@ export default async function PayrollRunPage({
   const deductionsBySnapshot = groupBySnapshot<PayrollDeductionRow>(
     deductions ?? [],
   );
+  // A levy charged on the whole wage bill (ZIMDEF and similar) belongs to the
+  // run rather than to any employee, so it has no snapshot. Those are shown
+  // separately as an employer cost; folding them into a person's payslip would
+  // say they were deducted from that person, which they were not.
+  const employeeContributions = (contributions ?? []).filter(
+    (c): c is PayrollEmployerContributionRow & { snapshot_id: string } =>
+      c.snapshot_id !== null,
+  );
+  const runLevelContributions = (contributions ?? []).filter(
+    (c) => c.snapshot_id === null,
+  );
   const contributionsBySnapshot =
-    groupBySnapshot<PayrollEmployerContributionRow>(contributions ?? []);
+    groupBySnapshot<PayrollEmployerContributionRow & { snapshot_id: string }>(
+      employeeContributions,
+    );
+
+  const runLevelTotal = runLevelContributions.reduce(
+    (sum, c) => sum + Number(c.amount ?? 0),
+    0,
+  );
 
   const snapshotNameById = new Map(
     snapshotRows.map((snapshot) => [snapshot.id, snapshot.full_name]),
@@ -304,6 +322,15 @@ export default async function PayrollRunPage({
     : false;
   const outputsAvailable = run.status === "locked" || run.status === "paid";
 
+  // A run calculated on rates that are still placeholders or unapproved is a
+  // test result. The database refuses to approve, lock, pay, publish, journal
+  // or report it — and it must also *look* like a test wherever it is shown,
+  // because an unmarked figure gets screenshotted into a meeting.
+  const [{ data: disclaimer }, { data: uncommissioned }] = await Promise.all([
+    supabase.rpc("payroll_run_disclaimer", { p_run: run.id }),
+    supabase.rpc("uncommissioned_rules_for_run", { p_run: run.id }),
+  ]);
+
   return (
     <div>
       <PageHeader
@@ -322,6 +349,32 @@ export default async function PayrollRunPage({
           <Link href="/payroll">← All runs</Link>
         </Button>
       </PageHeader>
+
+      {disclaimer ? (
+        <div
+          role="alert"
+          className="mb-4 rounded-lg border-2 border-amber-500/60 bg-amber-500/10 p-4"
+        >
+          <p className="flex items-center gap-2 font-semibold tracking-tight text-amber-800 dark:text-amber-400">
+            <AlertTriangle className="size-5 shrink-0" aria-hidden />
+            {disclaimer}
+          </p>
+          <p className="mt-2 text-sm text-amber-900/80 dark:text-amber-300/80">
+            Every figure below was calculated from rates that have not been
+            commissioned. They may not be paid, published to employees, or
+            submitted to any authority.
+            {Array.isArray(uncommissioned) && uncommissioned.length > 0 ? (
+              <>
+                {" "}Outstanding:{" "}
+                {(uncommissioned as { code: string; reason: string }[])
+                  .map((r) => `${r.code} (${r.reason})`)
+                  .join(", ")}
+                .
+              </>
+            ) : null}
+          </p>
+        </div>
+      ) : null}
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Badge variant={status.variant} className={status.className}>
@@ -383,6 +436,43 @@ export default async function PayrollRunPage({
                 value={run.payment_reference ?? "—"}
               />
             </dl>
+
+            {runLevelContributions.length > 0 ? (
+              <div className="mt-6 border-t pt-4">
+                <h3 className="text-sm font-medium">
+                  Employer levies on the wage bill
+                </h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Charged on the run as a whole rather than on any individual,
+                  and deducted from nobody&rsquo;s pay. Included in employer
+                  contributions and cost to company above.
+                </p>
+                <dl className="mt-3 space-y-1">
+                  {runLevelContributions.map((c) => (
+                    <div
+                      key={c.id}
+                      className="flex items-baseline justify-between gap-4 text-sm"
+                    >
+                      <dt>
+                        {c.description}
+                        <span className="ml-2 text-xs text-muted-foreground">
+                          on {formatMoney(c.basis_amount, currency)}
+                        </span>
+                      </dt>
+                      <dd className="font-medium tabular-nums">
+                        {formatMoney(c.amount, currency)}
+                      </dd>
+                    </div>
+                  ))}
+                  <div className="flex items-baseline justify-between gap-4 border-t pt-1 text-sm font-semibold">
+                    <dt>Total</dt>
+                    <dd className="tabular-nums">
+                      {formatMoney(runLevelTotal, currency)}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            ) : null}
           </CardContent>
         </Card>
 

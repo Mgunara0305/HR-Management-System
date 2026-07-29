@@ -413,3 +413,28 @@ All notable changes must be recorded.
 - Backup restore test, UAT, staging and production deployment, and monitoring need infrastructure access and authorisation — see the runbook.
 - Load testing at realistic data volumes not done.
 - Accessibility verified structurally only; contrast, focus order and keyboard behaviour are not claimed.
+
+## [0.9.1] — 2026-07-29 — Zimbabwe statutory model and commissioning controls
+
+### Added
+- Distinct statutory rule types: `PAYE`, `AIDS_LEVY`, `NSSA_POBS`, `ZIMDEF_TRAINING_LEVY`, `NEC_OR_INDUSTRY_RULE`, driven by `statutory_rule_types` and `statutory_calculation_bases` catalogues. A new statutory rule is a row, not a code change.
+- PAYE credits: `statutory_credit_types`, `statutory_rule_credits` (versioned with the tax table), `employee_statutory_credits`, and `payroll_tax_credits` itemised on the payslip.
+- Commissioning workflow on statutory and travel rates: draft → verified → approved → superseded, with `entered_by`/`verified_by`/`approved_by` enforced as three different people, plus source document, publication date, environment scope, version and a checksum sealed on approval.
+- `statutory_returns` — the artefact submitted to an authority, gated like every other output.
+- Gates blocking payroll approval, locking, payment, payslip publication, bank file generation, accounting journals and statutory returns on uncommissioned rates, each naming the offending rules.
+- `TEST PAYROLL — NOT FOR PAYMENT OR STATUTORY SUBMISSION` banner on any run calculated from uncommissioned rates, listing what is outstanding.
+- `docs/PAYROLL_COMMISSIONING_CHECKLIST.md`; pgTAP suite 29 (36 assertions).
+
+### Fixed
+- **The AIDS levy was charged on PAYE before credits**, overstating it for every employee entitled to one. It is now charged on tax after credits, which is what the levy actually is.
+- **ZIMDEF could not be expressed**: employer-only levies on the gross wage bill are now applied once per run, produce no employee deduction, and are shown separately on the run.
+- The statutory-rule creation action stamped `approved_by` at creation — self-approval. It now creates a draft entered by the author.
+- The checksum was recomputed when a band changed, so an edit updated the value meant to detect it. Sealed on approval.
+
+### Changed
+- `SSEC` and `LEVY` renamed to `NSSA_POBS` and `AIDS_LEVY`. Generic codes invite being applied to the wrong thing.
+- `commission-rates.mjs` creates drafts only, and rejects an employee rate on a wage-bill levy, an AIDS levy not based on tax after credits, an NSSA rule with no ceiling, bands that start above zero, overlap, gap or fall as income rises, and any rate landing in a period already paid.
+- `remove-dev-accounts.mjs` requires a declared production environment and refuses on demonstration companies, fictional domains, placeholder rates or test payroll runs; archives employee records rather than deleting them.
+
+### Known limitations
+- **No 2026 PAYE schedule has been supplied, so none is commissioned.** No statutory or travel figure in this repository is authorised.
