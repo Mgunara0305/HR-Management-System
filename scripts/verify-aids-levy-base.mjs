@@ -15,6 +15,7 @@
  */
 import { readFileSync } from "node:fs";
 import pg from "pg";
+import { EVIDENCE_MODE, requireCommissioned } from "./lib/commissioning-guard.mjs";
 
 const env = readFileSync(new URL("../.env.local", import.meta.url), "utf8");
 const dbUrl = env
@@ -50,6 +51,12 @@ try {
     [JSON.stringify({ sub: "11111111-1111-1111-1111-111111111101", role: "authenticated" })],
   );
 
+
+  // As commissioning evidence this must prove the *real* rules behave, not
+  // fabricate rates and report a pass. --evidence refuses while anything is
+  // uncommissioned; see scripts/lib/commissioning-guard.mjs.
+  if (EVIDENCE_MODE) await requireCommissioned(client, ['PAYE','AIDS_LEVY']);
+
   // -------------------------------------------------------------------------
   // Commission PAYE and the AIDS levy with test figures.
   // -------------------------------------------------------------------------
@@ -60,28 +67,15 @@ try {
     `update public.statutory_rule_sets set is_active = false where code = 'NSSA_POBS'`,
   );
 
-  await client.query(
-    `update public.statutory_rule_sets set
-       is_placeholder = false,
-       source_reference = 'Worked example — fictional figures, not authorised',
-       source_document = 'verify-aids-levy-base.mjs',
-       source_published_date = current_date,
-       entered_by = '11111111-1111-1111-1111-111111111101'
-     where code in ('PAYE','AIDS_LEVY')`,
-  );
+  // Only the levy rate is set. This example does NOT commission the rules, and
+  // never needed to: calculation is deliberately open on uncommissioned rates,
+  // and it is everything downstream — approval, payment, reporting — that is
+  // blocked. An earlier version walked them through verified and approved for
+  // no reason, which started failing the moment commissioning required a source
+  // instrument, correctly.
   await client.query(
     `update public.statutory_rule_sets set employee_rate = $1 where code = 'AIDS_LEVY'`,
     [LEVY_RATE],
-  );
-  await client.query(
-    `update public.statutory_rule_sets set status = 'verified',
-       verified_by = '11111111-1111-1111-1111-111111111102'
-     where code in ('PAYE','AIDS_LEVY')`,
-  );
-  await client.query(
-    `update public.statutory_rule_sets set status = 'approved',
-       approved_by = '11111111-1111-1111-1111-111111111103'
-     where code in ('PAYE','AIDS_LEVY')`,
   );
 
   // The credit belongs to this version of the tax table.

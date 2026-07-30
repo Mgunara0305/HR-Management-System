@@ -7,11 +7,21 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(44);
+select plan(48);
 
 set local role authenticated;
 set local request.jwt.claims to
   '{"sub":"11111111-1111-1111-1111-111111111101","role":"authenticated"}';
+
+-- A statutory instrument is a commissioning document, not an employee document:
+-- public.documents requires an employee_id and is scoped to that employee, so
+-- the payroll manager could not even see one they had just attached.
+insert into public.commissioning_documents
+  (kind, title, reference, issuing_body, published_on, physical_location, uploaded_by)
+values ('statutory_instrument', 'Suite fixture instrument', 'SUITE-FIXTURE',
+        'Test', current_date - 90, 'test fixture',
+        '11111111-1111-1111-1111-111111111101');
+
 
 -- ---------------------------------------------------------------------------
 -- The rules are distinct, and say what they are charged on
@@ -156,15 +166,34 @@ select throws_ok($$
   update public.statutory_rule_sets set status = 'verified' where code = 'PAYE'
 $$, 'P0001', null, 'A placeholder cannot be verified');
 
+-- Fictional configuration must never reach a commissioned state, whatever else
+-- is true about it.
+select throws_ok($$
+  update public.statutory_rule_sets
+  set is_placeholder = false, status = 'verified'
+  where code = 'NSSA_POBS'
+$$, 'P0001', null, 'A test record cannot be verified even once it is not a placeholder');
+
+select throws_ok($$
+  update public.statutory_rule_sets set environment_scope = 'production'
+  where code = 'NSSA_POBS'
+$$, 'P0001', null, 'A test record cannot be scoped to production');
+
 select throws_ok($$
   update public.statutory_rule_sets set status = 'approved' where code = 'PAYE'
 $$, 'P0001', null, 'A draft cannot jump straight to approved');
 
 -- Give it a real source so the remaining objections are about people.
+-- Migration 91 marks every rule in this database as a test record and 92
+-- requires the instrument itself to be attached, so both have to be satisfied
+-- before the three-person checks are what is being tested.
 update public.statutory_rule_sets set
   is_placeholder = false,
+  is_test = false,
   source_reference = 'Test Finance Act, Schedule 3',
   source_document = 'test-instrument.pdf',
+  source_document_id = (select id from public.commissioning_documents
+                        where reference = 'SUITE-FIXTURE'),
   source_published_date = current_date - 30,
   entered_by = '11111111-1111-1111-1111-111111111101'
 where code = 'PAYE';
@@ -211,19 +240,66 @@ $$, 'P0001', null, 'An approved rule cannot be quietly returned to draft');
 -- ---------------------------------------------------------------------------
 -- Editing an approved rate is detectable
 -- ---------------------------------------------------------------------------
+-- This test mutates tax bands, which is exactly the kind of fixture damage that
+-- makes later assertions depend on test order. It therefore operates on its own
+-- throwaway rule set. An earlier version tampered with the shared PAYE rule and
+-- silently shifted the scale under every assertion that followed — the PAYE
+-- band tests had to be moved above it to pass, which is test order deciding
+-- correctness rather than the code being right.
+insert into public.statutory_rule_sets
+  (code, name, rule_type, kind, calculation, basis, calculation_base,
+   currency_code, period_basis, pay_frequency, jurisdiction, effective_from,
+   entered_by, verified_by, source_reference, source_document,
+   source_published_date, status, is_placeholder, is_test, is_active)
+values ('TAMPER_FIXTURE', 'Isolated fixture for the tamper test', 'PAYE',
+        'income_tax', 'progressive_bands', 'taxable_gross', 'taxable_income',
+        'USD', 'period', 'monthly', 'ZW', current_date - 400,
+        '11111111-1111-1111-1111-111111111101',
+        '11111111-1111-1111-1111-111111111102',
+        'Isolated tamper fixture', 'tamper-fixture.pdf', current_date - 400,
+        'draft', false, false, false);
+
+insert into public.tax_bands (rule_set_id, band_order, lower_bound, upper_bound, rate_percent)
+select id, 1, 0, 1000, 10 from public.statutory_rule_sets where code = 'TAMPER_FIXTURE';
+
+update public.statutory_rule_sets set
+  source_document_id = (select id from public.commissioning_documents
+                        where reference = 'SUITE-FIXTURE'),
+  status = 'verified'
+where code = 'TAMPER_FIXTURE';
+update public.statutory_rule_sets set
+  status = 'approved', approved_by = '11111111-1111-1111-1111-111111111103'
+where code = 'TAMPER_FIXTURE';
+
 select ok(
   not app.statutory_rule_tampered(
-    (select id from public.statutory_rule_sets where code = 'PAYE')),
+    (select id from public.statutory_rule_sets where code = 'TAMPER_FIXTURE')),
   'A freshly approved rule is not flagged as tampered');
 
 update public.tax_bands set rate_percent = rate_percent + 5
- where rule_set_id = (select id from public.statutory_rule_sets where code = 'PAYE')
+ where rule_set_id = (select id from public.statutory_rule_sets where code = 'TAMPER_FIXTURE')
    and band_order = 1;
 
 select ok(
   app.statutory_rule_tampered(
-    (select id from public.statutory_rule_sets where code = 'PAYE')),
+    (select id from public.statutory_rule_sets where code = 'TAMPER_FIXTURE')),
   'Changing a band after approval is detected by the checksum');
+
+-- The shared PAYE scale must be exactly what it was before the tamper test.
+-- This is the assertion that makes order irrelevant: if a future fixture damages
+-- the shared bands, this fails here rather than surfacing as a wrong figure in
+-- an unrelated test twenty lines later.
+select is(
+  (select employee_amount from app.calc_statutory(
+     (select r from public.statutory_rule_sets r where r.code = 'PAYE'), 500, 12)),
+  40.00::numeric,
+  'The shared PAYE scale is unchanged by the tamper test — order does not matter');
+
+select is(
+  (select employee_amount from app.calc_statutory(
+     (select r from public.statutory_rule_sets r where r.code = 'PAYE'), 2000, 12)),
+  390.00::numeric,
+  'And still correct further up the scale');
 
 -- ---------------------------------------------------------------------------
 -- The gates

@@ -56,10 +56,16 @@ select is(
   'Exactly one of the two recipients is delivered to');
 
 -- The HR manager holds employees.read and receives the notification.
+-- Scoped to the delivery this run produced. Counting every report.scheduled
+-- notification ever sent to this employee made the assertion depend on whether
+-- the job had been run before — which it had, leaving a notification from a
+-- previous day and turning a correct delivery into a failure.
 select is(
   (select count(*)::int from public.notifications n
    join public.employees e on e.profile_id = n.user_id
-   where n.type = 'report.scheduled' and e.employee_number = 'ACA-0002'),
+   where n.type = 'report.scheduled'
+     and e.employee_number = 'ACA-0002'
+     and n.logical_key like '%' || current_date::text),
   1, 'The recipient who holds the permission is notified');
 
 -- The ordinary employee does not, and the skip is recorded with its reason
@@ -67,7 +73,9 @@ select is(
 select is(
   (select count(*)::int from public.notifications n
    join public.employees e on e.profile_id = n.user_id
-   where n.type = 'report.scheduled' and e.employee_number = 'ACA-0004'),
+   where n.type = 'report.scheduled'
+     and e.employee_number = 'ACA-0004'
+     and n.logical_key like '%' || current_date::text),
   0, 'The recipient who does not hold the permission is not notified');
 
 -- At least one, not exactly one: the export log is append-only by design, so

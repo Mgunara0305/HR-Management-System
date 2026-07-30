@@ -19,6 +19,7 @@
  */
 import { readFileSync } from "node:fs";
 import pg from "pg";
+import { EVIDENCE_MODE, requireCommissioned } from "./lib/commissioning-guard.mjs";
 
 const env = readFileSync(new URL("../.env.local", import.meta.url), "utf8");
 const dbUrl = env
@@ -49,6 +50,12 @@ try {
   await client.query(`select set_config('request.jwt.claims', $1, true)`, [
     JSON.stringify({ sub: "11111111-1111-1111-1111-111111111101", role: "authenticated" }),
   ]);
+
+
+  // As commissioning evidence this must prove the *real* rules behave, not
+  // fabricate rates and report a pass. --evidence refuses while anything is
+  // uncommissioned; see scripts/lib/commissioning-guard.mjs.
+  if (EVIDENCE_MODE) await requireCommissioned(client, null);
 
   // Baseline: what the run looks like before ZIMDEF exists, so the effect can
   // be attributed rather than assumed.

@@ -11,6 +11,16 @@ set local role authenticated;
 set local request.jwt.claims to
   '{"sub":"11111111-1111-1111-1111-111111111104","role":"authenticated"}';
 
+-- A statutory instrument is a commissioning document, not an employee document:
+-- public.documents requires an employee_id and is scoped to that employee, so
+-- the payroll manager could not even see one they had just attached.
+insert into public.commissioning_documents
+  (kind, title, reference, issuing_body, published_on, physical_location, uploaded_by)
+values ('statutory_instrument', 'Suite fixture instrument', 'SUITE-FIXTURE',
+        'Test', current_date - 90, 'test fixture',
+        '11111111-1111-1111-1111-111111111101');
+
+
 -- Commission the statutory rules inside this transaction. Everything from
 -- approval onwards is blocked while a rule is a placeholder (asserted in
 -- suite 29), so a lifecycle test has to start from commissioned rules — and
@@ -18,8 +28,11 @@ set local request.jwt.claims to
 -- through, rather than only proving that it blocks.
 update public.statutory_rule_sets set
   is_placeholder = false,
+  is_test = false,
   source_reference = 'Test instrument for the lifecycle suite',
   source_document = 'lifecycle-test.pdf',
+  source_document_id = (select id from public.commissioning_documents
+                        where reference = 'SUITE-FIXTURE'),
   source_published_date = current_date - 60,
   entered_by = '11111111-1111-1111-1111-111111111101';
 update public.statutory_rule_sets set
