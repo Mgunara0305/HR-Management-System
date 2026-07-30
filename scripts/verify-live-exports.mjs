@@ -76,6 +76,25 @@ async function admin(path, init = {}) {
   return { status: r.status, json: text ? JSON.parse(text) : null };
 }
 
+const REF = URL_.replace(/https?:\/\//, "").replace(/\.supabase\.co.*/, "");
+function cookieHeader(session) {
+  const raw = "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url");
+  const name = `sb-${REF}-auth-token`;
+  const MAX = 3180;
+  if (raw.length <= MAX) return `${name}=${raw}`;
+  const parts = [];
+  for (let i = 0; i * MAX < raw.length; i++)
+    parts.push(`${name}.${i}=${raw.slice(i * MAX, (i + 1) * MAX)}`);
+  return parts.join("; ");
+}
+async function getPage(path, session) {
+  const r = await fetch(APP + path, {
+    redirect: "manual",
+    headers: session ? { cookie: cookieHeader(session) } : {},
+  });
+  return { status: r.status, html: r.status === 200 ? await r.text() : "" };
+}
+
 async function runWorker(job = "report-exports") {
   const r = await fetch(`${APP}/api/jobs/${job}`, {
     method: "POST",
@@ -449,6 +468,48 @@ const serviceDirect = await admin("rpc/report_headcount", {
 });
 check("the service role cannot run a report directly",
   serviceDirect.status >= 400, `status ${serviceDirect.status}`);
+
+// ---------------------------------------------------------------------------
+console.log("\n# The screens");
+
+const exportsPage = await getPage("/reports/exports", adminUser);
+check("the exports page renders", exportsPage.status === 200);
+check("it lists the exports this run produced",
+  /headcount/i.test(exportsPage.html));
+check("it says when each file is deleted",
+  /Deleted/i.test(exportsPage.html) || /expires/i.test(exportsPage.html));
+check("it states that the list is private to the viewer",
+  /nobody else can see this list/i.test(exportsPage.html));
+
+// The status is 200 because the shell streams before the page body runs its
+// permission check, which is a known and accepted property of this app: once
+// bytes are on the wire the status cannot be changed. What matters is that no
+// content reaches them, so the assertion is on the body rather than the code.
+const employeeExports = await getPage("/reports/exports", employee);
+check("an employee without reports.read gets no export content",
+  !/nobody else can see this list/i.test(employeeExports.html) &&
+    !/headcount/i.test(employeeExports.html),
+  `status ${employeeExports.status}`);
+check("and the exports link is absent from their navigation",
+  !/\/reports\/exports/.test(employeeExports.html));
+
+const printPage = await getPage(
+  `/reports/headcount/print?p_company=${company.id}`, adminUser);
+check("the printable view renders", printPage.status === 200);
+check("the printable view carries the report name",
+  /Headcount/i.test(printPage.html));
+check("the printable view states who it was produced for and its scope",
+  /entitled to read/i.test(printPage.html));
+check("the printable view has no sidebar navigation",
+  !/Health &amp; safety|Succession/.test(printPage.html));
+
+const anonPrint = await getPage(`/reports/headcount/print`, null);
+check("the printable view is not readable signed out",
+  anonPrint.status !== 200, `status ${anonPrint.status}`);
+
+const employeePrint = await getPage(`/reports/headcount/print`, employee);
+check("an employee without reports.read cannot print the report",
+  employeePrint.status !== 200, `status ${employeePrint.status}`);
 
 // ---------------------------------------------------------------------------
 console.log(`\n# ${passed} passed, ${failed} failed`);

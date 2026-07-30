@@ -62,7 +62,14 @@ describe("report parameters", () => {
 describe("CSV export", () => {
   it("writes a header from the column names", () => {
     const csv = toCsv(["employee_number", "employee_name"], []);
-    expect(csv).toBe("employee number,employee name");
+    // The leading ﻿ is a UTF-8 byte order mark, added deliberately: Excel
+    // on Windows assumes the system code page without one, so a name carrying
+    // a diacritic arrives mangled. Callers that need the bytes without it pass
+    // `{ bom: false }`.
+    expect(csv).toBe("﻿employee number,employee name");
+    expect(toCsv(["employee_number"], [], { bom: false })).toBe(
+      "employee number",
+    );
   });
 
   it("quotes a value containing a comma", () => {

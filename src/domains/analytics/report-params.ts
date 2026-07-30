@@ -44,17 +44,11 @@ export function sanitiseParameters(
   return out;
 }
 
-/** CSV, quoted so a value containing a comma or a quote survives the trip. */
-export function toCsv(
-  columns: string[],
-  rows: Record<string, unknown>[],
-): string {
-  const escape = (value: unknown): string => {
-    if (value === null || value === undefined) return "";
-    const s = String(value);
-    return /[",\r\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
-  };
-  const header = columns.map((c) => escape(c.replaceAll("_", " "))).join(",");
-  const body = rows.map((r) => columns.map((c) => escape(r[c])).join(","));
-  return [header, ...body].join("\r\n");
-}
+/**
+ * The CSV writer lives in `@/lib/reports/csv` and is re-exported here so the
+ * analytics layer keeps one import surface. There used to be a second copy in
+ * this file that quoted correctly and did nothing about spreadsheet formula
+ * injection, which meant an export taken from the reports screen was safe and
+ * one taken from anywhere else was not.
+ */
+export { toCsv, neutraliseCell } from "@/lib/reports/csv";

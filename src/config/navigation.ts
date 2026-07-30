@@ -44,6 +44,7 @@ export type NavIconName =
   | "door-open"
   | "file-signature"
   | "search"
+  | "download"
   | "sparkles";
 
 export interface NavItem {
@@ -347,6 +348,14 @@ export const NAV_SECTIONS: NavSection[] = [
         title: "Reports",
         href: "/reports",
         icon: "chart",
+        permission: PERMISSIONS.REPORTS_READ,
+      },
+      {
+        // Your own exports, never anybody else's — the policy on
+        // report_export_jobs restricts the list to the person who asked.
+        title: "Your exports",
+        href: "/reports/exports",
+        icon: "download",
         permission: PERMISSIONS.REPORTS_READ,
       },
       {

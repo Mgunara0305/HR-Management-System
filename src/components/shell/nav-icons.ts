@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
+  Download,
   Search,
   Sparkles,
   Bell,
@@ -66,6 +67,7 @@ export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
   clock: Clock,
   "clipboard-check": ClipboardCheck,
   chart: BarChart3,
+  download: Download,
   wallet: Wallet,
   receipt: Receipt,
   coins: Coins,
