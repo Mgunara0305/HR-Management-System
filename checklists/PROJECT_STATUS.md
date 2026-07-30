@@ -2,7 +2,28 @@
 
 Allowed states: `Not started`, `In progress`, `Implemented`, `Tested`, `Completed`, `Blocked`.
 
-Last updated: 2026-07-29 (Phase 7 supporting operations — see docs/59 and docs/64).
+Last updated: 2026-07-30 (payroll engine complete; commissioning pending).
+
+## Payroll: three separate states
+
+These are routinely conflated, and conflating them is how a system that is
+technically finished gets treated as ready to pay people.
+
+| State | Status | Meaning |
+|---|---|---|
+| **Payroll engineering** | **Complete** | The statutory engine, commissioning controls and production gates are built and tested. 682 pgTAP assertions, 110 unit tests, 93/93 migration replay. Tagged `payroll-engine-complete`. |
+| **Payroll commissioning** | **Pending** | No authorised figure exists in the system. Every rule set is `draft`, every one is marked `is_test`. 17 blockers outstanding across 6 intake categories — see `docs/PAYROLL_COMMISSIONING_INTAKE.md`. Waiting on external input, not on engineering. |
+| **Payroll production activation** | **Blocked** | Approval, locking, payment marking, payslip publication, bank files, journals, statutory returns and expense payment are refused by trigger. Calculation stays open and every preview is marked `TEST PAYROLL — NOT FOR PAYMENT OR STATUTORY SUBMISSION`. |
+
+Development may proceed to the next HRMS phase. **The payroll production gates
+stay active regardless of what is built next**, and closing them is not an
+engineering task — it needs authorised figures, the instruments that set them,
+three real people per rule, and a parallel run prepared independently.
+
+```bash
+node scripts/run-sql.mjs supabase/checks/readiness.sql   # exits non-zero while blocked
+node scripts/generate-intake.mjs                          # regenerate the intake list
+```
 
 ## Blockers
 
@@ -184,3 +205,22 @@ Phase 8 (Intelligence and analytics) may begin.
 - [x] Final completion report — `docs/68_PROJECT_COMPLETION_REPORT.md`
 
 **Go-live gate: 17 blockers outstanding.** Run `node scripts/run-sql.mjs supabase/checks/readiness.sql`; it exits non-zero while any remain.
+
+## Payroll commissioning stage — complete as apparatus, pending as activity
+
+- [x] Blocker register, computed rather than narrated (`app.commissioning_blockers()`)
+- [x] Intake grouping into six categories with owner and required evidence
+- [x] Test/production separation enforced by trigger — a test record cannot be verified, approved or scoped to production
+- [x] Source instruments bound as documents, in a table that is not the employee register
+- [x] Emergency override of separation of duties: recorded, reasoned, expiring, reported
+- [x] Evidence mode on all five worked examples — they refuse on uncommissioned rules
+- [x] Parallel-payroll comparison, 17 measures, mandatory provenance, zero-tolerance sign-off gate
+- [x] Blank templates for all nine configuration areas, containing no figures
+- [x] Staging commissioning guide — build from migrations, never clone development
+- [x] Tagged `payroll-engine-complete`
+- [ ] **Authorised statutory figures** — external
+- [ ] **Source instruments on file** — external
+- [ ] **Company travel, rounding and cutoff policies** — external
+- [ ] **Three real approvers per rule** — external
+- [ ] **Independent parallel payroll, two cycles** — external
+- [ ] **Staging project provisioned** — needs credentials

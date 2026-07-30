@@ -1,0 +1,29 @@
+# INDEPENDENT PARALLEL PAYROLL WORKBOOK
+#
+# Fill every column from YOUR OWN calculation - the statutory instruments and
+# the incumbent payroll. Do not open this system's output first. A figure copied
+# back from the thing under test is not independent, and the exercise collapses
+# quietly if that happens.
+#
+# PROVENANCE - supplied on the command line when loading, and all three are
+# mandatory. A parallel run whose preparer is unrecorded is not evidence.
+#
+#   --prepared-by    your name
+#   --prepared-role  your position
+#   --source         what you worked from, by name and date
+#
+# ZIMDEF is not a per-employee column. It is charged on the run's gross wage
+# bill and appears on nobody's payslip; apportioning a share to an individual
+# would invent a figure. Reconcile it at run level against your own wage-bill
+# calculation.
+#
+# TOLERANCE is zero for every statutory measure. A cent of unexplained PAYE is a
+# cent remitted wrongly. Differences within tolerance still need a reason, a
+# resolution, a reviewer and an approver before sign-off.
+#
+#   node scripts/parallel-payroll.mjs --load <this file> --run <uuid> #     --name "..." --prepared-by "..." --prepared-role "..." --source "..."
+#
+employee_number,basic_salary,taxable_earnings,non_taxable_earnings,paye,aids_levy,nssa_employee,nssa_employer,nec_employee,nec_employer,zimdef,other_deductions,gross_pay,net_pay,employer_cost,ytd_gross,ytd_tax,ytd_net
+# One row per employee. Fill every column with the figure YOU calculated,
+# from the instruments and the incumbent payroll — not from this system.
+# Leave a cell blank only if the measure does not apply.
