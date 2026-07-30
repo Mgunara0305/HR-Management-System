@@ -2,6 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { getAdminSupabase } from "@/lib/database/admin";
 import { log } from "@/lib/logging";
+import {
+  processExportJobs,
+  sweepExpiredArtefacts,
+} from "@/lib/reports/worker";
 
 /**
  * Scheduled-job endpoint (Vercel Cron or any scheduler).
@@ -112,6 +116,36 @@ const JOBS = {
         p_on: now.toISOString().slice(0, 10),
       }),
   },
+  // Release candidate. Both of these DRAIN rather than compute a period, so
+  // they are marked `drain` and are not deduplicated. Period idempotency is
+  // right for accrual — running July's twice would accrue twice — and wrong
+  // here: a sweep that only got through half the expired artefacts before
+  // timing out must be able to run again immediately, and refusing it because
+  // "the hourly sweep already ran" leaves live files past their expiry. The
+  // work these two do is idempotent by construction anyway: `skip locked` stops
+  // two workers claiming the same job, and an already-swept artefact is simply
+  // no longer selected.
+  "report-exports": {
+    jobKey: "reports.process_exports",
+    drain: true,
+    logicalKey: (now: Date) => now.toISOString(),
+    run: async () => {
+      const result = await processExportJobs(5);
+      return { data: result as unknown, error: null };
+    },
+  },
+  // An export is a snapshot of what somebody could read on the day they asked.
+  // Left in place it becomes a copy of last quarter's salaries outliving the
+  // access rights of the person who made it, so the bytes are deleted.
+  "expire-exports": {
+    jobKey: "reports.expire_exports",
+    drain: true,
+    logicalKey: (now: Date) => now.toISOString(),
+    run: async () => {
+      const result = await sweepExpiredArtefacts(500);
+      return { data: result as unknown, error: null };
+    },
+  },
 } as const;
 
 export async function POST(
@@ -134,12 +168,16 @@ export async function POST(
   const logicalKey = config.logicalKey(now);
 
   // Job-run ledger idempotency: a completed run for the period short-circuits.
-  const { data: existing } = await admin
-    .from("job_runs")
-    .select("id, status")
-    .eq("job_key", config.jobKey)
-    .eq("logical_key", logicalKey)
-    .maybeSingle();
+  // Drain jobs opt out — see the note on them above.
+  const isDrain = "drain" in config && config.drain === true;
+  const { data: existing } = isDrain
+    ? { data: null }
+    : await admin
+        .from("job_runs")
+        .select("id, status")
+        .eq("job_key", config.jobKey)
+        .eq("logical_key", logicalKey)
+        .maybeSingle();
   if (existing?.status === "succeeded") {
     return NextResponse.json({ skipped: true, reason: "already ran", logicalKey });
   }

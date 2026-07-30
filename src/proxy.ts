@@ -12,6 +12,13 @@ const PUBLIC_PATHS = new Set([
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.has(pathname)) return true;
   if (pathname.startsWith("/auth/")) return true;
+  // Scheduled jobs arrive from a scheduler, which has no session and never
+  // will. They are not unauthenticated: the route requires `x-cron-secret` and
+  // returns 401 without it. Sending them to the sign-in page instead meant
+  // every job in the system — leave accrual, absence detection, attendance
+  // finalisation, report schedules — was answered with a redirect and never
+  // ran. The SQL functions were all tested directly, so nothing noticed.
+  if (pathname.startsWith("/api/jobs/")) return true;
   return false;
 }
 

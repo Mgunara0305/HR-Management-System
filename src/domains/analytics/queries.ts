@@ -120,6 +120,7 @@ export async function listMetrics(): Promise<MetricDefinition[]> {
 export async function runReport(
   code: string,
   parameters: ReportParameters = {},
+  options: { limit?: number | null } = {},
 ): Promise<{ report: ReportDefinition; result: ReportResult }> {
   const report = await getReport(code);
   if (!report) {
@@ -135,13 +136,21 @@ export async function runReport(
 
   const rows = (data ?? []) as Record<string, unknown>[];
   const columns = rows.length > 0 ? Object.keys(rows[0]) : [];
+
+  // `null` means every row, which is what an export needs. The screen passes
+  // the cap. Previously the cap was applied unconditionally here while the
+  // export recorded the *full* count in the audit log — so a 5,000-row export
+  // wrote 500 rows and logged 5,000, and the file silently disagreed with the
+  // record of it.
+  const limit = options.limit === undefined ? REPORT_ROW_CAP : options.limit;
+
   return {
     report,
     result: {
       columns,
-      rows: rows.slice(0, REPORT_ROW_CAP),
+      rows: limit === null ? rows : rows.slice(0, limit),
       rowCount: rows.length,
-      truncated: rows.length > REPORT_ROW_CAP,
+      truncated: limit !== null && rows.length > limit,
     },
   };
 }

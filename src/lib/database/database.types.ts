@@ -2515,6 +2515,234 @@ export type Database = {
           },
         ]
       }
+      commissioning_blocker_types: {
+        Row: {
+          affected_function: string
+          blocks_approval: boolean
+          blocks_bank_file: boolean
+          blocks_calculation: boolean
+          blocks_expense_payment: boolean
+          blocks_go_live: boolean
+          blocks_journals: boolean
+          blocks_locking: boolean
+          blocks_payment_marking: boolean
+          blocks_payslips: boolean
+          blocks_statutory_reporting: boolean
+          code: string
+          created_at: string
+          intake_category: string
+          intake_sequence: number
+          owner_role: string
+          required_evidence: string
+          required_input: string
+          resolution_criteria: string
+          secondary_intake_category: string | null
+          severity: string
+          title: string
+        }
+        Insert: {
+          affected_function: string
+          blocks_approval?: boolean
+          blocks_bank_file?: boolean
+          blocks_calculation?: boolean
+          blocks_expense_payment?: boolean
+          blocks_go_live?: boolean
+          blocks_journals?: boolean
+          blocks_locking?: boolean
+          blocks_payment_marking?: boolean
+          blocks_payslips?: boolean
+          blocks_statutory_reporting?: boolean
+          code: string
+          created_at?: string
+          intake_category: string
+          intake_sequence?: number
+          owner_role: string
+          required_evidence: string
+          required_input: string
+          resolution_criteria: string
+          secondary_intake_category?: string | null
+          severity: string
+          title: string
+        }
+        Update: {
+          affected_function?: string
+          blocks_approval?: boolean
+          blocks_bank_file?: boolean
+          blocks_calculation?: boolean
+          blocks_expense_payment?: boolean
+          blocks_go_live?: boolean
+          blocks_journals?: boolean
+          blocks_locking?: boolean
+          blocks_payment_marking?: boolean
+          blocks_payslips?: boolean
+          blocks_statutory_reporting?: boolean
+          code?: string
+          created_at?: string
+          intake_category?: string
+          intake_sequence?: number
+          owner_role?: string
+          required_evidence?: string
+          required_input?: string
+          resolution_criteria?: string
+          secondary_intake_category?: string | null
+          severity?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commissioning_blocker_types_intake_fkey"
+            columns: ["intake_category"]
+            isOneToOne: false
+            referencedRelation: "commissioning_intake_categories"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      commissioning_documents: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          external_url: string | null
+          id: string
+          issuing_body: string | null
+          kind: string
+          notes: string | null
+          physical_location: string | null
+          published_on: string | null
+          reference: string
+          storage_path: string | null
+          title: string
+          updated_at: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          external_url?: string | null
+          id?: string
+          issuing_body?: string | null
+          kind: string
+          notes?: string | null
+          physical_location?: string | null
+          published_on?: string | null
+          reference: string
+          storage_path?: string | null
+          title: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          external_url?: string | null
+          id?: string
+          issuing_body?: string | null
+          kind?: string
+          notes?: string | null
+          physical_location?: string | null
+          published_on?: string | null
+          reference?: string
+          storage_path?: string | null
+          title?: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commissioning_documents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      commissioning_intake_categories: {
+        Row: {
+          blocked_by: string | null
+          code: string
+          created_at: string
+          description: string
+          owner_role: string
+          sequence: number
+          title: string
+        }
+        Insert: {
+          blocked_by?: string | null
+          code: string
+          created_at?: string
+          description: string
+          owner_role: string
+          sequence: number
+          title: string
+        }
+        Update: {
+          blocked_by?: string | null
+          code?: string
+          created_at?: string
+          description?: string
+          owner_role?: string
+          sequence?: number
+          title?: string
+        }
+        Relationships: []
+      }
+      commissioning_overrides: {
+        Row: {
+          authorised_at: string
+          authorised_by: string
+          created_at: string
+          expires_on: string
+          id: string
+          reason: string
+          revoked_at: string | null
+          revoked_by: string | null
+          rule_set_id: string | null
+          scope: string
+          travel_kind: string | null
+          travel_ref: string | null
+          waives: string
+        }
+        Insert: {
+          authorised_at?: string
+          authorised_by: string
+          created_at?: string
+          expires_on: string
+          id?: string
+          reason: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          rule_set_id?: string | null
+          scope?: string
+          travel_kind?: string | null
+          travel_ref?: string | null
+          waives?: string
+        }
+        Update: {
+          authorised_at?: string
+          authorised_by?: string
+          created_at?: string
+          expires_on?: string
+          id?: string
+          reason?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          rule_set_id?: string | null
+          scope?: string
+          travel_kind?: string | null
+          travel_ref?: string | null
+          waives?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commissioning_overrides_rule_set_id_fkey"
+            columns: ["rule_set_id"]
+            isOneToOne: false
+            referencedRelation: "statutory_rule_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       companies: {
         Row: {
           address: string | null
@@ -10763,8 +10991,10 @@ export type Database = {
           environment_scope: string
           id: string
           is_placeholder: boolean
+          is_test: boolean
           policy_approved_on: string | null
           policy_document: string | null
+          policy_document_id: string | null
           policy_reference: string | null
           rate_above_threshold: number | null
           rate_per_km: number
@@ -10790,8 +11020,10 @@ export type Database = {
           environment_scope?: string
           id?: string
           is_placeholder?: boolean
+          is_test?: boolean
           policy_approved_on?: string | null
           policy_document?: string | null
+          policy_document_id?: string | null
           policy_reference?: string | null
           rate_above_threshold?: number | null
           rate_per_km: number
@@ -10817,8 +11049,10 @@ export type Database = {
           environment_scope?: string
           id?: string
           is_placeholder?: boolean
+          is_test?: boolean
           policy_approved_on?: string | null
           policy_document?: string | null
+          policy_document_id?: string | null
           policy_reference?: string | null
           rate_above_threshold?: number | null
           rate_per_km?: number
@@ -10837,6 +11071,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mileage_rates_policy_document_id_fkey"
+            columns: ["policy_document_id"]
+            isOneToOne: false
+            referencedRelation: "commissioning_documents"
             referencedColumns: ["id"]
           },
         ]
@@ -11872,6 +12113,157 @@ export type Database = {
           },
         ]
       }
+      parallel_payroll_comparisons: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          notes: string | null
+          period_label: string
+          prepared_by: string
+          prepared_on: string
+          prepared_role: string
+          run_id: string | null
+          signed_off_at: string | null
+          signed_off_by: string | null
+          source_description: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          period_label: string
+          prepared_by: string
+          prepared_on: string
+          prepared_role: string
+          run_id?: string | null
+          signed_off_at?: string | null
+          signed_off_by?: string | null
+          source_description: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          period_label?: string
+          prepared_by?: string
+          prepared_on?: string
+          prepared_role?: string
+          run_id?: string | null
+          signed_off_at?: string | null
+          signed_off_by?: string | null
+          source_description?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parallel_payroll_comparisons_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "parallel_payroll_comparisons_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "payroll_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      parallel_payroll_lines: {
+        Row: {
+          actual_value: number | null
+          approved_at: string | null
+          approved_by: string | null
+          comparison_id: string
+          created_at: string
+          difference: number | null
+          employee_id: string
+          expected_value: number
+          id: string
+          measure: string
+          reason: string | null
+          resolution: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          updated_at: string
+          within_threshold: boolean | null
+        }
+        Insert: {
+          actual_value?: number | null
+          approved_at?: string | null
+          approved_by?: string | null
+          comparison_id: string
+          created_at?: string
+          difference?: number | null
+          employee_id: string
+          expected_value: number
+          id?: string
+          measure: string
+          reason?: string | null
+          resolution?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          within_threshold?: boolean | null
+        }
+        Update: {
+          actual_value?: number | null
+          approved_at?: string | null
+          approved_by?: string | null
+          comparison_id?: string
+          created_at?: string
+          difference?: number | null
+          employee_id?: string
+          expected_value?: number
+          id?: string
+          measure?: string
+          reason?: string | null
+          resolution?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          within_threshold?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parallel_payroll_lines_comparison_id_fkey"
+            columns: ["comparison_id"]
+            isOneToOne: false
+            referencedRelation: "parallel_payroll_comparisons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "parallel_payroll_lines_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employee_profile_completion"
+            referencedColumns: ["employee_id"]
+          },
+          {
+            foreignKeyName: "parallel_payroll_lines_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payroll_approvals: {
         Row: {
           acted_at: string
@@ -12584,6 +12976,7 @@ export type Database = {
           currency_code: string
           employee_count: number
           id: string
+          is_test: boolean
           locked_at: string | null
           locked_by: string | null
           notes: string | null
@@ -12616,6 +13009,7 @@ export type Database = {
           currency_code?: string
           employee_count?: number
           id?: string
+          is_test?: boolean
           locked_at?: string | null
           locked_by?: string | null
           notes?: string | null
@@ -12648,6 +13042,7 @@ export type Database = {
           currency_code?: string
           employee_count?: number
           id?: string
+          is_test?: boolean
           locked_at?: string | null
           locked_by?: string | null
           notes?: string | null
@@ -12906,9 +13301,11 @@ export type Database = {
           grade_id: string | null
           id: string
           is_placeholder: boolean
+          is_test: boolean
           meals_provided_amount: number | null
           policy_approved_on: string | null
           policy_document: string | null
+          policy_document_id: string | null
           policy_reference: string | null
           source_reference: string | null
           status: string
@@ -12934,9 +13331,11 @@ export type Database = {
           grade_id?: string | null
           id?: string
           is_placeholder?: boolean
+          is_test?: boolean
           meals_provided_amount?: number | null
           policy_approved_on?: string | null
           policy_document?: string | null
+          policy_document_id?: string | null
           policy_reference?: string | null
           source_reference?: string | null
           status?: string
@@ -12962,9 +13361,11 @@ export type Database = {
           grade_id?: string | null
           id?: string
           is_placeholder?: boolean
+          is_test?: boolean
           meals_provided_amount?: number | null
           policy_approved_on?: string | null
           policy_document?: string | null
+          policy_document_id?: string | null
           policy_reference?: string | null
           source_reference?: string | null
           status?: string
@@ -12986,6 +13387,13 @@ export type Database = {
             columns: ["grade_id"]
             isOneToOne: false
             referencedRelation: "job_grades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "per_diem_rates_policy_document_id_fkey"
+            columns: ["policy_document_id"]
+            isOneToOne: false
+            referencedRelation: "commissioning_documents"
             referencedColumns: ["id"]
           },
         ]
@@ -14798,54 +15206,173 @@ export type Database = {
           },
         ]
       }
+      report_export_jobs: {
+        Row: {
+          attempts: number
+          byte_size: number | null
+          company_id: string | null
+          download_count: number
+          downloaded_at: string | null
+          error: string | null
+          expires_at: string | null
+          export_id: string | null
+          finished_at: string | null
+          format: string
+          id: string
+          idempotency_key: string | null
+          max_attempts: number
+          parameters: Json
+          report_code: string
+          report_id: string | null
+          requested_at: string
+          requested_by: string
+          row_count: number | null
+          schedule_id: string | null
+          started_at: string | null
+          status: string
+          storage_path: string | null
+        }
+        Insert: {
+          attempts?: number
+          byte_size?: number | null
+          company_id?: string | null
+          download_count?: number
+          downloaded_at?: string | null
+          error?: string | null
+          expires_at?: string | null
+          export_id?: string | null
+          finished_at?: string | null
+          format: string
+          id?: string
+          idempotency_key?: string | null
+          max_attempts?: number
+          parameters?: Json
+          report_code: string
+          report_id?: string | null
+          requested_at?: string
+          requested_by: string
+          row_count?: number | null
+          schedule_id?: string | null
+          started_at?: string | null
+          status?: string
+          storage_path?: string | null
+        }
+        Update: {
+          attempts?: number
+          byte_size?: number | null
+          company_id?: string | null
+          download_count?: number
+          downloaded_at?: string | null
+          error?: string | null
+          expires_at?: string | null
+          export_id?: string | null
+          finished_at?: string | null
+          format?: string
+          id?: string
+          idempotency_key?: string | null
+          max_attempts?: number
+          parameters?: Json
+          report_code?: string
+          report_id?: string | null
+          requested_at?: string
+          requested_by?: string
+          row_count?: number | null
+          schedule_id?: string | null
+          started_at?: string | null
+          status?: string
+          storage_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_export_jobs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_export_jobs_export_id_fkey"
+            columns: ["export_id"]
+            isOneToOne: false
+            referencedRelation: "report_exports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_export_jobs_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "report_definitions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_export_jobs_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "report_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       report_exports: {
         Row: {
+          byte_size: number | null
           company_id: string | null
           created_at: string
           data_category: string | null
           delivery: string
+          expires_at: string | null
           exported_at: string
           exported_by: string | null
           format: string
           id: string
           ip_address: string | null
+          job_id: string | null
           parameters: Json | null
           report_code: string
           report_id: string | null
           row_count: number
           schedule_id: string | null
+          storage_path: string | null
         }
         Insert: {
+          byte_size?: number | null
           company_id?: string | null
           created_at?: string
           data_category?: string | null
           delivery?: string
+          expires_at?: string | null
           exported_at?: string
           exported_by?: string | null
           format: string
           id?: string
           ip_address?: string | null
+          job_id?: string | null
           parameters?: Json | null
           report_code: string
           report_id?: string | null
           row_count?: number
           schedule_id?: string | null
+          storage_path?: string | null
         }
         Update: {
+          byte_size?: number | null
           company_id?: string | null
           created_at?: string
           data_category?: string | null
           delivery?: string
+          expires_at?: string | null
           exported_at?: string
           exported_by?: string | null
           format?: string
           id?: string
           ip_address?: string | null
+          job_id?: string | null
           parameters?: Json | null
           report_code?: string
           report_id?: string | null
           row_count?: number
           schedule_id?: string | null
+          storage_path?: string | null
         }
         Relationships: [
           {
@@ -14861,6 +15388,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "data_categories"
             referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "report_exports_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "report_export_jobs"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "report_exports_report_id_fkey"
@@ -16594,6 +17128,7 @@ export type Database = {
           id: string
           is_active: boolean
           is_placeholder: boolean
+          is_test: boolean
           jurisdiction: string
           kind: string
           name: string
@@ -16601,6 +17136,7 @@ export type Database = {
           period_basis: string
           rule_type: string
           source_document: string | null
+          source_document_id: string | null
           source_published_date: string | null
           source_reference: string | null
           status: string
@@ -16635,6 +17171,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_placeholder?: boolean
+          is_test?: boolean
           jurisdiction?: string
           kind: string
           name: string
@@ -16642,6 +17179,7 @@ export type Database = {
           period_basis?: string
           rule_type: string
           source_document?: string | null
+          source_document_id?: string | null
           source_published_date?: string | null
           source_reference?: string | null
           status?: string
@@ -16676,6 +17214,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_placeholder?: boolean
+          is_test?: boolean
           jurisdiction?: string
           kind?: string
           name?: string
@@ -16683,6 +17222,7 @@ export type Database = {
           period_basis?: string
           rule_type?: string
           source_document?: string | null
+          source_document_id?: string | null
           source_published_date?: string | null
           source_reference?: string | null
           status?: string
@@ -16726,6 +17266,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "statutory_rule_types"
             referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "statutory_rule_sets_source_document_id_fkey"
+            columns: ["source_document_id"]
+            isOneToOne: false
+            referencedRelation: "commissioning_documents"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "statutory_rule_sets_superseded_by_fkey"
@@ -18699,6 +19246,30 @@ export type Database = {
           },
         ]
       }
+      variance_thresholds: {
+        Row: {
+          absolute_tolerance: number
+          created_at: string
+          measure: string
+          percentage_tolerance: number
+          rationale: string
+        }
+        Insert: {
+          absolute_tolerance?: number
+          created_at?: string
+          measure: string
+          percentage_tolerance?: number
+          rationale: string
+        }
+        Update: {
+          absolute_tolerance?: number
+          created_at?: string
+          measure?: string
+          percentage_tolerance?: number
+          rationale?: string
+        }
+        Relationships: []
+      }
       whistleblowing_investigations: {
         Row: {
           completed_on: string | null
@@ -19590,12 +20161,56 @@ export type Database = {
       }
       calculate_payroll_run: { Args: { p_run: string }; Returns: Json }
       calculate_review_score: { Args: { p_review: string }; Returns: number }
+      claim_export_jobs: {
+        Args: { p_limit?: number }
+        Returns: {
+          attempts: number
+          byte_size: number | null
+          company_id: string | null
+          download_count: number
+          downloaded_at: string | null
+          error: string | null
+          expires_at: string | null
+          export_id: string | null
+          finished_at: string | null
+          format: string
+          id: string
+          idempotency_key: string | null
+          max_attempts: number
+          parameters: Json
+          report_code: string
+          report_id: string | null
+          requested_at: string
+          requested_by: string
+          row_count: number | null
+          schedule_id: string | null
+          started_at: string | null
+          status: string
+          storage_path: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "report_export_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       close_improvement_plan: {
         Args: {
           p_action: string
           p_new_end?: string
           p_note: string
           p_plan: string
+        }
+        Returns: string
+      }
+      complete_export_job: {
+        Args: {
+          p_byte_size: number
+          p_job: string
+          p_row_count: number
+          p_storage_path: string
+          p_ttl_seconds?: number
         }
         Returns: string
       }
@@ -19732,6 +20347,13 @@ export type Database = {
         Returns: Json
       }
       expire_disciplinary_sanctions: { Args: never; Returns: Json }
+      expire_export_artefacts: {
+        Args: { p_limit?: number }
+        Returns: {
+          id: string
+          storage_path: string
+        }[]
+      }
       explain_performance_review: {
         Args: { p_review: string }
         Returns: {
@@ -19746,6 +20368,10 @@ export type Database = {
           weight: number
           weight_share: number
         }[]
+      }
+      fail_export_job: {
+        Args: { p_error: string; p_job: string }
+        Returns: string
       }
       finalise_attendance: {
         Args: { p_company?: string; p_date: string }
@@ -19825,6 +20451,10 @@ export type Database = {
           sanction_name: string
           severity_rank: number
         }[]
+      }
+      notify_export_ready: {
+        Args: { p_failed?: boolean; p_job: string }
+        Returns: string
       }
       notify_user_rpc: {
         Args: {
@@ -19909,6 +20539,7 @@ export type Database = {
         }
         Returns: string
       }
+      record_export_download: { Args: { p_job: string }; Returns: undefined }
       record_login_event: {
         Args: { p_event: string; p_ip_address?: string; p_user_agent?: string }
         Returns: undefined
@@ -20026,6 +20657,15 @@ export type Database = {
         Args: { p_reason: string; p_request: string }
         Returns: string
       }
+      request_report_export: {
+        Args: {
+          p_company: string
+          p_format: string
+          p_parameters?: Json
+          p_report_code: string
+        }
+        Returns: string
+      }
       run_carry_forward_expiry: { Args: { p_as_of?: string }; Returns: Json }
       run_certificate_expiry_notices: {
         Args: { p_days_ahead?: number }
@@ -20048,6 +20688,15 @@ export type Database = {
         Returns: Json
       }
       run_relations_reminders: { Args: never; Returns: Json }
+      run_report_as: {
+        Args: {
+          p_company: string
+          p_parameters?: Json
+          p_report_code: string
+          p_user: string
+        }
+        Returns: Json
+      }
       run_report_schedules: { Args: { p_on?: string }; Returns: number }
       set_employee_compensation: {
         Args: {

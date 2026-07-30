@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import Papa from "papaparse";
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -46,6 +46,42 @@ const CHUNK = 500;
 
 function jsonOf(value: unknown): Json {
   return value as Json;
+}
+
+/**
+ * A worksheet cell as the text the person typed.
+ *
+ * ExcelJS returns a union rather than a string: rich text arrives as an array
+ * of runs, a formula cell as `{ formula, result }`, a link as
+ * `{ text, hyperlink }`. Importing `[object Object]` for a name somebody had
+ * bolded half of is the kind of failure that gets blamed on the user, so each
+ * shape is unwrapped explicitly.
+ *
+ * Dates are rendered as ISO, because every downstream cell parser in this file
+ * expects a string and `toIsoDate` already understands that form.
+ */
+function cellText(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+
+  if (typeof value === "object") {
+    const v = value as Record<string, unknown>;
+    if (Array.isArray(v.richText)) {
+      return (v.richText as { text?: string }[])
+        .map((run) => run.text ?? "")
+        .join("");
+    }
+    // A formula cell carries its last computed value; that is what the person
+    // sees in the sheet, so that is what gets imported.
+    if ("result" in v) return cellText(v.result);
+    if ("text" in v) return cellText(v.text);
+    if ("error" in v) return "";
+  }
+  return String(value);
 }
 
 /** Load a job the caller may import for; throws NOT_FOUND / permission errors. */
@@ -352,36 +388,31 @@ export async function createImportJobAction(
         return out;
       });
     } else if (fileName.endsWith(".xlsx") || fileName.endsWith(".xls")) {
-      const workbook = XLSX.read(new Uint8Array(await file.arrayBuffer()), {
-        type: "array",
-      });
-      const sheetName = workbook.SheetNames[0];
-      const sheet = sheetName ? workbook.Sheets[sheetName] : undefined;
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(await file.arrayBuffer());
+      const sheet = workbook.worksheets[0];
       if (!sheet) {
         return fail("VALIDATION_ERROR", "The workbook has no sheets.", {
           file: ["The workbook has no sheets."],
         });
       }
-      const headerRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-        header: 1,
-        raw: false,
-      });
-      headers = (headerRows[0] ?? [])
-        .map((h) => String(h ?? "").trim())
+
+      headers = (sheet.getRow(1).values as unknown[])
+        .slice(1)
+        .map((h) => cellText(h).trim())
         .filter((h) => h !== "");
-      const records = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
-        raw: false,
-        defval: "",
-      });
-      rows = records.map((record) => {
+
+      sheet.eachRow((row, rowNumber) => {
+        if (rowNumber === 1) return;
+        const values = row.values as unknown[];
         const out: Record<string, string> = {};
-        for (const [key, value] of Object.entries(record)) {
-          const trimmedKey = key.trim();
-          if (trimmedKey === "") continue;
-          out[trimmedKey] =
-            typeof value === "string" ? value : value == null ? "" : String(value);
-        }
-        return out;
+        headers.forEach((header, index) => {
+          out[header] = cellText(values[index + 1]).trim();
+        });
+        // A row of nothing but empty cells is padding, not data. Excel adds
+        // plenty of it, and importing it produces validation errors against
+        // rows the user never typed.
+        if (Object.values(out).some((v) => v !== "")) rows.push(out);
       });
     } else {
       return fail("VALIDATION_ERROR", "Upload a .csv, .xlsx, or .xls file.", {
