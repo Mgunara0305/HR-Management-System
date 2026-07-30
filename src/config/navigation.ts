@@ -168,6 +168,15 @@ export const NAV_SECTIONS: NavSection[] = [
         permission: PERMISSIONS.RECRUITMENT_READ,
       },
       {
+        // Deliberately its own entry rather than a tab inside recruitment.
+        // Destroying personal data should not be somewhere you arrive by
+        // accident while doing something else.
+        title: "Candidate retention",
+        href: "/recruitment/retention",
+        icon: "shield",
+        permission: PERMISSIONS.RECRUITMENT_MANAGE,
+      },
+      {
         title: "Onboarding",
         href: "/onboarding",
         icon: "clipboard-check",

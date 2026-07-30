@@ -146,6 +146,17 @@ const JOBS = {
       return { data: result as unknown, error: null };
     },
   },
+  // Carries out retention runs a second person has already approved. It never
+  // decides what to delete — that list was built by a preview and reviewed by
+  // a human — and it re-checks every exemption before touching anything, so a
+  // hold placed since the approval wins.
+  "retention-sweep": {
+    jobKey: "retention.sweep",
+    drain: true,
+    logicalKey: (now: Date) => now.toISOString(),
+    run: async (admin: ReturnType<typeof getAdminSupabase>) =>
+      admin.rpc("run_retention_sweep"),
+  },
 } as const;
 
 export async function POST(

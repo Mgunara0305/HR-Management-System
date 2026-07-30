@@ -7181,6 +7181,99 @@ export type Database = {
           },
         ]
       }
+      go_live_attestations: {
+        Row: {
+          attested_at: string
+          attested_by_name: string
+          attested_by_role: string
+          attested_by_user: string | null
+          environment: string
+          evidence_reference: string
+          gate_code: string
+          id: string
+          notes: string | null
+          superseded_by: string | null
+        }
+        Insert: {
+          attested_at?: string
+          attested_by_name: string
+          attested_by_role: string
+          attested_by_user?: string | null
+          environment?: string
+          evidence_reference: string
+          gate_code: string
+          id?: string
+          notes?: string | null
+          superseded_by?: string | null
+        }
+        Update: {
+          attested_at?: string
+          attested_by_name?: string
+          attested_by_role?: string
+          attested_by_user?: string | null
+          environment?: string
+          evidence_reference?: string
+          gate_code?: string
+          id?: string
+          notes?: string | null
+          superseded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "go_live_attestations_gate_code_fkey"
+            columns: ["gate_code"]
+            isOneToOne: false
+            referencedRelation: "go_live_gates"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "go_live_attestations_superseded_by_fkey"
+            columns: ["superseded_by"]
+            isOneToOne: false
+            referencedRelation: "go_live_attestations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      go_live_gates: {
+        Row: {
+          area: string
+          code: string
+          created_at: string
+          description: string
+          display_order: number
+          evidence_required: string | null
+          is_blocking: boolean
+          owner: string
+          title: string
+          verification: string
+        }
+        Insert: {
+          area: string
+          code: string
+          created_at?: string
+          description: string
+          display_order?: number
+          evidence_required?: string | null
+          is_blocking?: boolean
+          owner: string
+          title: string
+          verification: string
+        }
+        Update: {
+          area?: string
+          code?: string
+          created_at?: string
+          description?: string
+          display_order?: number
+          evidence_required?: string | null
+          is_blocking?: boolean
+          owner?: string
+          title?: string
+          verification?: string
+        }
+        Relationships: []
+      }
       goal_progress_updates: {
         Row: {
           actual_value: number | null
@@ -15637,6 +15730,47 @@ export type Database = {
           },
         ]
       }
+      retention_archives: {
+        Row: {
+          action_taken: string
+          archived_at: string
+          candidate_id: string
+          company_id: string | null
+          id: string
+          record_class: string
+          run_id: string | null
+          snapshot: Json
+        }
+        Insert: {
+          action_taken: string
+          archived_at?: string
+          candidate_id: string
+          company_id?: string | null
+          id?: string
+          record_class?: string
+          run_id?: string | null
+          snapshot: Json
+        }
+        Update: {
+          action_taken?: string
+          archived_at?: string
+          candidate_id?: string
+          company_id?: string | null
+          id?: string
+          record_class?: string
+          run_id?: string | null
+          snapshot?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "retention_archives_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "retention_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       retention_assessments: {
         Row: {
           assessed_by: string | null
@@ -15697,6 +15831,237 @@ export type Database = {
             columns: ["employee_id"]
             isOneToOne: false
             referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      retention_holds: {
+        Row: {
+          candidate_id: string
+          expires_on: string | null
+          hold_type: string
+          id: string
+          placed_at: string
+          placed_by: string | null
+          placed_by_name: string
+          reason: string
+          release_reason: string | null
+          released_at: string | null
+          released_by: string | null
+        }
+        Insert: {
+          candidate_id: string
+          expires_on?: string | null
+          hold_type: string
+          id?: string
+          placed_at?: string
+          placed_by?: string | null
+          placed_by_name: string
+          reason: string
+          release_reason?: string | null
+          released_at?: string | null
+          released_by?: string | null
+        }
+        Update: {
+          candidate_id?: string
+          expires_on?: string | null
+          hold_type?: string
+          id?: string
+          placed_at?: string
+          placed_by?: string | null
+          placed_by_name?: string
+          reason?: string
+          release_reason?: string | null
+          released_at?: string | null
+          released_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "retention_holds_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "candidates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      retention_policies: {
+        Row: {
+          action: string
+          approved_by_name: string
+          approved_by_role: string
+          approved_on: string
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          legal_basis: string
+          policy_reference: string
+          record_class: string
+          retain_months: number
+        }
+        Insert: {
+          action?: string
+          approved_by_name: string
+          approved_by_role: string
+          approved_on: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          legal_basis: string
+          policy_reference: string
+          record_class?: string
+          retain_months: number
+        }
+        Update: {
+          action?: string
+          approved_by_name?: string
+          approved_by_role?: string
+          approved_on?: string
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          legal_basis?: string
+          policy_reference?: string
+          record_class?: string
+          retain_months?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "retention_policies_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      retention_run_items: {
+        Row: {
+          candidate_id: string
+          decision: string
+          exempt_reason: string | null
+          id: string
+          outcome: string | null
+          outcome_at: string | null
+          outcome_reason: string | null
+          run_id: string
+        }
+        Insert: {
+          candidate_id: string
+          decision: string
+          exempt_reason?: string | null
+          id?: string
+          outcome?: string | null
+          outcome_at?: string | null
+          outcome_reason?: string | null
+          run_id: string
+        }
+        Update: {
+          candidate_id?: string
+          decision?: string
+          exempt_reason?: string | null
+          id?: string
+          outcome?: string | null
+          outcome_at?: string | null
+          outcome_reason?: string | null
+          run_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "retention_run_items_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "retention_run_items_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "retention_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      retention_runs: {
+        Row: {
+          anonymised_count: number
+          approval_note: string | null
+          approved_at: string | null
+          approved_by: string | null
+          approved_by_name: string | null
+          as_of: string
+          company_id: string | null
+          eligible_count: number
+          error: string | null
+          executed_at: string | null
+          exempt_count: number
+          id: string
+          idempotency_key: string | null
+          purged_count: number
+          record_class: string
+          requested_at: string
+          requested_by: string | null
+          requested_by_name: string | null
+          skipped_at_execution: number
+          status: string
+        }
+        Insert: {
+          anonymised_count?: number
+          approval_note?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          approved_by_name?: string | null
+          as_of?: string
+          company_id?: string | null
+          eligible_count?: number
+          error?: string | null
+          executed_at?: string | null
+          exempt_count?: number
+          id?: string
+          idempotency_key?: string | null
+          purged_count?: number
+          record_class?: string
+          requested_at?: string
+          requested_by?: string | null
+          requested_by_name?: string | null
+          skipped_at_execution?: number
+          status?: string
+        }
+        Update: {
+          anonymised_count?: number
+          approval_note?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          approved_by_name?: string | null
+          as_of?: string
+          company_id?: string | null
+          eligible_count?: number
+          error?: string | null
+          executed_at?: string | null
+          exempt_count?: number
+          id?: string
+          idempotency_key?: string | null
+          purged_count?: number
+          record_class?: string
+          requested_at?: string
+          requested_by?: string | null
+          requested_by_name?: string | null
+          skipped_at_execution?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "retention_runs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -20143,6 +20508,21 @@ export type Database = {
         Args: { p_note?: string; p_settlement: string }
         Returns: string
       }
+      approve_retention_run: {
+        Args: { p_note?: string; p_run: string }
+        Returns: undefined
+      }
+      attest_go_live_gate: {
+        Args: {
+          p_environment?: string
+          p_evidence: string
+          p_gate: string
+          p_name: string
+          p_notes?: string
+          p_role: string
+        }
+        Returns: string
+      }
       calc_leave_days: {
         Args: {
           p_employee: string
@@ -20161,6 +20541,13 @@ export type Database = {
       }
       calculate_payroll_run: { Args: { p_run: string }; Returns: Json }
       calculate_review_score: { Args: { p_review: string }; Returns: number }
+      candidate_retention_status: {
+        Args: { p_as_of?: string; p_candidate: string }
+        Returns: {
+          eligible: boolean
+          reason: string
+        }[]
+      }
       claim_export_jobs: {
         Args: { p_limit?: number }
         Returns: {
@@ -20346,6 +20733,14 @@ export type Database = {
         Args: { p_company?: string; p_date?: string }
         Returns: Json
       }
+      execute_retention_run: {
+        Args: { p_run: string }
+        Returns: {
+          anonymised: number
+          purged: number
+          skipped: number
+        }[]
+      }
       expire_disciplinary_sanctions: { Args: never; Returns: Json }
       expire_export_artefacts: {
         Args: { p_limit?: number }
@@ -20422,6 +20817,35 @@ export type Database = {
           relevance: number
           subtitle: string
           title: string
+        }[]
+      }
+      go_live_register: {
+        Args: never
+        Returns: {
+          area: string
+          attested_at: string
+          attested_by: string
+          code: string
+          detail: string
+          evidence: string
+          is_blocking: boolean
+          owner: string
+          status: string
+          title: string
+          verification: string
+        }[]
+      }
+      go_live_verdict: {
+        Args: never
+        Returns: {
+          blocking_failed: number
+          blocking_passed: number
+          blocking_total: number
+          blocking_unevidenced: number
+          engineering_outstanding: number
+          external_outstanding: number
+          summary: string
+          verdict: string
         }[]
       }
       helpdesk_sla_performance: {
@@ -20501,6 +20925,25 @@ export type Database = {
         }[]
       }
       payroll_run_disclaimer: { Args: { p_run: string }; Returns: string }
+      place_retention_hold: {
+        Args: {
+          p_candidate: string
+          p_expires?: string
+          p_reason: string
+          p_type: string
+        }
+        Returns: string
+      }
+      preview_candidate_retention: {
+        Args: { p_as_of?: string; p_company: string }
+        Returns: {
+          candidate: string
+          candidate_id: string
+          eligible: boolean
+          last_activity: string
+          reason: string
+        }[]
+      }
       publish_payslips: { Args: { p_run: string }; Returns: number }
       publish_policy_version: { Args: { p_version: string }; Returns: number }
       publish_roster: { Args: { p_roster: string }; Returns: Json }
@@ -20666,6 +21109,10 @@ export type Database = {
         }
         Returns: string
       }
+      request_retention_run: {
+        Args: { p_as_of?: string; p_company: string }
+        Returns: string
+      }
       run_carry_forward_expiry: { Args: { p_as_of?: string }; Returns: Json }
       run_certificate_expiry_notices: {
         Args: { p_days_ahead?: number }
@@ -20698,6 +21145,7 @@ export type Database = {
         Returns: Json
       }
       run_report_schedules: { Args: { p_on?: string }; Returns: number }
+      run_retention_sweep: { Args: never; Returns: Json }
       set_employee_compensation: {
         Args: {
           p_basic: number
