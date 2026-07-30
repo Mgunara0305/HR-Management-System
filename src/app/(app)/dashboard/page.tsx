@@ -21,6 +21,7 @@ import {
   UserRound,
   UsersRound,
   UserX,
+  Info,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -380,15 +381,18 @@ function StatCard({
   value,
   icon: Icon,
   href,
+  metric,
 }: {
   title: string;
   value: number | string | null;
   icon: LucideIcon;
   href: string;
+  /** Catalogue code. The tile links to its own definition below the fold. */
+  metric?: string;
 }) {
   return (
-    <Link href={href} className="group">
-      <Card className="transition-colors group-hover:border-primary/40">
+    <Card className="relative transition-colors hover:border-primary/40">
+      <Link href={href} className="group">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             {title}
@@ -398,8 +402,20 @@ function StatCard({
         <CardContent>
           <p className="text-3xl font-semibold tabular-nums">{value}</p>
         </CardContent>
-      </Card>
-    </Link>
+      </Link>
+      {metric ? (
+        // Anchored rather than hovered. A tooltip would hide the definition
+        // from touch and from a keyboard, and the definition is the part that
+        // makes the number mean anything.
+        <a
+          href={`#metric-${metric}`}
+          aria-label={`What "${title}" counts`}
+          className="absolute bottom-2 right-2 rounded-full p-1 text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <Info className="size-3.5" aria-hidden />
+        </a>
+      ) : null}
+    </Card>
   );
 }
 
@@ -498,16 +514,16 @@ export default async function DashboardPage() {
 
   const timeCards = timeToday
     ? [
-        { title: "Present today", value: timeToday.presentToday, icon: UserCheck, href: "/attendance/admin" },
-        { title: "Late today", value: timeToday.lateToday, icon: AlarmClock, href: "/attendance/admin" },
-        { title: "Absent today", value: timeToday.absentToday, icon: UserX, href: "/attendance/admin" },
-        { title: "On leave today", value: timeToday.onLeaveToday, icon: Plane, href: "/leave/calendar" },
-        { title: "Missing clock-outs (yesterday)", value: timeToday.missingClockOutsYesterday, icon: TimerOff, href: "/attendance/admin" },
-        { title: "Unexplained absences", value: timeToday.unexplainedAbsences, icon: FileQuestion, href: "/attendance/admin" },
+        { title: "Present today", value: timeToday.presentToday, icon: UserCheck, href: "/attendance/admin", metric: "present_today" },
+        { title: "Late today", value: timeToday.lateToday, icon: AlarmClock, href: "/attendance/admin", metric: "late_today" },
+        { title: "Absent today", value: timeToday.absentToday, icon: UserX, href: "/attendance/admin", metric: "absent_today" },
+        { title: "On leave today", value: timeToday.onLeaveToday, icon: Plane, href: "/leave/calendar", metric: "on_leave_today" },
+        { title: "Missing clock-outs (yesterday)", value: timeToday.missingClockOutsYesterday, icon: TimerOff, href: "/attendance/admin", metric: "missing_clock_outs" },
+        { title: "Unexplained absences", value: timeToday.unexplainedAbsences, icon: FileQuestion, href: "/attendance/admin", metric: "unexplained_absences" },
         ...(timeToday.pendingLeaveApprovals !== null
-          ? [{ title: "Pending leave approvals", value: timeToday.pendingLeaveApprovals, icon: ClipboardCheck, href: "/approvals" }]
+          ? [{ title: "Pending leave approvals", value: timeToday.pendingLeaveApprovals, icon: ClipboardCheck, href: "/approvals", metric: "pending_leave_approvals" }]
           : []),
-        { title: "Approved OT (this month)", value: `${Math.round(timeToday.approvedOtMinutesThisMonth / 60)}h`, icon: Timer, href: "/reports/time?report=overtime" },
+        { title: "Approved OT (this month)", value: `${Math.round(timeToday.approvedOtMinutesThisMonth / 60)}h`, icon: Timer, href: "/reports/time?report=overtime", metric: "approved_overtime_hours" },
       ]
     : [];
 
@@ -518,6 +534,7 @@ export default async function DashboardPage() {
           value: coreHr.activeEmployees,
           icon: UsersRound,
           href: "/employees",
+          metric: "headcount",
           show: true,
         },
         {
@@ -525,6 +542,7 @@ export default async function DashboardPage() {
           value: coreHr.newHires90d,
           icon: UserPlus,
           href: "/employees?sort=hired",
+          metric: "joiners",
           show: true,
         },
         {
@@ -532,6 +550,7 @@ export default async function DashboardPage() {
           value: coreHr.contractsExpiring60d,
           icon: FileWarning,
           href: "/employees?expiring=60",
+          metric: "contracts_expiring",
           show: true,
         },
         {
@@ -539,6 +558,7 @@ export default async function DashboardPage() {
           value: coreHr.probationEnding30d,
           icon: Hourglass,
           href: "/employees?status=probation",
+          metric: "probation_ending",
           show: true,
         },
         {
@@ -546,6 +566,7 @@ export default async function DashboardPage() {
           value: coreHr.onLeave,
           icon: Plane,
           href: "/employees?status=on_leave",
+          metric: "employees_on_leave",
           show: true,
         },
         {
@@ -553,6 +574,7 @@ export default async function DashboardPage() {
           value: coreHr.suspended,
           icon: UserX,
           href: "/employees?status=suspended",
+          metric: "employees_suspended",
           show: true,
         },
         {
@@ -560,6 +582,7 @@ export default async function DashboardPage() {
           value: coreHr.vacantPositions,
           icon: Network,
           href: "/employees/org-chart",
+          metric: "vacant_positions",
           show: true,
         },
         {
@@ -567,6 +590,7 @@ export default async function DashboardPage() {
           value: coreHr.pendingChangeRequests,
           icon: ClipboardList,
           href: "/employees/change-requests",
+          metric: "pending_change_requests",
           show: coreHr.pendingChangeRequests !== null,
         },
         {
@@ -574,10 +598,20 @@ export default async function DashboardPage() {
           value: coreHr.incompleteProfiles,
           icon: CalendarClock,
           href: "/employees",
+          metric: "incomplete_profiles",
           show: true,
         },
       ].filter((c) => c.show)
     : [];
+
+  // Definitions for exactly the tiles this viewer can see. Fetching the whole
+  // catalogue would list metrics for figures they are not shown, which is a
+  // small disclosure and a large distraction.
+  const shownCodes = [
+    ...timeCards, ...hrCards,
+  ]
+    .map((c) => c.metric)
+    .filter((c): c is string => Boolean(c));
 
   const baseCards = [
     {
@@ -585,6 +619,7 @@ export default async function DashboardPage() {
       value: ctx.companies.length,
       icon: Building2,
       href: "/organisation/companies",
+          metric: "accessible_companies",
       show: ctx.permissions.has(PERMISSIONS.ORGANISATION_READ),
     },
     {
@@ -592,6 +627,7 @@ export default async function DashboardPage() {
       value: branches.count ?? 0,
       icon: Landmark,
       href: "/organisation/branches",
+          metric: "branch_count",
       show: ctx.permissions.has(PERMISSIONS.ORGANISATION_READ),
     },
     {
@@ -599,6 +635,7 @@ export default async function DashboardPage() {
       value: departments.count ?? 0,
       icon: FolderTree,
       href: "/organisation/departments",
+          metric: "department_count",
       show: ctx.permissions.has(PERMISSIONS.ORGANISATION_READ),
     },
     {
@@ -606,6 +643,7 @@ export default async function DashboardPage() {
       value: users.count,
       icon: UsersRound,
       href: "/admin/users",
+          metric: "active_users",
       show:
         ctx.permissions.has(PERMISSIONS.USERS_READ) && users.count !== null,
     },
@@ -614,6 +652,7 @@ export default async function DashboardPage() {
       value: notifications.count ?? 0,
       icon: Bell,
       href: "/notifications",
+          metric: "unread_notifications",
       show: true,
     },
     {
@@ -624,6 +663,22 @@ export default async function DashboardPage() {
       show: !canReadEmployees,
     },
   ].filter((c) => c.show);
+
+  const allShownCodes = [
+    ...shownCodes,
+    ...baseCards.map((c) => c.metric).filter((c): c is string => Boolean(c)),
+  ];
+
+  const { data: metricRows } = allShownCodes.length
+    ? await supabase
+        .from("metric_definitions")
+        .select("code, name, definition, method, unit, caveat")
+        .in("code", allShownCodes)
+        .eq("is_archived", false)
+        .order("name")
+    : { data: [] };
+  const shownMetrics = metricRows ?? [];
+
 
   return (
     <div className="grid gap-6">
@@ -651,6 +706,7 @@ export default async function DashboardPage() {
                 value={card.value}
                 icon={card.icon}
                 href={card.href}
+                metric={card.metric}
               />
             ))}
           </div>
@@ -667,6 +723,7 @@ export default async function DashboardPage() {
                 value={card.value}
                 icon={card.icon}
                 href={card.href}
+                metric={card.metric}
               />
             ))}
           </div>
@@ -755,24 +812,54 @@ export default async function DashboardPage() {
               value={card.value}
               icon={card.icon}
               href={card.href}
+              metric={card.metric}
             />
           ))}
         </div>
       ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Implementation status</CardTitle>
-          <CardDescription>
-            Phase 1 (foundation) and Phase 2 (core HR) are active: organisation
-            structure, users and access, audit, notifications, settings,
-            employee records, the organisation chart, and change-request
-            approvals. Leave, attendance, and payroll dashboards activate as
-            their phases are implemented — see checklists/PROJECT_STATUS.md in
-            the repository for the authoritative status.
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      {shownMetrics.length > 0 ? (
+        <section aria-labelledby="metric-definitions">
+          <h2 id="metric-definitions" className="mb-1 text-lg font-semibold">
+            What these figures mean
+          </h2>
+          <p className="mb-4 text-sm text-muted-foreground">
+            Every tile above links here. A count is not self-explanatory —
+            &ldquo;absent today&rdquo; means nothing until you know whether
+            somebody on approved leave is included, or what happens to a person
+            who has simply not arrived yet.
+          </p>
+          <div className="grid gap-4 md:grid-cols-2">
+            {shownMetrics.map((m) => (
+              <Card key={m.code} id={`metric-${m.code}`} className="scroll-mt-20">
+                <CardHeader className="pb-3">
+                  <CardTitle className="flex items-baseline justify-between gap-2 text-base">
+                    <span>{m.name}</span>
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {m.unit}
+                    </span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                  <p>{m.definition}</p>
+                  <p className="text-muted-foreground">
+                    <span className="font-medium text-foreground">Method: </span>
+                    {m.method}
+                  </p>
+                  {m.caveat ? (
+                    <p className="rounded-md bg-muted p-2 text-muted-foreground">
+                      <span className="font-medium text-foreground">
+                        Read with care:{" "}
+                      </span>
+                      {m.caveat}
+                    </p>
+                  ) : null}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

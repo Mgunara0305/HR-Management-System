@@ -179,7 +179,7 @@ Phase 8 (Intelligence and analytics) may begin.
 ## Phase 8 — Intelligence and analytics
 
 - [x] Governed metric catalogue — 10 metrics carrying definition, method and caveat; migration 78 refuses to apply if any entry names a function or permission that does not exist
-- [ ] Role dashboards — **not done.** The existing dashboard from Phases 2–3 still computes from the database but does not yet show each figure's definition from the metric catalogue. Carried into Phase 9
+- [x] Role dashboards — every tile resolves to a catalogue metric and links to its definition, method and caveat. The definitions rendered are scoped to the tiles that viewer can actually see, so an employee is not shown definitions for figures they cannot see. 19 dashboard metrics added in migration 95; the migration refuses to apply if a tile has no definition
 - [x] Report catalogue and exports — 8 reports, each a `SECURITY INVOKER` function named by the catalogue; CSV export re-runs server-side and is recorded before the file is handed over (Excel and PDF declared but not implemented)
 - [x] Global search — permission-filtered; a record you cannot open is neither shown nor counted; disciplinary, grievance and whistleblowing records are absent from the surface entirely
 - [x] AI tool layer — five `SECURITY INVOKER` tools; restricted categories have no tool registered against them at all
