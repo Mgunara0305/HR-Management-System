@@ -34,7 +34,7 @@ up.
 | Roles / permissions | 20 roles, 114 permissions, 666 grants |
 | pgTAP | 709 assertions across 30 suites |
 | Unit tests | 124 |
-| Live harnesses | 11, 389 checks against real sessions over HTTP |
+| Live harnesses | 11, 389 checks over HTTP, plus 148 browser hydration checks |
 
 Nine development phases, then a payroll commissioning apparatus, then this
 release-candidate workstream.
@@ -65,7 +65,7 @@ not.
 | 1 — Report exports | Done |
 | 2 — Scheduled delivery | Done |
 | 3 — Candidate retention | Done |
-| 4 — R-030 browser hydration | **Open** — needs a real browser session per role |
+| 4 — R-030 browser hydration | Done — 148 checks, 8 roles, real Chromium |
 | 5 — Load testing (R-035) | Done; 14 of 16 within budget, two documented failures |
 | 6 — Staging environment | **Blocked** — no staging project exists |
 | 7 — Staging UAT data | **Blocked** — depends on 6 |
@@ -74,7 +74,7 @@ not.
 | 10 — UAT scripts | Done — 20 roles, 440 generated denial tests |
 | 11 — Security review | Done — 18 areas, one open finding |
 | 12 — Go-live register | Done |
-| 13 — Release candidate tag | **Withheld deliberately** |
+| 13 — Release candidate tag | Done — v1.0.0-rc.1, register verdict in the annotation |
 | 14 — Documents | Done |
 
 ---

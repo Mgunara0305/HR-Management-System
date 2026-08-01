@@ -1,8 +1,11 @@
-# Release notes — release candidate
+# Release notes — v1.0.0-rc.1
 
-Not tagged. `v1.0.0-rc.1` is deliberately withheld: the go-live register reports
-**NOT READY**, and tagging a release candidate while the register says so would
-make the tag the thing people trust instead of the register.
+Tagged, and a candidate rather than a release. The go-live register reports
+**NOT READY**, which is the normal state for a candidate: the tag marks a build
+that is ready to be *evaluated*, and the register's verdict is written into the
+tag annotation rather than hidden by it.
+
+`v1.0.0` must not be cut until the register reports READY.
 
 ```bash
 node scripts/run-sql.mjs supabase/checks/go-live.sql
@@ -99,7 +102,7 @@ old predicate for every user and failing the migration on any difference.
 | **Three dependency advisories** | `next`, `postcss`, `sharp` — Next.js's own transitive deps whose only remedy is downgrading to 9.3.3. `sharp` is never invoked (no `next/image` anywhere); `postcss` is build-time. Acceptance needs a name. |
 | **Retention automation covers candidates only** | Every other category is manual. |
 | **No concurrency or write-throughput testing** | Reads only, one at a time. |
-| **Browser hydration not verified across roles** | R-030 remains open. |
+| **Real user input not driven** | Hydration is verified across 8 roles; clicking through whole workflows belongs to UAT. |
 
 ---
 
@@ -125,6 +128,7 @@ old predicate for every user and failing the migration on any difference.
 | pgTAP | 709 assertions, 0 failures |
 | Unit | 124 tests |
 | Live harnesses | 389 checks across 11 harnesses, real sessions over HTTP |
+| Browser hydration | 148 checks across 8 roles in a real Chromium, 0 failures |
 | Migrations | 106 replayed into an empty database, zero drift |
 | Security review | 30 pass, 0 critical, 1 high (accepted, needs a name) |
 | Load test | 14 of 16 operations within budget at 1,000 / 5,000 / 10,000 |
