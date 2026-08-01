@@ -2,6 +2,70 @@
 
 All notable changes must be recorded.
 
+## v1.0.0-rc.1 — Release candidate (2026-07-30)
+
+A candidate, not a release. The go-live register reports **NOT READY**: 20
+blocking gates, 6 passing, 1 failing, 13 with no evidence — 2 of them
+engineering's and 12 needing people, access or authority outside this codebase.
+The tag marks a build that is ready to be *evaluated*, which is what a release
+candidate is for.
+
+**Added**
+
+- Report exports in CSV, XLSX and PDF, plus a printable view. Permission
+  checked before any row is read; rows read under the caller's own row level
+  security; artefacts written to a private bucket under opaque paths, expiring
+  after a day; one-minute signed links minted per download. Large exports queue
+  and are rendered by a worker that runs the report **as the requester** via
+  `run_report_as`, never as the scheduler.
+- Scheduled delivery producing one file per recipient, never one shared, with
+  permission re-checked at send time and idempotency on
+  (schedule, date, format, recipient).
+- Candidate data retention: configurable periods, two-person approval enforced
+  in the database, exemptions re-evaluated at execution so a hold placed after
+  approval wins, archive before destroy, anonymisation by default.
+- A go-live register with computed and attested gates, where `not_evidenced` is
+  never a pass and computed gates cannot be attested at all.
+- Load-test harness measuring 16 operations at 1,000 / 5,000 / 10,000 employees
+  against thresholds declared in advance.
+- A security review across 18 areas, computed rather than asserted.
+- UAT role matrix generated from the permission catalogue: 20 roles, 22
+  sensitive permissions, 440 rows, most of them refusals.
+- Fifteen release-candidate documents.
+
+**Fixed**
+
+- **No scheduled job could ever have run.** `/api/jobs/*` was not a public path,
+  so the proxy answered every scheduler POST with a redirect — which cron treats
+  as success — and seven job functions were not executable by `service_role`.
+  Onboarding, probation, performance, safety and relations reminders,
+  certificate expiry, sanction expiry and report schedules had never run.
+- **Twenty-nine `SECURITY DEFINER` functions were callable with the public anon
+  key**, including `calculate_payroll_run` and `set_employee_compensation`.
+- **Four job functions were callable by any signed-in employee**, including
+  `run_leave_accrual` and `finalise_attendance`.
+- Default privileges granting `anon` TRUNCATE on every newly created table;
+  RLS does not restrain TRUNCATE. 278 tables swept.
+- The employee list cost a second in the database at 1,000 employees — the RLS
+  policy called a function per row that re-read the row being scanned. Now
+  4.3ms at 5,000.
+- CSV export silently truncated to 500 rows while auditing the full count.
+- SheetJS 0.18.5 parsing untrusted uploads under an unfixable advisory, and
+  declared a devDependency while running in production code. Replaced with
+  exceljs.
+- Background-rendered exports had scrambled column order; `jsonb` sorts object
+  keys by length.
+- Two CSV writers existed and only one guarded against formula injection.
+
+**Known limitations**
+
+- Payroll remains operationally blocked by design; 17 commissioning blockers.
+- Two operations over budget at scale: the org chart and the headcount report.
+- Three dependency advisories in Next.js's own transitive tree; `sharp` is
+  never invoked and `postcss` is build-time only.
+- Retention automation covers candidates only.
+- R-030 browser hydration across roles is not verified.
+
 ## Unreleased
 
 ### Phase 7 — Supporting operations: assets, expenses, helpdesk, engagement, offboarding, letters (2026-07-29)
