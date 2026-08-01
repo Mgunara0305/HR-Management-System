@@ -319,30 +319,72 @@ async function verify() {
   const one = async (sql) => (await client.query(sql)).rows[0];
 
   try {
-    console.log("\n# No fiction arrived");
-    // The four counts from STAGING_COMMISSIONING_GUIDE §5. If any is non-zero
-    // the project was cloned rather than built, and starting again is quicker
-    // than unpicking it.
+    // Staging has two legitimate states and the checks differ between them.
+    // `clean` is for commissioning rehearsal and must contain no fiction, so
+    // the register reports the real blockers. `uat_fiction` is for user
+    // acceptance testing, which needs an organisation to click on.
+    //
+    // Asserting "no fiction" in both would fail UAT for doing exactly what it
+    // was set up to do, and asserting nothing would let leftover UAT rates
+    // satisfy a commissioning rehearsal. So the mode decides.
+    const modeRow = await one(
+      `select coalesce((select value #>> '{}' from public.system_settings
+                         where category='system' and key='data_mode'),'clean') m`,
+    );
+    const mode = modeRow.m;
+
     const seeded = await one(
       `select count(*)::int n from auth.users where email like '%@zimgroup.example'`,
     );
-    check("no seeded development accounts", seeded.n === 0, `${seeded.n} found`);
-
     const companies = await one(
       `select count(*)::int n from public.companies
         where name in ('Acacia Retail','Baobab Logistics','Mopani Foods')`,
     );
-    check("no fictional companies", companies.n === 0, `${companies.n} found`);
-
     const rules = await one(
       `select count(*)::int n from public.statutory_rule_sets where is_test`,
     );
-    check("no test statutory rule sets", rules.n === 0, `${rules.n} found`);
-
     const runs = await one(
       `select count(*)::int n from public.payroll_runs where is_test`,
     );
-    check("no test payroll runs", runs.n === 0, `${runs.n} found`);
+
+    if (mode === "clean") {
+      console.log("\n# No fiction arrived (mode: clean)");
+      // The four counts from STAGING_COMMISSIONING_GUIDE §5. If any is
+      // non-zero the project was cloned rather than built.
+      check("no seeded development accounts", seeded.n === 0, `${seeded.n} found`);
+      check("no fictional companies", companies.n === 0, `${companies.n} found`);
+      check("no test statutory rule sets", rules.n === 0, `${rules.n} found`);
+      check("no test payroll runs", runs.n === 0, `${runs.n} found`);
+    } else {
+      console.log(`\n# UAT fiction, deliberately present (mode: ${mode})`);
+      check("a fictional organisation exists to test against", companies.n > 0,
+        `${companies.n} companies`);
+      check("test accounts exist", seeded.n > 0, `${seeded.n} accounts`);
+      // The important one: fiction is allowed here, but it must be *fenced*.
+      // A placeholder rate that is not marked as test would satisfy the
+      // commissioning gates rather than being blocked by them.
+      const unfenced = await one(
+        `select count(*)::int n from public.statutory_rule_sets
+          where not is_test and (source_reference is null
+                                 or source_reference ilike '%placeholder%')`,
+      );
+      check("every placeholder statutory rate is fenced as is_test",
+        unfenced.n === 0, `${unfenced.n} unfenced`);
+      check("no test payroll run has been marked paid",
+        (await one(`select count(*)::int n from public.payroll_runs
+                     where is_test and status = 'paid'`)).n === 0);
+      // No real data may be here until the data protection assessment is
+      // signed, so an email outside the fictional domain is a red flag.
+      const external = await one(
+        `select count(*)::int n from public.employees
+          where work_email is not null and work_email not like '%@zimgroup.example'`,
+      );
+      check("no employee carries a real email domain", external.n === 0,
+        `${external.n} found`);
+      console.log(
+        `  note  rebuild before commissioning rehearsal — ${rules.n} fictional rate(s) present`,
+      );
+    }
 
     console.log("\n# Built from migrations");
     const env = await one(

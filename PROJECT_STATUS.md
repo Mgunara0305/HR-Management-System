@@ -68,7 +68,7 @@ not.
 | 4 — R-030 browser hydration | Done — 148 checks, 8 roles, real Chromium |
 | 5 — Load testing (R-035) | Done; 14 of 16 within budget, two documented failures |
 | 6 — Staging environment | Database done — project rccitpumkhvmutbfywou, 13/13 checks; Vercel needs a login |
-| 7 — Staging UAT data | **Open** — staging now exists to load it into |
+| 7 — Staging UAT data | Done — 20 accounts across all 20 roles, fiction fenced |
 | 8 — Backup restore drill | **Blocked** — runbook written, drill not performed |
 | 9 — Monitoring | **Blocked** — signals specified, nothing configured |
 | 10 — UAT scripts | Done — 20 roles, 440 generated denial tests |

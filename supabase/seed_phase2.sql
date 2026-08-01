@@ -297,9 +297,21 @@ insert into public.skills (name, category) values
   ('Payroll processing','Finance'), ('Bookkeeping','Finance'), ('Recruitment','HR'),
   ('Forklift operation','Logistics'), ('Fleet scheduling','Logistics'),
   ('Food safety','Production'), ('Machine maintenance','Production')
-on conflict (name) do nothing;
+-- Matches the index that actually exists. `skills` is company-scoped with a
+-- case-insensitive name, so the unique index is
+--   (coalesce(company_id, '000…'::uuid), lower(name))
+-- and `on conflict (name)` has nothing to infer from — it fails with 42P10 on
+-- any database carrying the current schema. This seed was written against the
+-- earlier `skills` shape and migration 40 replaced it; development only
+-- accepted it because its rows predate that change and the seed has not been
+-- re-run since. A fresh environment hit it immediately.
+on conflict (coalesce(company_id, '00000000-0000-0000-0000-000000000000'::uuid),
+             lower(name)) do nothing;
 
-insert into public.employee_skills (employee_id, skill_id, proficiency, years_experience)
+-- `proficiency` became `current_level` when migration 40 replaced these
+-- tables, along with the assessment columns. Same stale-seed cause as the
+-- skills conflict target above.
+insert into public.employee_skills (employee_id, skill_id, current_level, years_experience)
 select '33333333-3333-3333-3333-000000000004', s.id, 4, 2.5
 from public.skills s where s.name in ('Customer service','Cash handling')
 on conflict do nothing;

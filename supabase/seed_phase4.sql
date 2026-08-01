@@ -79,27 +79,43 @@ on conflict (id) do nothing;
 -- ---------------------------------------------------------------------------
 -- ⚠ PLACEHOLDER STATUTORY RULES — DEVELOPMENT ONLY (see banner above)
 -- ---------------------------------------------------------------------------
+-- `rule_type` and `calculation_base` are required by the statutory model that
+-- migration 85 introduced, and `is_test` by the commissioning register in
+-- migration 91. This seed predates all three: it was written when a rule was
+-- just a kind and a basis string, so it fails on a fresh database with
+-- "null value in column rule_type". Development accepted it only because its
+-- rows were loaded before those migrations and the seed has not been re-run.
+--
+-- `is_test` is set explicitly rather than left to a backfill. These are
+-- invented figures, and the commissioning guards must fence them from the
+-- first moment they exist rather than from whenever a later migration gets
+-- round to marking them.
 insert into public.statutory_rule_sets (
   id, company_id, code, name, kind, calculation, basis,
+  rule_type, calculation_base, is_test,
   employee_rate, employer_rate, ceiling_amount, period_basis,
   deduction_type_id, effective_from, source_reference, is_active
 ) values
   -- Progressive income tax on monthly taxable pay
   ('a1000004-0000-0000-0000-000000000001', null, 'PAYE',
    'Income tax (PAYE) — PLACEHOLDER RATES', 'income_tax', 'progressive_bands',
-   'taxable_gross', 0, 0, null, 'period',
+   'taxable_gross', 'PAYE', 'taxable_income', true,
+   0, 0, null, 'period',
    'd1000004-0000-0000-0000-000000000001', date '2026-01-01',
    'PLACEHOLDER — replace with authorised tax tables before production', true),
-  -- Social security: percentage of gross with a monthly ceiling
+  -- Social security: percentage of insurable earnings with a monthly ceiling
   ('a1000004-0000-0000-0000-000000000002', null, 'SSEC',
    'Social security — PLACEHOLDER RATES', 'social_security', 'percentage_capped',
-   'gross', 4.5, 4.5, 700.00, 'period',
+   'gross', 'NSSA_POBS', 'insurable_earnings', true,
+   4.5, 4.5, 700.00, 'period',
    'd1000004-0000-0000-0000-000000000002', date '2026-01-01',
    'PLACEHOLDER — replace with authorised contribution rates', true),
-  -- A levy charged on the income-tax result
+  -- A levy charged on the income-tax result, AFTER credits are applied — the
+  -- base that the worked example in verify-aids-levy-base.mjs exists to prove.
   ('a1000004-0000-0000-0000-000000000003', null, 'LEVY',
    'Statutory levy on income tax — PLACEHOLDER', 'levy', 'percentage',
-   'other_rule_result', 3.0, 0, null, 'period',
+   'other_rule_result', 'AIDS_LEVY', 'tax_after_credits', true,
+   3.0, 0, null, 'period',
    'd1000004-0000-0000-0000-000000000003', date '2026-01-01',
    'PLACEHOLDER — replace with authorised levy rate', true)
 on conflict (id) do nothing;
