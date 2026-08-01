@@ -1,0 +1,455 @@
+[
+  {
+    "volume": 1000,
+    "attendanceRows": 22000,
+    "networkRttMs": 209.3622,
+    "results": [
+      {
+        "key": "employee_list_page",
+        "label": "Employee list, first page of 50",
+        "p50": 1.579,
+        "p95": 1.861,
+        "p99": 1.861,
+        "budget": 250,
+        "pass": true
+      },
+      {
+        "key": "employee_list_deep_page",
+        "label": "Employee list, page 20 (offset 1000)",
+        "p50": 1.792,
+        "p95": 2.227,
+        "p99": 2.227,
+        "budget": 400,
+        "pass": true
+      },
+      {
+        "key": "employee_search_name",
+        "label": "Employee search by surname",
+        "p50": 1.438,
+        "p95": 1.501,
+        "p99": 1.501,
+        "budget": 300,
+        "pass": true
+      },
+      {
+        "key": "employee_profile",
+        "label": "One employee profile with current assignment",
+        "p50": 2.143,
+        "p95": 2.526,
+        "p99": 2.526,
+        "budget": 150,
+        "pass": true
+      },
+      {
+        "key": "org_chart_descendants",
+        "label": "Org chart, walk the reporting tree",
+        "p50": 2151.723,
+        "p95": 2200.75,
+        "p99": 2200.75,
+        "budget": 1200,
+        "pass": false
+      },
+      {
+        "key": "headcount_tile",
+        "label": "Dashboard tile: active headcount",
+        "p50": 1.222,
+        "p95": 1.344,
+        "p99": 1.344,
+        "budget": 200,
+        "pass": true
+      },
+      {
+        "key": "on_leave_today_tile",
+        "label": "Dashboard tile: on leave today",
+        "p50": 0.053,
+        "p95": 0.13,
+        "p99": 0.13,
+        "budget": 250,
+        "pass": true
+      },
+      {
+        "key": "leave_calendar_month",
+        "label": "Leave calendar for a month",
+        "p50": 0.051,
+        "p95": 0.091,
+        "p99": 0.091,
+        "budget": 400,
+        "pass": true
+      },
+      {
+        "key": "pending_approvals",
+        "label": "Pending leave approvals",
+        "p50": 0.051,
+        "p95": 0.159,
+        "p99": 0.159,
+        "budget": 300,
+        "pass": true
+      },
+      {
+        "key": "attendance_day",
+        "label": "Attendance for one day, whole company",
+        "p50": 68.269,
+        "p95": 69.805,
+        "p99": 69.805,
+        "budget": 500,
+        "pass": true
+      },
+      {
+        "key": "attendance_month_summary",
+        "label": "Attendance summary for a month",
+        "p50": 0.063,
+        "p95": 0.156,
+        "p99": 0.156,
+        "budget": 1500,
+        "pass": true
+      },
+      {
+        "key": "employee_payslips",
+        "label": "Payslip list for one employee",
+        "p50": 0.044,
+        "p95": 0.052,
+        "p99": 0.052,
+        "budget": 150,
+        "pass": true
+      },
+      {
+        "key": "report_headcount",
+        "label": "Report: headcount by department",
+        "p50": 1021.871,
+        "p95": 1087.329,
+        "p99": 1087.329,
+        "budget": 800,
+        "pass": false
+      },
+      {
+        "key": "report_contract_expiry",
+        "label": "Report: contracts expiring",
+        "p50": 9.051,
+        "p95": 12.596,
+        "p99": 12.596,
+        "budget": 800,
+        "pass": true
+      },
+      {
+        "key": "global_search",
+        "label": "Global search across entities",
+        "p50": 23.667,
+        "p95": 27.79,
+        "p99": 27.79,
+        "budget": 900,
+        "pass": true
+      },
+      {
+        "key": "notifications_unread",
+        "label": "Own unread notifications",
+        "p50": 0.054,
+        "p95": 0.083,
+        "p99": 0.083,
+        "budget": 150,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "volume": 5000,
+    "attendanceRows": 110000,
+    "networkRttMs": 243.6067,
+    "results": [
+      {
+        "key": "employee_list_page",
+        "label": "Employee list, first page of 50",
+        "p50": 4.257,
+        "p95": 21.994,
+        "p99": 21.994,
+        "budget": 250,
+        "pass": true
+      },
+      {
+        "key": "employee_list_deep_page",
+        "label": "Employee list, page 20 (offset 1000)",
+        "p50": 7.214,
+        "p95": 8.014,
+        "p99": 8.014,
+        "budget": 400,
+        "pass": true
+      },
+      {
+        "key": "employee_search_name",
+        "label": "Employee search by surname",
+        "p50": 1.429,
+        "p95": 1.908,
+        "p99": 1.908,
+        "budget": 300,
+        "pass": true
+      },
+      {
+        "key": "employee_profile",
+        "label": "One employee profile with current assignment",
+        "p50": 2.091,
+        "p95": 2.909,
+        "p99": 2.909,
+        "budget": 150,
+        "pass": true
+      },
+      {
+        "key": "org_chart_descendants",
+        "label": "Org chart, walk the reporting tree",
+        "p50": 5291.735,
+        "p95": 7295.205,
+        "p99": 7295.205,
+        "budget": 1200,
+        "pass": false
+      },
+      {
+        "key": "headcount_tile",
+        "label": "Dashboard tile: active headcount",
+        "p50": 2.776,
+        "p95": 2.942,
+        "p99": 2.942,
+        "budget": 200,
+        "pass": true
+      },
+      {
+        "key": "on_leave_today_tile",
+        "label": "Dashboard tile: on leave today",
+        "p50": 0.053,
+        "p95": 0.083,
+        "p99": 0.083,
+        "budget": 250,
+        "pass": true
+      },
+      {
+        "key": "leave_calendar_month",
+        "label": "Leave calendar for a month",
+        "p50": 0.052,
+        "p95": 0.088,
+        "p99": 0.088,
+        "budget": 400,
+        "pass": true
+      },
+      {
+        "key": "pending_approvals",
+        "label": "Pending leave approvals",
+        "p50": 0.052,
+        "p95": 0.114,
+        "p99": 0.114,
+        "budget": 300,
+        "pass": true
+      },
+      {
+        "key": "attendance_day",
+        "label": "Attendance for one day, whole company",
+        "p50": 138.945,
+        "p95": 246.727,
+        "p99": 246.727,
+        "budget": 500,
+        "pass": true
+      },
+      {
+        "key": "attendance_month_summary",
+        "label": "Attendance summary for a month",
+        "p50": 0.067,
+        "p95": 0.086,
+        "p99": 0.086,
+        "budget": 1500,
+        "pass": true
+      },
+      {
+        "key": "employee_payslips",
+        "label": "Payslip list for one employee",
+        "p50": 0.044,
+        "p95": 0.049,
+        "p99": 0.049,
+        "budget": 150,
+        "pass": true
+      },
+      {
+        "key": "report_headcount",
+        "label": "Report: headcount by department",
+        "p50": 5143.623,
+        "p95": 6002.168,
+        "p99": 6002.168,
+        "budget": 800,
+        "pass": false
+      },
+      {
+        "key": "report_contract_expiry",
+        "label": "Report: contracts expiring",
+        "p50": 9.086,
+        "p95": 10.41,
+        "p99": 10.41,
+        "budget": 800,
+        "pass": true
+      },
+      {
+        "key": "global_search",
+        "label": "Global search across entities",
+        "p50": 54.536,
+        "p95": 59.656,
+        "p99": 59.656,
+        "budget": 900,
+        "pass": true
+      },
+      {
+        "key": "notifications_unread",
+        "label": "Own unread notifications",
+        "p50": 0.054,
+        "p95": 0.331,
+        "p99": 0.331,
+        "budget": 150,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "volume": 10000,
+    "attendanceRows": 220000,
+    "networkRttMs": 216.0892,
+    "results": [
+      {
+        "key": "employee_list_page",
+        "label": "Employee list, first page of 50",
+        "p50": 7.06,
+        "p95": 7.586,
+        "p99": 7.586,
+        "budget": 250,
+        "pass": true
+      },
+      {
+        "key": "employee_list_deep_page",
+        "label": "Employee list, page 20 (offset 1000)",
+        "p50": 10.742,
+        "p95": 12.783,
+        "p99": 12.783,
+        "budget": 400,
+        "pass": true
+      },
+      {
+        "key": "employee_search_name",
+        "label": "Employee search by surname",
+        "p50": 1.429,
+        "p95": 1.552,
+        "p99": 1.552,
+        "budget": 300,
+        "pass": true
+      },
+      {
+        "key": "employee_profile",
+        "label": "One employee profile with current assignment",
+        "p50": 2.023,
+        "p95": 2.101,
+        "p99": 2.101,
+        "budget": 150,
+        "pass": true
+      },
+      {
+        "key": "org_chart_descendants",
+        "label": "Org chart, walk the reporting tree",
+        "p50": 10496.732,
+        "p95": 12321.7,
+        "p99": 12321.7,
+        "budget": 1200,
+        "pass": false
+      },
+      {
+        "key": "headcount_tile",
+        "label": "Dashboard tile: active headcount",
+        "p50": 4.922,
+        "p95": 6.131,
+        "p99": 6.131,
+        "budget": 200,
+        "pass": true
+      },
+      {
+        "key": "on_leave_today_tile",
+        "label": "Dashboard tile: on leave today",
+        "p50": 0.054,
+        "p95": 0.1,
+        "p99": 0.1,
+        "budget": 250,
+        "pass": true
+      },
+      {
+        "key": "leave_calendar_month",
+        "label": "Leave calendar for a month",
+        "p50": 0.053,
+        "p95": 0.099,
+        "p99": 0.099,
+        "budget": 400,
+        "pass": true
+      },
+      {
+        "key": "pending_approvals",
+        "label": "Pending leave approvals",
+        "p50": 0.049,
+        "p95": 0.111,
+        "p99": 0.111,
+        "budget": 300,
+        "pass": true
+      },
+      {
+        "key": "attendance_day",
+        "label": "Attendance for one day, whole company",
+        "p50": 135.076,
+        "p95": 139.289,
+        "p99": 139.289,
+        "budget": 500,
+        "pass": true
+      },
+      {
+        "key": "attendance_month_summary",
+        "label": "Attendance summary for a month",
+        "p50": 0.063,
+        "p95": 0.071,
+        "p99": 0.071,
+        "budget": 1500,
+        "pass": true
+      },
+      {
+        "key": "employee_payslips",
+        "label": "Payslip list for one employee",
+        "p50": 0.044,
+        "p95": 0.071,
+        "p99": 0.071,
+        "budget": 150,
+        "pass": true
+      },
+      {
+        "key": "report_headcount",
+        "label": "Report: headcount by department",
+        "p50": 10213.885,
+        "p95": 14558.942,
+        "p99": 14558.942,
+        "budget": 800,
+        "pass": false
+      },
+      {
+        "key": "report_contract_expiry",
+        "label": "Report: contracts expiring",
+        "p50": 9.012,
+        "p95": 9.345,
+        "p99": 9.345,
+        "budget": 800,
+        "pass": true
+      },
+      {
+        "key": "global_search",
+        "label": "Global search across entities",
+        "p50": 92.905,
+        "p95": 97.449,
+        "p99": 97.449,
+        "budget": 900,
+        "pass": true
+      },
+      {
+        "key": "notifications_unread",
+        "label": "Own unread notifications",
+        "p50": 0.055,
+        "p95": 0.063,
+        "p99": 0.063,
+        "budget": 150,
+        "pass": true
+      }
+    ]
+  }
+]
