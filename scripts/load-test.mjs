@@ -90,20 +90,19 @@ const OPERATIONS = [
     param: "employeeId",
   },
   {
-    key: "org_chart_descendants",
-    label: "Org chart, walk the reporting tree",
+    key: "org_chart_assignments",
+    label: "Org chart, the assignment fetch it actually does",
     p95: 1200,
-    sql: `with recursive tree as (
-            select a.employee_id, a.manager_employee_id, 1 as depth
-            from public.employee_assignments a
-            where a.company_id = $1 and a.effective_to is null
-              and a.manager_employee_id is null
-            union all
-            select a.employee_id, a.manager_employee_id, t.depth + 1
-            from public.employee_assignments a
-            join tree t on a.manager_employee_id = t.employee_id
-            where a.effective_to is null and t.depth < 12)
-          select count(*) from tree`,
+    // The first version of this was a recursive walk of the reporting line.
+    // The org chart page does no such thing — `fetchOrgForest` runs four flat
+    // selects and builds the tree in JavaScript. The recursive query was
+    // measuring something no screen executes, and was over budget for it.
+    // This is the largest of the four it really runs.
+    sql: `select a.employee_id, a.manager_employee_id, a.department_id, a.job_title
+          from public.employee_assignments a
+          where a.company_id = $1
+            and a.assignment_type = 'primary'
+            and a.effective_to is null`,
   },
   {
     key: "headcount_tile",
