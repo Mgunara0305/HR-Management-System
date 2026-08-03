@@ -106,8 +106,9 @@ self-check and an assertion in the security review.
 - Attest the migration replay. Evidence exists and is reproducible; left
   unattested because attesting on somebody's behalf is what the register exists
   to prevent.
-- 179 tables still have a for-all write policy evaluated on every read. One was
-  fixed with an equivalence check; the rest need the same evidence per table.
+- Four tables still have a for-all write policy on the read path, because their
+  write predicate admits rows their read predicate does not. Each needs its read
+  policy widened first — a decision about who should see what.
 
 **Everybody else, 12 items**
 
