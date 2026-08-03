@@ -101,14 +101,12 @@ self-check and an assertion in the security review.
 
 ## What is not done
 
-**Engineering, 2 items**
+**Engineering, 1 item**
 
 - Attest the migration replay. Evidence exists and is reproducible; left
   unattested because attesting on somebody's behalf is what the register exists
   to prevent.
-- Four tables still have a for-all write policy on the read path, because their
-  write predicate admits rows their read predicate does not. Each needs its read
-  policy widened first — a decision about who should see what.
+- Nothing. No for-all write policy is evaluated on a read anywhere in public.
 
 **Everybody else, 12 items**
 

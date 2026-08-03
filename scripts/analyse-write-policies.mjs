@@ -110,7 +110,13 @@ for (const p of pairs) {
       for u in select id from auth.users loop
         perform set_config('request.jwt.claims',
           json_build_object('sub', u.id::text, 'role', 'authenticated')::text, true);
+        -- Drop to the caller's role. Without this the probe runs as the owner,
+        -- and a predicate that reads another table -- as both review policies
+        -- do through an EXISTS -- has that inner read evaluated with row level
+        -- security off, making the write predicate look broader than it is.
+        perform set_config('role', 'authenticated', true);
         execute $q$${probe}$q$ into n;
+        execute 'reset role';
         if n > worst then worst := n; end if;
       end loop;
       raise notice 'WORST=%', worst;
