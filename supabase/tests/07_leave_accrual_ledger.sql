@@ -94,33 +94,37 @@ set local role authenticated;
 set local request.jwt.claims to
   '{"sub":"11111111-1111-1111-1111-111111111103","role":"authenticated"}';
 
--- 3–7 Aug 2026 is Monday→Friday: 5 chargeable days
+-- A Monday→Friday week, four weeks out. These were hard-coded as 3–7 August
+-- 2026 and the clock caught up with them: once today passed the notice
+-- threshold, submit_leave_request began refusing with "requires 2 days
+-- notice" and the suite aborted. Anchored to the Monday four weeks ahead so
+-- the weekday arithmetic still holds and the notice rule is always satisfied.
 select is(
   (select sum(portion) filter (where chargeable)::numeric
    from public.calc_leave_days(
      '33333333-3333-3333-3333-000000000004',
      '66666666-6666-6666-6666-000000000001',
-     date '2026-08-03', date '2026-08-07')),
+     (date_trunc('week', current_date + interval '28 days')::date), (date_trunc('week', current_date + interval '28 days')::date) + 4)),
   5.00::numeric, 'Mon–Fri week charges 5 days'
 );
 
--- 1–9 Aug spans two weekends: still 5 chargeable, 4 excluded
+-- Saturday before to Sunday after: spans two weekends: still 5 chargeable, 4 excluded
 select is(
   (select count(*)::int from public.calc_leave_days(
      '33333333-3333-3333-3333-000000000004',
      '66666666-6666-6666-6666-000000000001',
-     date '2026-08-01', date '2026-08-09')
+     (date_trunc('week', current_date + interval '28 days')::date) - 2, (date_trunc('week', current_date + interval '28 days')::date) + 6)
    where not chargeable),
   4, 'Weekend days are excluded with reasons'
 );
 
--- Half days: PM start on Monday → 4.5 days
+-- Half days: PM start on the Monday → 4.5 days
 select is(
   (select sum(portion) filter (where chargeable)::numeric
    from public.calc_leave_days(
      '33333333-3333-3333-3333-000000000004',
      '66666666-6666-6666-6666-000000000001',
-     date '2026-08-03', date '2026-08-07', 'pm', 'full')),
+     (date_trunc('week', current_date + interval '28 days')::date), (date_trunc('week', current_date + interval '28 days')::date) + 4, 'pm', 'full')),
   4.50::numeric, 'Afternoon-only start charges half a day'
 );
 
@@ -136,7 +140,7 @@ select lives_ok($$
     'ddddddd3-0000-0000-0000-000000000001',
     '33333333-3333-3333-3333-000000000004',
     '66666666-6666-6666-6666-000000000001',
-    date '2026-08-03', date '2026-08-07')
+    (date_trunc('week', current_date + interval '28 days')::date), (date_trunc('week', current_date + interval '28 days')::date) + 4)
 $$, 'Employee submits a five-day request');
 
 select is(
@@ -155,7 +159,7 @@ select throws_ok($$
     'ddddddd3-0000-0000-0000-000000000002',
     '33333333-3333-3333-3333-000000000004',
     '66666666-6666-6666-6666-000000000001',
-    date '2026-08-05', date '2026-08-06')
+    (date_trunc('week', current_date + interval '28 days')::date) + 2, (date_trunc('week', current_date + interval '28 days')::date) + 3)
 $$, '23505', null, 'Overlapping second request is rejected');
 
 -- Self-approval prevented

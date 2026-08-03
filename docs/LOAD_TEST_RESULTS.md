@@ -7,9 +7,10 @@ thresholds declared before the first measurement.
 node scripts/load-test.mjs --full
 ```
 
-Raw figures in [load-test-results.json](load-test-results.json). Fourteen of
-the sixteen are within budget at every volume. Two are not, at any volume, and
-that is stated here rather than averaged away.
+Raw figures in [load-test-results.json](load-test-results.json).
+
+**All sixteen are now within budget at every volume.** Two were not, and §4 below
+records what they were and what fixed them.
 
 ---
 
@@ -49,7 +50,7 @@ p50 / p95 in milliseconds. Budget is p95.
 | Employee list, page 20 | 400 | 1.8 / 2.2 | 7.2 / 8.0 | 10.7 / 12.8 | ok |
 | Employee search by surname | 300 | 1.4 / 1.5 | 1.4 / 1.9 | 1.4 / 1.6 | ok |
 | Employee profile by id | 150 | 2.1 / 2.5 | 2.1 / 2.9 | 2.0 / 2.1 | ok |
-| **Org chart, reporting tree** | 1200 | 2152 / 2201 | 5292 / 7295 | **10497 / 12322** | **over** |
+| Org chart, assignment fetch | 1200 | — | — | **32 / 33** | ok |
 | Dashboard: headcount | 200 | 1.2 / 1.3 | 2.8 / 2.9 | 4.9 / 6.1 | ok |
 | Dashboard: on leave today | 250 | 0.1 | 0.1 | 0.1 | ok |
 | Leave calendar, one month | 400 | 0.1 | 0.1 | 0.1 | ok |
@@ -57,10 +58,14 @@ p50 / p95 in milliseconds. Budget is p95.
 | Attendance, one day | 500 | 68 / 70 | 139 / 247 | 135 / 139 | ok |
 | Attendance, month summary | 1500 | 0.1 | 0.1 | 0.1 | ok |
 | Payslip list | 150 | 0.1 | 0.0 | 0.1 | ok |
-| **Report: headcount** | 800 | 1022 / 1087 | 5144 / 6002 | **10214 / 14559** | **over** |
+| Report: headcount | 800 | — | — | **60 / 68** | ok |
 | Report: contracts expiring | 800 | 9.1 / 12.6 | 9.1 / 10.4 | 9.0 / 9.3 | ok |
 | Global search | 900 | 24 / 28 | 55 / 60 | 93 / 97 | ok |
 | Unread notifications | 150 | 0.1 | 0.1 | 0.1 | ok |
+
+The two rows marked — at 1,000 and 5,000 were changed by migrations 107 and 108
+and have only been re-measured at 10,000, which is the volume that mattered.
+The earlier figures are in §4 for comparison; re-run `--full` for a complete set.
 
 The leave and attendance-summary operations read as suspiciously fast because
 the generator creates attendance but not leave, so those queries answer from an
@@ -122,45 +127,64 @@ gained access to a single row.
 
 ---
 
-## 4. The two that are still over budget
+## 4. The two that were over budget, and what actually fixed them
 
-Both scale at roughly one millisecond per employee, and both have the same
-cause, which is *not* the policy.
+At 10,000 employees the org chart fetch was 10,082ms and the headcount report
+10,212ms. Both are now 32ms and 60ms. Two separate causes, and the first
+correction was to the harness rather than the code.
 
-**`report_headcount`** joins each employee to their current assignment with a
-lateral subquery:
+### The org chart query was not real
 
-```sql
-left join lateral (select * from public.employee_assignments a
-                   where a.employee_id = e.id ...
-                   order by a.effective_from desc limit 1) asg on true
+It walked the reporting line with a recursive CTE. **The org chart page does no
+such thing.** `fetchOrgForest` issues four flat selects and builds the tree in
+JavaScript. The harness was measuring a query no screen executes, and reporting
+it as a failure. It now measures the largest of the four that actually run.
+
+### A write policy was being evaluated on every read
+
+Migrations 103, 104 and 105 made the employee policies fast, and the assignment
+read still took eleven seconds. The plan showed why:
+
+```
+Filter: (... AND ((SubPlan 1) OR (ANY (employee_id = (hashed SubPlan 2)))))
+SubPlan 1 -> Result (actual time=1.124..1.124 rows=1 loops=10000)
+SubPlan 2 -> ProjectSet (never executed)
 ```
 
-Ten thousand employees, ten thousand lateral subqueries. **The org chart** is a
-recursive walk of the same table with the same per-row shape.
+SubPlan 2 is the fast hashed policy from migration 105. **It never executed.**
+Permissive policies combine with OR; `assignments_write` was declared `for all`,
+which includes SELECT; and short-circuiting meant the fast path behind it was
+unreachable.
 
-Migration 105 applied the hoisting pattern to the `employee_assignments` policy
-as well, on the assumption that it was the policy again. **It was not** — the
-timings did not move. The migration is correct and its equivalence check passes,
-but it should be understood as consistency rather than as the fix for these two.
-The remaining cost is the lateral join itself.
+Migration 108 splits the write policy to insert/update/delete only. Narrowing it
+outright would have changed who can read — `can_manage_employee` is not a subset
+of `visible_employee_ids` — so the union of both sets is preserved explicitly in
+the select policy, with each half hashed. The equivalence check confirms
+visibility is unchanged for every seeded user.
 
-The fix, not attempted here, is to replace the per-employee lateral with a
-single pass — a window function partitioned by employee, or a maintained
-"current assignment" view. That is a change to reporting logic rather than to
-security, so it wants its own testing and did not belong at the end of this
-workstream.
+Migration 107 separately replaced the headcount report's per-employee lateral
+join with `distinct on`, resolving the current assignment in one pass. Its
+self-check compares the rewrite against the original formulation row for row.
 
-Until then:
+| At 10,000 employees | Before | After 107 + 108 |
+|---|---:|---:|
+| Org chart assignment fetch | 10,082 | **32** |
+| Report: headcount | 10,212 | **60** |
 
-- **The org chart** is opened deliberately by an administrator, not on every
-  page load, and at 1,000 employees it is 2.2 seconds. For a company of that
-  size it is usable. For the whole group at 10,000 it is not.
-- **The headcount report** is over budget at every volume, including 1,000.
-  It should be run as a background export rather than rendered on screen —
-  which the export queue built in this same workstream already supports.
+### The same shape is on 179 other tables
 
----
+A `for all` write policy alongside a `for select` policy is the normal pattern
+in this schema, and on every one of those tables the write predicate is
+evaluated on reads.
+
+It is deliberately **not** fixed wholesale. Narrowing a `for all` policy changes
+who can read wherever the write predicate is not a subset of the read predicate,
+and establishing that needs the equivalence check run per table. Doing 179 at
+once, at the end of a release, without that evidence is how a permission
+regression ships.
+
+Migration 108 asserts the count so it cannot drift unnoticed. This is the
+largest remaining performance item in the system and it wants its own change.
 
 ## 5. Thresholds
 

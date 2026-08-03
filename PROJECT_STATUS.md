@@ -66,7 +66,7 @@ not.
 | 2 — Scheduled delivery | Done |
 | 3 — Candidate retention | Done |
 | 4 — R-030 browser hydration | Done — 148 checks, 8 roles, real Chromium |
-| 5 — Load testing (R-035) | Done; 14 of 16 within budget, two documented failures |
+| 5 — Load testing (R-035) | Done — 16 of 16 within budget at 10,000 employees |
 | 6 — Staging environment | Database done — project rccitpumkhvmutbfywou, 13/13 checks; Vercel needs a login |
 | 7 — Staging UAT data | Done — 20 accounts across all 20 roles, fiction fenced |
 | 8 — Backup restore drill | **Blocked** — runbook written, drill not performed |
@@ -106,9 +106,8 @@ self-check and an assertion in the security review.
 - Attest the migration replay. Evidence exists and is reproducible; left
   unattested because attesting on somebody's behalf is what the register exists
   to prevent.
-- Load testing passes 14 of 16. The org chart and headcount report are ~1ms per
-  employee from a per-employee lateral join — reporting logic, wanting its own
-  change.
+- 179 tables still have a for-all write policy evaluated on every read. One was
+  fixed with an equivalence check; the rest need the same evidence per table.
 
 **Everybody else, 12 items**
 
