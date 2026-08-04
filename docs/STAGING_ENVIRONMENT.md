@@ -148,6 +148,14 @@ production project inherits production environment variables by default, which
 would point the staging application at production data — the exact failure this
 whole separation exists to prevent.
 
+**Deploy staging with `--prod`, to that separate project.** Cron fires against
+a project's production deployment only, so a staging environment deployed as a
+preview gets no scheduled jobs at all — no accrual, no absence detection, no
+export processing. `vercel deploy --prod` against the staging project is not the
+same thing as deploying to production, and is what staging needs in order to
+rehearse anything involving a scheduled job. See
+[SCHEDULED_JOBS.md](SCHEDULED_JOBS.md).
+
 ---
 
 ## 6. What staging is for, and what it must never do

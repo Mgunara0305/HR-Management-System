@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    { "path": "/api/jobs/leave-accrual", "schedule": "0 1 1 * *" },
+    { "path": "/api/jobs/carry-forward-expiry", "schedule": "10 1 * * *" },
+    { "path": "/api/jobs/detect-absences", "schedule": "30 1 * * *" },
+    { "path": "/api/jobs/finalise-attendance", "schedule": "0 2 * * *" },
+    { "path": "/api/jobs/expire-sanctions", "schedule": "20 2 * * *" },
+    { "path": "/api/jobs/retention-sweep", "schedule": "40 2 * * *" },
+    { "path": "/api/jobs/expire-exports", "schedule": "0 3 * * *" },
+    { "path": "/api/jobs/onboarding-reminders", "schedule": "0 5 * * *" },
+    { "path": "/api/jobs/probation-reminders", "schedule": "10 5 * * *" },
+    { "path": "/api/jobs/certificate-expiry", "schedule": "20 5 * * *" },
+    { "path": "/api/jobs/performance-reminders", "schedule": "30 5 * * *" },
+    { "path": "/api/jobs/safety-reminders", "schedule": "40 5 * * *" },
+    { "path": "/api/jobs/relations-reminders", "schedule": "50 5 * * *" },
+    { "path": "/api/jobs/report-schedules", "schedule": "0 6 * * *" },
+    { "path": "/api/jobs/report-exports", "schedule": "15 6 * * *" }
+  ]
+}

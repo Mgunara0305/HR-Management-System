@@ -337,7 +337,18 @@ setArea(7, "Secrets management");
     // each other. The loose version matched this project's own security
     // documentation, which quotes the pattern while explaining it.
     [/service_role[^\n]{0,40}eyJ[A-Za-z0-9_-]{20,}\./g, "service-role key"],
-    [/postgres(ql)?:\/\/[^\s"']*:[^\s"'@]+@/g, "connection string with password"],
+    // The password segment must not contain a `${...}`. `provision-staging.mjs`
+    // builds the staging URL from variables and writes it to the gitignored
+    // `.env.staging`; the literal text in the repository is `${password}`, and
+    // reporting that as a committed credential is a false positive of exactly
+    // the kind that teaches people to ignore a critical finding.
+    //
+    // Narrow rather than allow-listed by filename: a real key pasted into that
+    // same file must still be caught.
+    [
+      /postgres(ql)?:\/\/[^\s"']*:(?!\$\{)[^\s"'@$]+@/g,
+      "connection string with password",
+    ],
   ];
   const skip = new Set(["node_modules", ".next", ".git", "dist", "build"]);
   // This file defines the patterns, so it contains the literal text
@@ -737,12 +748,14 @@ setArea(18, "Background job and service-role surface");
 if (wantHttp) {
   setArea(19, "Live application probes");
   const APP = "http://localhost:3000";
-  const probe = async (path, expect) => {
+  const probe = async (path, expect, opts = {}) => {
+    const { method = "GET", headers = {} } = opts;
     try {
-      const r = await fetch(APP + path, { redirect: "manual" });
+      const r = await fetch(APP + path, { redirect: "manual", method, headers });
+      const label = `${method} ${path}${headers.authorization ? " (bad bearer)" : ""}`;
       record(
         expect(r.status) ? "pass" : "high",
-        `${path} → ${r.status}`,
+        `${label} → ${r.status}`,
         expect(r.status) ? "" : "unexpected status",
       );
       return r;
@@ -753,7 +766,17 @@ if (wantHttp) {
   };
   await probe("/dashboard", (s) => s === 307 || s === 302);
   await probe("/employees", (s) => s === 307 || s === 302);
-  await probe("/api/jobs/report-exports", (s) => s === 401 || s === 405);
+  // 401 only. This used to accept `401 || s === 405`, and 405 was what it got:
+  // the route exported POST alone, so an unauthenticated GET was rejected for
+  // the wrong reason and the probe read that as "secured". Vercel Cron calls
+  // with GET, so the endpoint the scheduler actually reaches was never the one
+  // under test. Both verbs must now refuse on the merits.
+  await probe("/api/jobs/report-exports", (s) => s === 401);
+  await probe("/api/jobs/report-exports", (s) => s === 401, { method: "POST" });
+  // A Bearer token that is not the secret must not be waved through.
+  await probe("/api/jobs/report-exports", (s) => s === 401, {
+    headers: { authorization: "Bearer not-the-secret" },
+  });
 
   const r = await fetch(APP + "/login").catch(() => null);
   if (r) {

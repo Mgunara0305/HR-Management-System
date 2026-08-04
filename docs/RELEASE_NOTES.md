@@ -45,15 +45,28 @@ is never a pass, and the verdict is one row.
 
 ## Defects found and fixed
 
-Eleven, of which eight were pre-existing and would have reached production.
+Twelve, of which nine were pre-existing and would have reached production.
 
 ### The scheduled jobs could never run
 
-Two independent faults, either sufficient alone. `/api/jobs/*` was not a public
-path, so the proxy answered every scheduler POST with a redirect — which cron
-treats as success. And seven job functions were not executable by
-`service_role`, because `revoke all ... from public` removes the grant from
-every role including the worker.
+**Five** independent faults, each sufficient alone. Three were found while
+wiring the endpoint and two more while preparing the first deployment.
+
+`/api/jobs/*` was not a public path, so the proxy answered every scheduler POST
+with a redirect — which cron treats as success. Seven job functions were not
+executable by `service_role`, because `revoke all ... from public` removes the
+grant from every role including the worker.
+
+Then, at deployment: **there was no `vercel.json`**, so nothing was scheduled at
+all; the route exported **`POST` only** while Vercel Cron issues a **GET**; and
+the secret was read from `x-cron-secret` while Vercel sends
+`Authorization: Bearer`. Any one of those three leaves the same outcome as the
+first two — no job ever runs.
+
+The shape repeated every time: the jobs work when called the way the tests call
+them, and the scheduler cannot call them that way. The checks now assert the
+platform's contract instead. Full account in
+[SCHEDULED_JOBS.md](SCHEDULED_JOBS.md).
 
 Onboarding, probation, performance, safety and relations reminders, certificate
 expiry, sanction expiry and the report schedules **had never run**. Every pgTAP

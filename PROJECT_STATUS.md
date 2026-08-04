@@ -34,7 +34,8 @@ up.
 | Roles / permissions | 20 roles, 114 permissions, 666 grants |
 | pgTAP | 709 assertions across 30 suites |
 | Unit tests | 124 |
-| Live harnesses | 11, 389 checks over HTTP, plus 148 browser hydration checks |
+| Live harnesses | 11, 399 checks over HTTP, plus 148 browser hydration checks |
+| Dependencies | 0 advisories at any severity |
 
 Nine development phases, then a payroll commissioning apparatus, then this
 release-candidate workstream.
@@ -81,13 +82,14 @@ not.
 
 ## What was found
 
-Eleven defects during the release-candidate work, eight of them pre-existing
+Twelve defects during the release-candidate work, nine of them pre-existing
 and all of them would have reached production. Full account in
 [RELEASE_NOTES.md](docs/RELEASE_NOTES.md); the two that matter most:
 
-**No scheduled job in this system could ever have run** — two independent
-faults, and every test suite passed throughout because they all called the
-functions as the owner rather than as the worker.
+**No scheduled job in this system could ever have run** — five independent
+faults, each sufficient alone, and every test suite passed throughout because
+they all called the functions as the owner, over the project's own calling
+convention rather than the platform's.
 
 **Twenty-nine `SECURITY DEFINER` functions were callable with the public
 browser key**, including payroll calculation and salary changes.
@@ -131,6 +133,7 @@ Several cannot begin until a staging project and production credentials exist.
 | [UAT_SCRIPTS.md](docs/UAT_SCRIPTS.md) | Acceptance testing |
 | [PAYROLL_COMMISSIONING_CHECKLIST.md](docs/PAYROLL_COMMISSIONING_CHECKLIST.md) | Why payroll is blocked |
 | [STAGING_COMMISSIONING_GUIDE.md](docs/STAGING_COMMISSIONING_GUIDE.md) | Standing up staging |
+| [SCHEDULED_JOBS.md](docs/SCHEDULED_JOBS.md) | The fifteen crons, and why none of them ran |
 | [SUPPORT_AND_ESCALATION.md](docs/SUPPORT_AND_ESCALATION.md) | Who is called at 03:00 |
 
 ---

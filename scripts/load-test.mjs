@@ -382,7 +382,7 @@ function percentile(sorted, p) {
   return sorted[i];
 }
 
-async function measure(volume) {
+async function measure() {
   // A real user, so every policy applies. Measuring as the owner would be
   // measuring a query nobody runs.
   const { rows: users } = await client.query(
@@ -561,7 +561,7 @@ try {
     const all = [];
     for (const volume of [1000, 5000, 10000]) {
       await generate(volume);
-      all.push(await measure(volume));
+      all.push(await measure());
     }
     const out = new URL("../docs/load-test-results.json", import.meta.url);
     writeFileSync(out, JSON.stringify(all, null, 2));

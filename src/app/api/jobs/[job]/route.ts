@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
+
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getAdminSupabase } from "@/lib/database/admin";
@@ -9,11 +11,19 @@ import {
 
 /**
  * Scheduled-job endpoint (Vercel Cron or any scheduler).
- * POST /api/jobs/<job> with header `x-cron-secret: $CRON_SECRET`.
+ *
+ *   GET  /api/jobs/<job>  with `Authorization: Bearer $CRON_SECRET`  (Vercel Cron)
+ *   POST /api/jobs/<job>  with `x-cron-secret: $CRON_SECRET`         (anything else)
  *
  * Every run is recorded in job_runs with an idempotency key per logical
  * period; the underlying SQL functions are themselves idempotent, so retries
- * never duplicate accruals, absences, or notifications.
+ * never duplicate accruals, absences, or notifications. Vercel documents cron
+ * delivery as best-effort — it may skip a run or deliver one twice — so that
+ * ledger is load-bearing rather than belt and braces.
+ *
+ * Vercel does not retry a failed invocation, and it does not follow redirects:
+ * a 3xx is treated as a completed job. That is why `/api/jobs/` is in the proxy
+ * allow-list; without it every run would "succeed" having done nothing.
  */
 
 const JOBS = {
@@ -159,12 +169,62 @@ const JOBS = {
   },
 } as const;
 
+/**
+ * Constant-time compare, so a wrong secret takes the same time as a right one
+ * whatever the shared prefix. `timingSafeEqual` throws on a length mismatch —
+ * which is itself a disclosure — so the lengths are checked first and the
+ * result folded in rather than returned early.
+ */
+function secretMatches(offered: string | null, expected: string): boolean {
+  if (!offered) return false;
+  const a = Buffer.from(offered);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/**
+ * Two callers, two conventions, and neither is optional.
+ *
+ * Vercel Cron issues a **GET** and sends the secret as `Authorization: Bearer
+ * <CRON_SECRET>` — that is the platform's contract and it cannot be configured.
+ * This endpoint accepted only POST with `x-cron-secret`, so every scheduled
+ * invocation would have been answered 405 and no job would ever have run.
+ *
+ * That is the same failure as the proxy redirect and the missing service_role
+ * grants, arriving by a third route: the jobs work perfectly when called the
+ * way the tests call them, and the scheduler cannot call them that way.
+ * `x-cron-secret` stays for the harnesses and for any external scheduler.
+ */
+function authorise(request: NextRequest): boolean {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return false;
+
+  const bearer = request.headers.get("authorization");
+  if (bearer?.startsWith("Bearer ") && secretMatches(bearer.slice(7), secret)) {
+    return true;
+  }
+  return secretMatches(request.headers.get("x-cron-secret"), secret);
+}
+
+export async function GET(
+  request: NextRequest,
+  context: { params: Promise<{ job: string }> },
+) {
+  return runJob(request, context);
+}
+
 export async function POST(
   request: NextRequest,
   context: { params: Promise<{ job: string }> },
 ) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("x-cron-secret") !== secret) {
+  return runJob(request, context);
+}
+
+async function runJob(
+  request: NextRequest,
+  context: { params: Promise<{ job: string }> },
+) {
+  if (!authorise(request)) {
     return NextResponse.json({ error: "unauthorised" }, { status: 401 });
   }
 

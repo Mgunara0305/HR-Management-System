@@ -103,6 +103,20 @@ async function runWorker(job = "report-exports") {
   return { status: r.status, json: await r.json() };
 }
 
+/**
+ * The scheduler's own calling convention: GET with a Bearer token. Vercel Cron
+ * cannot be configured to do anything else, so this is the shape that has to
+ * work — the POST form above is what the tests and any external scheduler use.
+ */
+async function runWorkerAsCron(job = "report-exports", secret = CRON) {
+  const r = await fetch(`${APP}/api/jobs/${job}`, {
+    method: "GET",
+    headers: { authorization: `Bearer ${secret}` },
+    redirect: "manual",
+  });
+  return { status: r.status, json: r.status === 200 ? await r.json() : null };
+}
+
 /** Text out of a Flate-compressed PDF content stream. */
 function pdfText(buffer) {
   const out = [];
@@ -490,8 +504,19 @@ check("an employee without reports.read gets no export content",
   !/nobody else can see this list/i.test(employeeExports.html) &&
     !/headcount/i.test(employeeExports.html),
   `status ${employeeExports.status}`);
+// Asked of a different page, and of the href rather than any mention.
+//
+// This used to search the `/reports/exports` response for the string
+// "/reports/exports" — the page's own address, which Next puts in the router
+// payload whether or not a link exists. It was asserting that a page does not
+// know its own URL, and it passed only for as long as the dev server happened
+// not to emit it. Measured on the employee: no `href="/reports/exports"` on
+// either page, and no mention at all on the dashboard.
+const employeeDash = await getPage("/dashboard", employee);
 check("and the exports link is absent from their navigation",
-  !/\/reports\/exports/.test(employeeExports.html));
+  !/href="\/reports\/exports"/.test(employeeDash.html) &&
+    !/\/reports\/exports/.test(employeeDash.html),
+  `status ${employeeDash.status}`);
 
 const printPage = await getPage(
   `/reports/headcount/print?p_company=${company.id}`, adminUser);
@@ -510,6 +535,92 @@ check("the printable view is not readable signed out",
 const employeePrint = await getPage(`/reports/headcount/print`, employee);
 check("an employee without reports.read cannot print the report",
   employeePrint.status !== 200, `status ${employeePrint.status}`);
+
+// ---------------------------------------------------------------------------
+// The scheduler's contract
+// ---------------------------------------------------------------------------
+//
+// Everything above calls the worker the way the tests call it. Vercel Cron does
+// not: it issues a GET carrying `Authorization: Bearer $CRON_SECRET`, and that
+// is not configurable. The endpoint exported POST only, so every scheduled run
+// would have been answered 405 — and because Vercel does not retry and treats
+// any 3xx as a completed job, nothing would have surfaced as a failure.
+//
+// These check the shape the platform will actually send.
+console.log("\n# Scheduled-job endpoint, as the scheduler calls it");
+
+const cronGet = await runWorkerAsCron("expire-exports");
+check("GET with a Bearer secret is accepted", cronGet.status === 200,
+  `status ${cronGet.status}`);
+check("and it returns a job result rather than a redirect",
+  cronGet.json !== null && cronGet.json.ok !== false,
+  JSON.stringify(cronGet.json));
+
+const cronBadSecret = await runWorkerAsCron("expire-exports", "not-the-secret");
+check("GET with a wrong Bearer secret is refused",
+  cronBadSecret.status === 401, `status ${cronBadSecret.status}`);
+
+const cronNoAuth = await fetch(`${APP}/api/jobs/expire-exports`, {
+  redirect: "manual",
+});
+check("GET with no credentials is refused",
+  cronNoAuth.status === 401, `status ${cronNoAuth.status}`);
+// A 3xx here is the failure mode that hid the original bug: the scheduler
+// records a redirect as a finished job and moves on.
+check("and it is refused outright rather than redirected",
+  cronNoAuth.status < 300 || cronNoAuth.status >= 400,
+  `status ${cronNoAuth.status}`);
+
+const cronUnknownJob = await runWorkerAsCron("no-such-job");
+check("an unknown job name is a 404", cronUnknownJob.status === 404,
+  `status ${cronUnknownJob.status}`);
+
+// Every path declared to the platform must resolve to a job the route knows.
+// A typo here is silent: Vercel runs the cron, gets a 404, and reports success.
+//
+// Compared against the source rather than by calling the endpoints. The first
+// version of this check called all fifteen with a valid secret to see which
+// returned 404 — which does not test routing, it runs the jobs. It accrued
+// July's leave for 51 employees against the development database and broke
+// five assertions in the accrual suite, which is how it was noticed.
+//
+// A probe that has to mutate production data to answer a question about
+// configuration is asking the question in the wrong place.
+const cronConfig = JSON.parse(
+  readFileSync(new URL("../vercel.json", import.meta.url), "utf8"),
+);
+const declared = cronConfig.crons.map((c) => c.path.replace("/api/jobs/", ""));
+
+const routeSrc = readFileSync(
+  new URL("../src/app/api/jobs/[job]/route.ts", import.meta.url),
+  "utf8",
+);
+const jobsBlock = routeSrc.slice(
+  routeSrc.indexOf("const JOBS = {"),
+  routeSrc.indexOf("} as const;"),
+);
+const known = [...jobsBlock.matchAll(/^\s{2}"([a-z-]+)":\s*\{/gm)].map((m) => m[1]);
+
+check("the route's job table was found", known.length > 0, `${known.length} jobs`);
+
+const unroutable = declared.filter((j) => !known.includes(j));
+check(`all ${declared.length} scheduled paths resolve to a known job`,
+  unroutable.length === 0, unroutable.join(", "));
+
+// The other direction. A job with no schedule is a job that never runs, which
+// is the failure this whole section exists to catch.
+const unscheduled = known.filter((j) => !declared.includes(j));
+check(`all ${known.length} jobs have a schedule`,
+  unscheduled.length === 0, unscheduled.join(", "));
+
+// Hobby accounts reject a sub-daily expression at deploy time, so this would
+// fail the whole deployment rather than just the job.
+const subDaily = cronConfig.crons.filter((c) => {
+  const [minute, hour] = c.schedule.split(" ");
+  return /[*/]/.test(minute) || /[*/]/.test(hour);
+});
+check("no schedule runs more than once a day",
+  subDaily.length === 0, subDaily.map((c) => c.schedule).join(", "));
 
 // ---------------------------------------------------------------------------
 console.log(`\n# ${passed} passed, ${failed} failed`);
