@@ -214,6 +214,47 @@ invite action writes: `profiles`, `user_roles` and optionally
 The three above are group-wide because all three are administrative. Ordinary
 staff accounts should be scoped.
 
+### Known issue: the vercel.app hostname is intermittently unreachable
+
+`ihrms-staging.vercel.app` resolves to a rotating pool of Vercel edge addresses,
+and **some members of that pool accept no TCP connection** — from Harare or from
+the machine this was built on. It is not the code, the deployment or the
+configuration, and the deployment reports Ready throughout.
+
+Measured, four attempts each:
+
+| Address | |
+|---|---|
+| `64.29.17.67`, `216.198.79.67` | hang at connect |
+| `64.29.17.3`, `216.198.79.3` | hang at connect |
+| `64.29.17.131`, `216.198.79.131` | **200, 4/4** |
+| `64.29.17.195`, `216.198.79.195` | **200, 4/4** |
+
+Pinned to a live address the alias serves the current build in about a second,
+which is what proves the application is fine and only the name is dark.
+
+Three things were tried and did not help. A second alias (`ihrms-uat`) drew the
+same dead address, and manually-created aliases sit behind Vercel's SSO anyway,
+so they are useless as a public URL. Renaming the project to
+`ensign-hr-staging` drew the dead address too — every new `vercel.app` hostname
+lands in the same pool, so renaming is a lottery rather than a fix. The name was
+put back, because changing it invalidates `NEXT_PUBLIC_APP_URL` and the Supabase
+redirect allow-list for nothing.
+
+**The fix is a custom domain**, and the evidence says it will work: the addresses
+on that path — `66.33.60.66` behind `cname.vercel-dns.com`, and Vercel's apex
+`76.76.21.21` — all connect in under 70ms from the same network that cannot
+reach `.67`. One `CNAME` from `staging.ensignholdings.co.zw` is the whole change.
+It waits on DNS access to that zone.
+
+Until then, a workstation can pin the name locally by adding this to
+`C:\Windows\System32\drivers\etc\hosts` (needs an administrator editor, and
+should be removed once the domain is in place):
+
+```
+216.198.79.131  ihrms-staging.vercel.app
+```
+
 ### It is a public URL
 
 There is no deployment protection on it. The gate is the login page, and the
