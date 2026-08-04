@@ -102,8 +102,12 @@ normal case. Replaced with a guarded insert.
 
 ## 5. Hosting is not provisioned
 
-The Vercel CLI is installed but not authenticated, and logging in to an account
-is a person's action, not tooling's.
+Logging in to an account is a person's action, not tooling's. The repository now
+lives at `github.com/taranditdept-star/ihrms`, which is the account linked to
+Vercel, so the import is available from the dashboard as well as the CLI.
+
+`npm run build` passes locally against Next.js 16, so a build failure on Vercel
+is an environment problem rather than a code one.
 
 Once logged in with `npx vercel login`:
 
@@ -116,7 +120,28 @@ vercel env add CRON_SECRET                    preview
 vercel deploy
 ```
 
-Values come from `.env.staging`.
+Values come from `.env.staging`. Note that `STAGING_DATABASE_URL` is **not** in
+that list — it is read by the provisioning and verification scripts, never by
+the application, and putting a direct database URL into a web host's environment
+gives it a reach it has no use for.
+
+**Two steps have to happen after the first deploy, because neither can be done
+before the URL exists.**
+
+**`NEXT_PUBLIC_APP_URL`.** It falls back to `http://localhost:3000`
+(`src/lib/env.ts:10`). Left at the default, every absolute link the application
+generates — password resets, invitations, notification links — points at the
+recipient's own machine. Set it to the deployment URL and redeploy; the value is
+baked in at build time, so setting it without rebuilding changes nothing.
+
+The other three public variables have correct fallbacks — the application name,
+`Africa/Harare` and `USD` — and can be left unset.
+
+**The Supabase Auth redirect allow-list.** In the staging project, add the
+deployment URL as the Site URL and to Redirect URLs. Until that is done, sign-in
+completes and then bounces, because GoTrue refuses to redirect to an unlisted
+origin. This is configured per project, so the development project's entries do
+not carry across.
 
 **Keep staging on its own Vercel project.** A preview deployment of the
 production project inherits production environment variables by default, which

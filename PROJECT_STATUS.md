@@ -28,7 +28,7 @@ up.
 
 | | |
 |---|---|
-| Migrations | 106, replaying into an empty database with zero drift across nine inventories |
+| Migrations | 110, replaying into an empty database with zero drift across nine inventories |
 | Tables | 285, all with RLS enabled **and forced** |
 | Policies | 556 |
 | Roles / permissions | 20 roles, 114 permissions, 666 grants |
@@ -106,7 +106,9 @@ self-check and an assertion in the security review.
 - Attest the migration replay. Evidence exists and is reproducible; left
   unattested because attesting on somebody's behalf is what the register exists
   to prevent.
-- Nothing. No for-all write policy is evaluated on a read anywhere in public.
+
+No code work remains. Every `for all` write policy is off the read path, and
+all sixteen load-tested operations are within budget at 10,000 employees.
 
 **Everybody else, 12 items**
 

@@ -234,6 +234,11 @@ here — do not adjust them to make a run pass.
   serialisation and the network are all on top.
 
 The `load_tested_at_target_volume` gate in the go-live register stays
-**not evidenced** on the strength of this. Two operations fail their declared
-budget, and a load test whose failures are waved through is not evidence of
-anything.
+**not evidenced** on the strength of this — not because anything now fails, but
+because of the four gaps above. All sixteen operations are within their declared
+budgets at 10,000 employees; a single-threaded read-only measurement against
+generated data is still not the same thing as knowing the system holds up.
+
+(An earlier version of this section said two operations were over budget. That
+was true when it was written and stopped being true with migrations 107 and 108,
+recorded in §4.)
