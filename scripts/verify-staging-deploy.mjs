@@ -16,8 +16,15 @@
  */
 import { readFileSync } from "node:fs";
 
-const APP = "https://ihrms-staging.vercel.app";
+// Defaults to the stable alias. Overridable because Vercel hands each hostname
+// a pair of edge IPs and some of them have been unreachable — when the alias is
+// dark, the per-deployment URL usually is not, and it is worth being able to
+// prove the application is fine while the name is not.
+//
+//   node scripts/verify-staging-deploy.mjs https://ihrms-staging-xxxx.vercel.app
+const APP = (process.argv[2] ?? "https://ihrms-staging.vercel.app").replace(/\/$/, "");
 const STAGING_REF = "rccitpumkhvmutbfywou";
+console.log(`# target ${APP}\n`);
 
 const readEnv = (file) => {
   try {
@@ -52,6 +59,16 @@ console.log("# Reachability");
 
 const root = await fetch(APP, { redirect: "manual" });
 check("the deployment answers", root.status < 500, `status ${root.status}`);
+
+// Vercel Deployment Protection guards per-deployment URLs but not the
+// production alias, and it answers every path with a 302 to vercel.com/sso-api.
+// Worth naming explicitly: `fetch` follows redirects by default, so without
+// this the checks below land on Vercel's sign-in page and score it — a 200 with
+// the word "Dashboard" on it passes a naive content assertion while the
+// application has not been reached at all.
+const protection = (root.headers.get("location") ?? "").includes("vercel.com/sso-api");
+check("it is not behind Vercel deployment protection", !protection,
+  protection ? "302 to vercel.com/sso-api — use the production alias" : "");
 
 const login = await fetch(`${APP}/login`);
 const loginHtml = login.status === 200 ? await login.text() : "";
@@ -133,10 +150,14 @@ if (!url || !anon || !password) {
       cookie = parts.join("; ");
     }
 
-    const authed = await fetch(`${APP}/dashboard`, { headers: { cookie } });
+    // `redirect: "manual"`, so an interception cannot be mistaken for the app.
+    const authed = await fetch(`${APP}/dashboard`, {
+      headers: { cookie },
+      redirect: "manual",
+    });
     const html = authed.status === 200 ? await authed.text() : "";
     check("and reach the dashboard on the deployment", authed.status === 200,
-      `status ${authed.status}`);
+      `status ${authed.status} ${authed.headers.get("location") ?? ""}`);
     check("which renders application content rather than an error",
       /Welcome|Dashboard/i.test(html) && !/Application error/i.test(html));
 
