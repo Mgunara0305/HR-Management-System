@@ -90,6 +90,22 @@ check(
   anonAudit.status === 307 && anonAudit.location.includes("/login"),
 );
 
+// The reveal toggle. Cheap to assert and easy to lose: swapping PasswordInput
+// back to a plain <Input type="password"> is a one-line change that nothing
+// else would notice. `type="button"` is asserted too, because a button with no
+// type inside a form submits it — the field would still reveal, and every click
+// would fire a sign-in with a half-typed password.
+const loginPage = await get("/login");
+// The whole opening tag, so both attributes are asserted of the same element
+// rather than of the page.
+const toggleTag = loginPage.html.match(/<button[^>]*aria-label="Show password"[^>]*>/);
+check("the login password field has a reveal toggle", !!toggleTag);
+check(
+  "and the toggle cannot submit the form",
+  !!toggleTag && toggleTag[0].includes('type="button"'),
+  toggleTag?.[0]?.slice(0, 80),
+);
+
 // ---------------------------------------------------------------------------
 console.log("# Super admin (group access)");
 

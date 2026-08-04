@@ -12,9 +12,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldErrors, FormError } from "@/components/forms/form-message";
+import { PasswordInput } from "@/components/forms/password-input";
 
 export function SetPasswordForm({
   title,
@@ -41,10 +41,9 @@ export function SetPasswordForm({
           <FormError message={failure?.message} />
           <div className="grid gap-2">
             <Label htmlFor="password">New password</Label>
-            <Input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="new-password"
               required
               minLength={10}
@@ -57,10 +56,9 @@ export function SetPasswordForm({
           </div>
           <div className="grid gap-2">
             <Label htmlFor="confirmPassword">Confirm password</Label>
-            <Input
+            <PasswordInput
               id="confirmPassword"
               name="confirmPassword"
-              type="password"
               autoComplete="new-password"
               required
               aria-invalid={Boolean(failure?.fieldErrors?.confirmPassword)}
