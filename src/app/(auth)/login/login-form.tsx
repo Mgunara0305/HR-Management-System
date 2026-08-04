@@ -19,6 +19,7 @@ import {
   FieldErrors,
   FormError,
 } from "@/components/forms/form-message";
+import { PasswordInput } from "@/components/forms/password-input";
 
 export function LoginForm({ urlError }: { urlError?: string }) {
   const [state, formAction, pending] = useActionState<
@@ -69,10 +70,9 @@ export function LoginForm({ urlError }: { urlError?: string }) {
                 Forgot password?
               </Link>
             </div>
-            <Input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="current-password"
               required
               aria-invalid={Boolean(failure?.fieldErrors?.password)}
