@@ -104,11 +104,24 @@ check(
   ["ACACIA", "BAOBAB", "MOPANI"].every((c) => adminCompanies.html.includes(c)),
 );
 
+// Counts rows in the audit table rather than looking for one named entry.
+//
+// This used to assert the page contained `branch.created`, from a UI test run
+// months ago. The page shows fifty rows and that entry now has fifty-seven
+// newer ones ahead of it, so it sits on page two and the check failed — the
+// application was fine, the fixture had simply aged out. Worse, the paired
+// negative check below then passed for the wrong reason: an employee does not
+// see `branch.created` on page one either.
+const auditRowCount = (html) => {
+  const body = html.match(/<tbody[\s\S]*?<\/tbody>/i);
+  return body ? (body[0].match(/<tr/gi) ?? []).length : 0;
+};
+
 const adminAudit = await get("/admin/audit", admin.session);
 check(
   "admin audit page lists recorded actions",
-  adminAudit.status === 200 && adminAudit.html.includes("branch.created"),
-  "expected branch.created entry from UI test",
+  adminAudit.status === 200 && auditRowCount(adminAudit.html) > 0,
+  `status ${adminAudit.status}, ${auditRowCount(adminAudit.html)} rows`,
 );
 
 // ---------------------------------------------------------------------------
@@ -169,7 +182,8 @@ check(
 const empAudit = await get("/admin/audit", emp.session);
 check(
   "employee direct URL to /admin/audit shows no audit entries",
-  !empAudit.html.includes("branch.created"),
+  auditRowCount(empAudit.html) === 0,
+  `${auditRowCount(empAudit.html)} rows visible`,
 );
 
 // ---------------------------------------------------------------------------
