@@ -100,61 +100,98 @@ normal case. Replaced with a guarded insert.
 
 ---
 
-## 5. Hosting is not provisioned
+## 5. Hosting
 
-Logging in to an account is a person's action, not tooling's. The repository now
-lives at `github.com/taranditdept-star/ihrms`, which is the account linked to
-Vercel, so the import is available from the dashboard as well as the CLI.
-
-`npm run build` passes locally against Next.js 16, so a build failure on Vercel
-is an environment problem rather than a code one.
-
-Once logged in with `npx vercel login`:
+**Deployed and verified.** `https://ihrms-staging.vercel.app`
 
 ```bash
-vercel link              # a NEW project, not a branch of production
-vercel env add NEXT_PUBLIC_SUPABASE_URL       preview
-vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY  preview
-vercel env add SUPABASE_SERVICE_ROLE_KEY      preview
-vercel env add CRON_SECRET                    preview
-vercel deploy
+node scripts/verify-staging-deploy.mjs
 ```
 
-Values come from `.env.staging`. Note that `STAGING_DATABASE_URL` is **not** in
-that list — it is read by the provisioning and verification scripts, never by
-the application, and putting a direct database URL into a web host's environment
-gives it a reach it has no use for.
+Fourteen checks against the deployed instance: it answers, an unauthenticated
+dashboard redirects, a UAT account signs in and reaches a rendered dashboard,
+the job endpoint refuses unauthenticated callers with a `401` rather than a
+redirect, and — the one that matters most — it is reading the staging project
+and not development.
 
-**Two steps have to happen after the first deploy, because neither can be done
-before the URL exists.**
+| | |
+|---|---|
+| Vercel project | `ihrms-staging`, scope `tarands-projects` |
+| Repository | `github.com/taranditdept-star/ihrms` |
+| Supabase | `rccitpumkhvmutbfywou` (staging) |
+| Crons | 15 registered |
 
-**`NEXT_PUBLIC_APP_URL`.** It falls back to `http://localhost:3000`
-(`src/lib/env.ts:10`). Left at the default, every absolute link the application
-generates — password resets, invitations, notification links — points at the
-recipient's own machine. Set it to the deployment URL and redeploy; the value is
-baked in at build time, so setting it without rebuilding changes nothing.
+### Which database it reads, asserted rather than assumed
 
-The other three public variables have correct fallbacks — the application name,
-`Africa/Harare` and `USD` — and can be left unset.
+A staging application quietly reading production is the single failure this
+whole separation exists to prevent, so the harness proves it two ways.
 
-**The Supabase Auth redirect allow-list.** In the staging project, add the
-deployment URL as the Site URL and to Redirect URLs. Until that is done, sign-in
-completes and then bounces, because GoTrue refuses to redirect to an unlisted
-origin. This is configured per project, so the development project's entries do
-not carry across.
+The decisive one is the session cookie. `@supabase/ssr` names it
+`sb-<project-ref>-auth-token`, so an instance configured for a different project
+looks for a differently-named cookie, finds nothing and redirects to login. The
+deployment accepted a cookie named for the staging ref and rendered a dashboard,
+which it could only do reading staging.
+
+The second covers the browser. `NEXT_PUBLIC_*` reaches the client only on routes
+that use it, and exactly one component here creates a browser Supabase client —
+`attendance/absence-forms.tsx`. Everything else talks to the database from the
+server. So the login page's bundles name no project at all, and the scan has to
+be done on `/attendance`: 18 chunks, staging ref present, development ref
+absent. Scanning the login page for a project ref can only ever fail, which is
+worth knowing before someone writes that check again.
+
+### How it was set up
+
+```bash
+vercel link --project ihrms-staging          # a NEW project, not a branch
+vercel env add NEXT_PUBLIC_SUPABASE_URL       production
+vercel env add NEXT_PUBLIC_SUPABASE_ANON_KEY  production
+vercel env add SUPABASE_SERVICE_ROLE_KEY      production
+vercel env add CRON_SECRET                    production
+vercel deploy --prod
+```
+
+**Production, not Preview**, and that is deliberate. Cron fires against a
+project's production deployment only, so a staging environment deployed as a
+preview gets no scheduled jobs at all — no accrual, no absence detection, no
+export processing. `--prod` against the *staging* project is not the same thing
+as deploying to production. See [SCHEDULED_JOBS.md](SCHEDULED_JOBS.md).
 
 **Keep staging on its own Vercel project.** A preview deployment of the
 production project inherits production environment variables by default, which
-would point the staging application at production data — the exact failure this
-whole separation exists to prevent.
+would point the staging application at production data.
 
-**Deploy staging with `--prod`, to that separate project.** Cron fires against
-a project's production deployment only, so a staging environment deployed as a
-preview gets no scheduled jobs at all — no accrual, no absence detection, no
-export processing. `vercel deploy --prod` against the staging project is not the
-same thing as deploying to production, and is what staging needs in order to
-rehearse anything involving a scheduled job. See
-[SCHEDULED_JOBS.md](SCHEDULED_JOBS.md).
+Values come from `.env.staging`. `STAGING_DATABASE_URL` is deliberately **not**
+among them — it is read by the provisioning and verification scripts, never by
+the application, and putting a direct database URL into a web host's environment
+gives it a reach it has no use for.
+
+### The two that could only be done after the URL existed
+
+**`NEXT_PUBLIC_APP_URL`** falls back to `http://localhost:3000`
+(`src/lib/env.ts:10`). Left at the default, every absolute link the application
+generates — password resets, invitations, notification links — points at the
+recipient's own machine. Set to the deployment URL and **redeployed**, because
+the value is baked in at build time and setting it alone changes nothing.
+
+The other three public variables have correct fallbacks — the application name,
+`Africa/Harare` and `USD` — and are left unset.
+
+**The Supabase Auth redirect allow-list** was `http://localhost:3000` with an
+empty allow-list; sign-in would have completed and bounced, because GoTrue
+refuses to redirect to an unlisted origin. Site URL is now the deployment and
+the allow-list carries `/**` and `/auth/callback`. Configured per project, so
+the development project's entries do not carry across — and development's were
+left alone.
+
+### It is a public URL
+
+There is no deployment protection on it. The gate is the login page, and the
+data behind it is fictional: `load-uat-data.mjs` rotates every seeded password
+to a generated value written to the git-ignored `.env.staging.uat`, so the
+documented development password does not work here. That is adequate for
+fictional UAT data and would not be adequate for real employee records —
+password protection or SSO should go on before anything real is loaded.
 
 ---
 

@@ -68,7 +68,7 @@ not.
 | 3 — Candidate retention | Done |
 | 4 — R-030 browser hydration | Done — 148 checks, 8 roles, real Chromium |
 | 5 — Load testing (R-035) | Done — 16 of 16 within budget at 10,000 employees |
-| 6 — Staging environment | Database done — project rccitpumkhvmutbfywou, 13/13 checks; Vercel needs a login |
+| 6 — Staging environment | **Done** — deployed at ihrms-staging.vercel.app, 13/13 database and 14/14 deployment checks, 15 crons registered |
 | 7 — Staging UAT data | Done — 20 accounts across all 20 roles, fiction fenced |
 | 8 — Backup restore drill | **Blocked** — runbook written, drill not performed |
 | 9 — Monitoring | **Blocked** — signals specified, nothing configured |
