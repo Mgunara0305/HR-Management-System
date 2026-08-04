@@ -23,12 +23,21 @@ export interface AccessContext {
 export const getAccessContext = cache(async (): Promise<AccessContext> => {
   const supabase = await getServerSupabase();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
+  // `getClaims()` rather than `getUser()`, and the difference is 305ms versus
+  // 0.9ms on this project — a network round trip to the Auth server against a
+  // local signature check. It is not a weaker check: this project uses
+  // asymmetric signing keys, so the JWT is verified cryptographically against
+  // the published JWKS. `getSession()` would be the unsafe option, because it
+  // trusts the cookie without verifying anything; that is not what this is.
+  //
+  // It ran on every navigation. `cache()` deduplicates within one request, not
+  // across them, so each move between modules paid for it again.
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub;
+  if (claimsError || !userId) {
     throw new AppError("UNAUTHENTICATED", "You must sign in to continue.");
   }
+  const user = { id: userId };
 
   const [{ data: profile }, { data: perms }, { data: companies }] =
     await Promise.all([

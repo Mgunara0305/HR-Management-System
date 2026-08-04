@@ -1,0 +1,114 @@
+{
+  "Dashboard": {
+    "path": "/dashboard",
+    "status": 200,
+    "ttfb": 670.5049999999997,
+    "total": 2175.6355999999996,
+    "kb": 280.9423828125
+  },
+  "Employee directory": {
+    "path": "/employees",
+    "status": 200,
+    "ttfb": 550.3256000000001,
+    "total": 1108.6190000000024,
+    "kb": 176.5517578125
+  },
+  "Employee profile": {
+    "path": "/employees/33333333-3333-3333-3333-000000000001",
+    "status": 200,
+    "ttfb": 585.3056999999972,
+    "total": 972.6745999999985,
+    "kb": 104.068359375
+  },
+  "Leave": {
+    "path": "/leave",
+    "status": 200,
+    "ttfb": 526.7428,
+    "total": 535.0154000000039,
+    "kb": 77.6083984375
+  },
+  "Leave calendar": {
+    "path": "/leave/calendar",
+    "status": 200,
+    "ttfb": 549.1780999999974,
+    "total": 827.8695999999982,
+    "kb": 98.55078125
+  },
+  "Attendance": {
+    "path": "/attendance",
+    "status": 200,
+    "ttfb": 538.3644000000058,
+    "total": 545.9161000000022,
+    "kb": 78.021484375
+  },
+  "Approvals": {
+    "path": "/approvals",
+    "status": 200,
+    "ttfb": 730.411500000002,
+    "total": 747.934500000003,
+    "kb": 83.0751953125
+  },
+  "Payroll": {
+    "path": "/payroll",
+    "status": 200,
+    "ttfb": 690.0065000000031,
+    "total": 758.7479999999996,
+    "kb": 94.0888671875
+  },
+  "Performance": {
+    "path": "/performance",
+    "status": 200,
+    "ttfb": 531.6252000000095,
+    "total": 804.8043000000034,
+    "kb": 105.3203125
+  },
+  "Recruitment": {
+    "path": "/recruitment",
+    "status": 200,
+    "ttfb": 532.1526999999915,
+    "total": 811.8196999999927,
+    "kb": 112.0859375
+  },
+  "Reports": {
+    "path": "/reports",
+    "status": 200,
+    "ttfb": 536.9170000000013,
+    "total": 557.1085000000021,
+    "kb": 213.970703125
+  },
+  "AI assistant": {
+    "path": "/assistant",
+    "status": 200,
+    "ttfb": 524.4017000000022,
+    "total": 535.5357999999978,
+    "kb": 93.9765625
+  },
+  "Notifications": {
+    "path": "/notifications",
+    "status": 200,
+    "ttfb": 511.03489999999874,
+    "total": 539.0213999999978,
+    "kb": 289.1748046875
+  },
+  "Settings": {
+    "path": "/settings",
+    "status": 200,
+    "ttfb": 514.8466000000044,
+    "total": 523.463499999998,
+    "kb": 101.8916015625
+  },
+  "Users and access": {
+    "path": "/admin/users",
+    "status": 200,
+    "ttfb": 556.1635000000097,
+    "total": 585.4888999999966,
+    "kb": 166.4814453125
+  },
+  "Org chart": {
+    "path": "/employees/org-chart",
+    "status": 200,
+    "ttfb": 575.9709000000003,
+    "total": 882.642200000002,
+    "kb": 114.49609375
+  }
+}
