@@ -123,6 +123,7 @@ export function StatusBadge({
   status,
   label,
   tone: toneOverride,
+  variant = "soft",
   className,
 }: {
   /** The raw value, e.g. `in_progress`. */
@@ -131,6 +132,18 @@ export function StatusBadge({
   label?: string;
   /** Override the tone where a domain disagrees with the default mapping. */
   tone?: StatusTone;
+  /**
+   * `soft` is a pale surface with coloured ink — the default, and the right
+   * choice in a dense table where a column of solid pills would shout.
+   *
+   * `filled` is the solid pill from the v2 reference. Use it where a status is
+   * the point of the row rather than one column among nine: an approvals
+   * queue, a recent-applications list.
+   *
+   * White on the status colour, which is why the ink steps are dark enough to
+   * carry it — that was checked, not assumed.
+   */
+  variant?: "soft" | "filled";
   className?: string;
 }) {
   const key = status.toLowerCase().replaceAll(" ", "_");
@@ -144,7 +157,11 @@ export function StatusBadge({
         "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap",
         className,
       )}
-      style={{ background: surface, color: ink }}
+      style={
+        variant === "filled"
+          ? { background: ink, color: "#fff" }
+          : { background: surface, color: ink }
+      }
     >
       {/* Decorative: the word beside it already carries the meaning. */}
       <Icon className="size-3.5 shrink-0" aria-hidden />

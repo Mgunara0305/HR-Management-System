@@ -26,6 +26,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import { DashboardCharts } from "@/components/charts/dashboard-charts";
+import { CHART, type ChartHue } from "@/lib/charts/palette";
 import { getAccessContext } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
@@ -383,6 +384,7 @@ function StatCard({
   icon: Icon,
   href,
   metric,
+  tone = "blue",
 }: {
   title: string;
   value: number | string | null;
@@ -390,19 +392,38 @@ function StatCard({
   href: string;
   /** Catalogue code. The tile links to its own definition below the fold. */
   metric?: string;
+  /**
+   * Which group this card belongs to. Direction v2 carries that in a solid
+   * icon tile rather than in a tinted section background.
+   *
+   * Drawn from the validated chart hues rather than a second set of colours —
+   * one vocabulary across the application, so teal means workforce whether it
+   * is a tile or a bar in a chart.
+   *
+   * Decorative: the heading above the grid already says which group this is,
+   * and the label says what the number counts. Nothing here is conveyed by
+   * colour alone.
+   */
+  tone?: ChartHue;
 }) {
   return (
     <Card className="relative transition-colors hover:border-primary/40">
-      <Link href={href} className="group">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">
-            {title}
-          </CardTitle>
-          <Icon className="size-4 text-muted-foreground" aria-hidden />
-        </CardHeader>
-        <CardContent>
-          <p className="text-3xl font-semibold tabular-nums">{value}</p>
-        </CardContent>
+      <Link href={href} className="group block p-4">
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl"
+            style={{ background: CHART[tone] }}
+          >
+            <Icon className="size-5 text-white" />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-muted-foreground">
+              {title}
+            </p>
+            <p className="mt-0.5 text-3xl font-semibold tabular-nums">{value}</p>
+          </div>
+        </div>
       </Link>
       {metric ? (
         // Anchored rather than hovered. A tooltip would hide the definition
@@ -708,6 +729,7 @@ export default async function DashboardPage() {
                 icon={card.icon}
                 href={card.href}
                 metric={card.metric}
+                tone="blue"
               />
             ))}
           </div>
@@ -725,6 +747,7 @@ export default async function DashboardPage() {
                 icon={card.icon}
                 href={card.href}
                 metric={card.metric}
+                tone="teal"
               />
             ))}
           </div>
@@ -814,6 +837,7 @@ export default async function DashboardPage() {
               icon={card.icon}
               href={card.href}
               metric={card.metric}
+                tone="purple"
             />
           ))}
         </div>

@@ -113,9 +113,12 @@
      text/icon colour with a pale surface. Status is never colour alone —
      StatusBadge always renders an icon and a word too. */
   --status-good: oklch(0.527 0.142 150.1);
-  --status-good-surface: oklch(0.962 0.033 150.1);
-  --status-warn: oklch(0.578 0.146 66.6);
-  --status-warn-surface: oklch(0.966 0.041 80);
+  --status-good-surface: oklch(0.977 0.026 150.1);
+  /* 0.556, not 0.578. White on the lighter step measured 4.48:1 against the
+     4.5 needed for small text, and the filled pill is text-xs. Darkening the
+     ink also helps the soft variant, where it is the text colour. */
+  --status-warn: oklch(0.556 0.146 66.6);
+  --status-warn-surface: oklch(0.980 0.030 80);
   --status-critical: oklch(0.55 0.222 12.4);
   --status-critical-surface: oklch(0.962 0.031 12.4);
   --status-info: oklch(0.546 0.223 262.9);
