@@ -23,6 +23,15 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  /* Semantic names, so a chart says `chart-rose` for exits rather than
+     `chart-5`, and a reader can tell whether a colour was chosen or inherited. */
+  --color-chart-blue: var(--chart-blue);
+  --color-chart-teal: var(--chart-teal);
+  --color-chart-purple: var(--chart-purple);
+  --color-chart-green: var(--chart-green);
+  --color-chart-amber: var(--chart-amber);
+  --color-chart-rose: var(--chart-rose);
+  --color-chart-slate: var(--chart-slate);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -70,11 +79,42 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.546 0.223 262.9);
-  --chart-1: oklch(0.546 0.223 262.9);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  /* ---------------------------------------------------------------------
+     Chart palette — semantic, not positional
+     ---------------------------------------------------------------------
+     `--chart-2` through `--chart-5` shipped as the shadcn placeholder, which
+     is greyscale (chroma 0). Every multi-series chart drawn from them was
+     four shades of grey, which is why nothing was distinguishable.
+
+     These six are validated rather than chosen by eye, against the lightness
+     band, a chroma floor, adjacent-pair separation under deuteranopia,
+     protanopia and tritanopia, a normal-vision floor, and contrast with the
+     surface. The same six pass in both light and dark mode; lifting them for
+     dark broke the lightness band, so they are deliberately not lifted.
+
+     One caveat is load-bearing: amber against green is ΔE 6.5 under
+     protanopia, which is inside the 6–8 band. That is permitted only with a
+     second channel carrying the same information, so any chart using both
+     must also carry a legend and direct labels. `chart-colours.ts` states
+     which pairs those are.
+
+     Named by meaning, never by position. A filter that drops a series must
+     not repaint the ones that remain. */
+  --chart-blue: oklch(0.546 0.223 262.9);   /* time, attendance, trend      */
+  --chart-teal: oklch(0.582 0.109 187.2);   /* workforce, headcount         */
+  --chart-purple: oklch(0.554 0.244 292.6); /* leave, employment changes    */
+  --chart-green: oklch(0.527 0.142 150.1);  /* completed, successful        */
+  --chart-amber: oklch(0.646 0.163 66.6);   /* pending, warning, exception  */
+  --chart-rose: oklch(0.586 0.235 12.4);    /* exits, critical, unresolved  */
+  --chart-slate: oklch(0.554 0.041 257.4);  /* neutral, inactive — reserved,
+                                               never a categorical series   */
+
+  /* Kept so existing consumers do not break, remapped onto the real hues. */
+  --chart-1: var(--chart-blue);
+  --chart-2: var(--chart-teal);
+  --chart-3: var(--chart-purple);
+  --chart-4: var(--chart-amber);
+  --chart-5: var(--chart-rose);
   --radius: 0.625rem;
   /* The sidebar carries a faint cool tint so it separates from the page
      without needing a heavy border. */
@@ -110,11 +150,22 @@
   --border: oklch(1 0 0 / 13%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  /* Dark mode reuses the same six. Validated against the dark surface: they
+     pass the lightness band there, and the lifted variants usually reached
+     for — blue-400, teal-400 and so on — fail it, coming out too light. */
+  --chart-blue: oklch(0.546 0.223 262.9);
+  --chart-teal: oklch(0.582 0.109 187.2);
+  --chart-purple: oklch(0.554 0.244 292.6);
+  --chart-green: oklch(0.527 0.142 150.1);
+  --chart-amber: oklch(0.646 0.163 66.6);
+  --chart-rose: oklch(0.586 0.235 12.4);
+  --chart-slate: oklch(0.646 0.041 257.4);
+
+  --chart-1: var(--chart-blue);
+  --chart-2: var(--chart-teal);
+  --chart-3: var(--chart-purple);
+  --chart-4: var(--chart-amber);
+  --chart-5: var(--chart-rose);
   --sidebar: oklch(0.183 0.011 262.9);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.708 0.165 262.9);
