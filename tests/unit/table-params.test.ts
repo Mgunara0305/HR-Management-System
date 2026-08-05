@@ -120,3 +120,52 @@ describe("nextSortFor", () => {
     expect(nextSortFor("surname", p)).toEqual({ sort: "surname", dir: "desc" });
   });
 });
+
+describe("paramPrefix", () => {
+  it("reads only its own namespaced parameters", () => {
+    const sp = { page: "5", pend_page: "2", pend_sort: "raised", sort: "surname" };
+    const pend = parseTableParams(sp, {
+      prefix: "pend",
+      sortable: ["raised"],
+    });
+    expect(pend.page).toBe(2);
+    expect(pend.sort).toBe("raised");
+  });
+
+  it("leaves an unprefixed table reading the bare names", () => {
+    const sp = { page: "5", pend_page: "2" };
+    expect(parseTableParams(sp).page).toBe(5);
+  });
+
+  it("ignores a sibling's sort even when the column name is shared", () => {
+    // Both tables have a "raised" column. Sorting one must not sort the other.
+    const sp = { pend_sort: "raised" };
+    expect(parseTableParams(sp, { sortable: ["raised"] }).sort).toBeNull();
+  });
+
+  it("writes namespaced parameters and preserves the sibling's", () => {
+    const href = buildTableHref(
+      "/approvals",
+      { page: "3", pend_page: "2" },
+      { sort: "raised", dir: "desc" },
+      "pend",
+    );
+    expect(href).toContain("pend_sort=raised");
+    expect(href).toContain("pend_dir=desc");
+    // The other table stays exactly where it was.
+    expect(href).toContain("page=3");
+  });
+
+  it("resets only its own page, not the sibling's", () => {
+    // This is the bug the prefix exists to prevent: filtering one table
+    // silently rewinding the other to page one.
+    const href = buildTableHref(
+      "/approvals",
+      { page: "3", pend_page: "7" },
+      { q: "moyo" },
+      "pend",
+    );
+    expect(href).not.toContain("pend_page=");
+    expect(href).toContain("page=3");
+  });
+});

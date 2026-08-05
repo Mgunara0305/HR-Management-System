@@ -39,32 +39,55 @@ const first = (v: string | string[] | undefined): string | undefined =>
  *   rather than trusted — the value reaches a database `order by`, so it is
  *   validated against a whitelist here and never passed through.
  */
+/**
+ * Namespaces the parameter names, so two tables can share one route.
+ *
+ * Without this, a page with an approvals table and a history table has both
+ * reading `?page` — sorting one reorders the other and paging one resets the
+ * other. `prefix: "hist"` gives `hist_page`, `hist_sort` and so on.
+ *
+ * An empty prefix keeps the bare names, so single-table pages are unaffected.
+ */
+export const paramName = (prefix: string | undefined, key: string): string =>
+  prefix ? `${prefix}_${key}` : key;
+
 export function parseTableParams(
   searchParams: RawSearchParams | undefined,
-  options: { sortable?: readonly string[]; defaultSort?: string; pageSize?: number } = {},
+  options: {
+    sortable?: readonly string[];
+    defaultSort?: string;
+    pageSize?: number;
+    prefix?: string;
+  } = {},
 ): TableParams {
   const sp = searchParams ?? {};
-  const { sortable = [], defaultSort = null, pageSize: fallbackSize } = options;
+  const {
+    sortable = [],
+    defaultSort = null,
+    pageSize: fallbackSize,
+    prefix,
+  } = options;
+  const k = (key: string) => first(sp[paramName(prefix, key)]);
 
-  const pageRaw = Number.parseInt(first(sp.page) ?? "", 10);
+  const pageRaw = Number.parseInt(k("page") ?? "", 10);
   const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
 
-  const sizeRaw = Number.parseInt(first(sp.size) ?? "", 10);
+  const sizeRaw = Number.parseInt(k("size") ?? "", 10);
   const pageSize =
     Number.isFinite(sizeRaw) && sizeRaw > 0
       ? Math.min(sizeRaw, MAX_PAGE_SIZE)
       : (fallbackSize ?? DEFAULT_PAGE_SIZE);
 
-  const requested = first(sp.sort)?.trim() || null;
+  const requested = k("sort")?.trim() || null;
   const sort =
     requested && sortable.includes(requested) ? requested : defaultSort;
 
-  const direction: SortDirection = first(sp.dir) === "desc" ? "desc" : "asc";
+  const direction: SortDirection = k("dir") === "desc" ? "desc" : "asc";
 
   return {
     page,
     pageSize,
-    query: (first(sp.q) ?? "").trim().slice(0, 200),
+    query: (k("q") ?? "").trim().slice(0, 200),
     sort,
     direction,
   };
@@ -116,6 +139,7 @@ export function buildTableHref(
   pathname: string,
   current: RawSearchParams | undefined,
   changes: Partial<Record<"page" | "size" | "q" | "sort" | "dir", string | number | null>>,
+  prefix?: string,
 ): string {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(current ?? {})) {
@@ -123,10 +147,13 @@ export function buildTableHref(
     if (value !== undefined && value !== "") sp.set(k, value);
   }
   for (const [k, v] of Object.entries(changes)) {
-    if (v === null || v === "") sp.delete(k);
-    else sp.set(k, String(v));
+    const name = paramName(prefix, k);
+    if (v === null || v === "") sp.delete(name);
+    else sp.set(name, String(v));
   }
-  if (!("page" in changes)) sp.delete("page");
+  // Only this table's page resets. A sibling table on the same route keeps
+  // its position — filtering one should not silently rewind the other.
+  if (!("page" in changes)) sp.delete(paramName(prefix, "page"));
 
   const qs = sp.toString();
   return qs ? `${pathname}?${qs}` : pathname;

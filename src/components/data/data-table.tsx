@@ -63,6 +63,7 @@ export function DataTable<T>({
   emptyDescription = "No records match the current filters.",
   emptyAction,
   rowHref,
+  paramPrefix,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -78,6 +79,8 @@ export function DataTable<T>({
   emptyDescription?: string;
   emptyAction?: ReactNode;
   rowHref?: (row: T) => string;
+  /** Namespaces this table's search parameters, so two tables can share a route. */
+  paramPrefix?: string;
 }) {
   const info = pageInfo(params, total);
 
@@ -121,6 +124,7 @@ export function DataTable<T>({
                       params={params}
                       searchParams={searchParams}
                       pathname={pathname}
+                      prefix={paramPrefix}
                     />
                   ) : (
                     c.header
@@ -190,6 +194,7 @@ export function DataTable<T>({
         info={info}
         searchParams={searchParams}
         pathname={pathname}
+        prefix={paramPrefix}
       />
     </div>
   );
@@ -201,12 +206,14 @@ function SortLink({
   params,
   searchParams,
   pathname,
+  prefix,
 }: {
   column: string;
   label: ReactNode;
   params: TableParams;
   searchParams: RawSearchParams | undefined;
   pathname: string;
+  prefix?: string;
 }) {
   const next = nextSortFor(column, params);
   const isActive = params.sort === column;
@@ -218,7 +225,7 @@ function SortLink({
 
   return (
     <Link
-      href={buildTableHref(pathname, searchParams, { sort: next.sort, dir: next.dir })}
+      href={buildTableHref(pathname, searchParams, { sort: next.sort, dir: next.dir }, prefix)}
       className="inline-flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
       // The header text alone would read as "Surname"; this says what the link
       // does, which is what a screen-reader user needs before activating it.
@@ -237,10 +244,12 @@ function Pagination({
   info,
   searchParams,
   pathname,
+  prefix,
 }: {
   info: ReturnType<typeof pageInfo>;
   searchParams: RawSearchParams | undefined;
   pathname: string;
+  prefix?: string;
 }) {
   if (info.totalPages <= 1) {
     return (
@@ -259,12 +268,12 @@ function Pagination({
       </p>
       <div className="flex gap-2">
         <PageLink
-          href={buildTableHref(pathname, searchParams, { page: info.page - 1 })}
+          href={buildTableHref(pathname, searchParams, { page: info.page - 1 }, prefix)}
           disabled={!info.hasPrevious}
           label="Previous"
         />
         <PageLink
-          href={buildTableHref(pathname, searchParams, { page: info.page + 1 })}
+          href={buildTableHref(pathname, searchParams, { page: info.page + 1 }, prefix)}
           disabled={!info.hasNext}
           label="Next"
         />
