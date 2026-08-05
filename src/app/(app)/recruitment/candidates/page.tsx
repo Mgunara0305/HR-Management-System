@@ -9,15 +9,8 @@ import { getServerSupabase } from "@/lib/database/server";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
+import { DataTable } from "@/components/data/data-table";
 import {
   CANDIDATE_SOURCE_OPTIONS,
   candidateName,
@@ -26,7 +19,6 @@ import {
   formatQuantity,
   humanise,
   formatScore,
-  plural,
 } from "../format";
 import {
   CandidateDetailDialog,
@@ -263,125 +255,134 @@ export default async function CandidatesPage({
           }
         />
       ) : (
-        <>
-          <p className="mb-2 text-sm text-muted-foreground">
-            {plural(candidateRows.length, "candidate")}
-            {search ? " matching your search" : ""}.
-          </p>
-
-          {/* Desktop table */}
-          <div className="hidden overflow-x-auto rounded-lg border md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Candidate</TableHead>
-                  <TableHead>Contact</TableHead>
-                  <TableHead>Source</TableHead>
-                  <TableHead>Current role</TableHead>
-                  <TableHead className="text-right">Experience</TableHead>
-                  <TableHead className="text-right">Applications</TableHead>
-                  <TableHead>Consent</TableHead>
-                  <TableHead>Retention</TableHead>
-                  <TableHead className="w-20 text-right">Detail</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {candidateRows.map((candidate) => {
-                  const view = toView(candidate);
-                  return (
-                    <TableRow key={candidate.id}>
-                      <TableCell className="font-medium">
-                        {view.name}
-                        <span className="block font-mono text-xs text-muted-foreground">
-                          {candidate.reference ?? "—"}
-                        </span>
-                        <span className="mt-1 flex flex-wrap gap-1">
-                          {candidate.do_not_hire ? (
-                            <Badge variant="destructive">Do not hire</Badge>
-                          ) : null}
-                          {candidate.is_internal ? (
-                            <Badge variant="secondary">Internal</Badge>
-                          ) : null}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {candidate.email ?? "—"}
-                        <span className="block text-xs">
-                          {candidate.phone ?? "—"}
-                        </span>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {view.sourceLabel}
-                      </TableCell>
-                      <TableCell>
-                        {candidate.current_job_title ?? "—"}
-                        <span className="block text-xs text-muted-foreground">
-                          {candidate.current_employer ?? "—"}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-right whitespace-nowrap tabular-nums">
-                        {view.experienceLabel}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {view.applications.length}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {view.consentLabel}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {view.retentionLabel}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <CandidateDetailDialog
-                          candidate={view}
-                          vacancies={vacancyOptions}
-                          canManage={canManage}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Mobile cards */}
-          <div className="grid gap-3 md:hidden">
-            {candidateRows.map((candidate) => {
-              const view = toView(candidate);
-              return (
-                <div key={candidate.id} className="rounded-lg border p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium">{view.name}</span>
-                    {candidate.do_not_hire ? (
+        <DataTable
+          columns={[
+            {
+              key: "candidate",
+              header: "Candidate",
+              hideLabelInCard: true,
+              cell: (c) => (
+                <div className="font-medium">
+                  {toView(c).name}
+                  <span className="block font-mono text-xs font-normal text-muted-foreground">
+                    {c.reference ?? "—"}
+                  </span>
+                  <span className="mt-1 flex flex-wrap gap-1">
+                    {c.do_not_hire ? (
                       <Badge variant="destructive">Do not hire</Badge>
-                    ) : (
-                      <Badge variant="outline">{view.sourceLabel}</Badge>
-                    )}
-                  </div>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {candidate.current_job_title ?? "No current role"}
-                    {candidate.current_employer
-                      ? ` · ${candidate.current_employer}`
-                      : ""}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {candidate.reference ?? "No reference"} ·{" "}
-                    {plural(view.applications.length, "application")} ·{" "}
-                    {view.retentionLabel}
-                  </p>
-                  <div className="mt-3">
-                    <CandidateDetailDialog
-                      candidate={view}
-                      vacancies={vacancyOptions}
-                      canManage={canManage}
-                    />
-                  </div>
+                    ) : null}
+                    {c.is_internal ? (
+                      <Badge variant="secondary">Internal</Badge>
+                    ) : null}
+                  </span>
                 </div>
-              );
-            })}
-          </div>
-        </>
+              ),
+            },
+            {
+              key: "contact",
+              header: "Contact",
+              hideOnMobile: true,
+              cell: (c) => (
+                <div className="text-muted-foreground">
+                  {c.email ?? "—"}
+                  <span className="block text-xs">{c.phone ?? "—"}</span>
+                </div>
+              ),
+            },
+            {
+              key: "source",
+              header: "Source",
+              cell: (c) => (
+                <span className="whitespace-nowrap">{toView(c).sourceLabel}</span>
+              ),
+            },
+            {
+              key: "role",
+              header: "Current role",
+              cell: (c) => (
+                <div>
+                  {c.current_job_title ?? "—"}
+                  <span className="block text-xs text-muted-foreground">
+                    {c.current_employer ?? "—"}
+                  </span>
+                </div>
+              ),
+            },
+            {
+              key: "experience",
+              header: "Experience",
+              align: "right",
+              hideOnMobile: true,
+              cell: (c) => (
+                <span className="whitespace-nowrap tabular-nums">
+                  {toView(c).experienceLabel}
+                </span>
+              ),
+            },
+            {
+              key: "applications",
+              header: "Applications",
+              align: "right",
+              cell: (c) => (
+                <span className="tabular-nums">{toView(c).applications.length}</span>
+              ),
+            },
+            {
+              key: "consent",
+              header: "Consent",
+              hideOnMobile: true,
+              cell: (c) => (
+                <span className="whitespace-nowrap text-muted-foreground">
+                  {toView(c).consentLabel}
+                </span>
+              ),
+            },
+            {
+              key: "retention",
+              header: "Retention",
+              cell: (c) => (
+                <span className="whitespace-nowrap text-muted-foreground">
+                  {toView(c).retentionLabel}
+                </span>
+              ),
+            },
+            {
+              // Row actions were the untested part of the Column API. They
+              // work, with one caveat: the card layout must not label the
+              // column, or every card grows a stray "Detail" heading beside
+              // its button.
+              key: "detail",
+              header: "Detail",
+              align: "right",
+              hideLabelInCard: true,
+              cell: (c) => (
+                <CandidateDetailDialog
+                  candidate={toView(c)}
+                  vacancies={vacancyOptions}
+                  canManage={canManage}
+                />
+              ),
+            },
+          ]}
+          rows={candidateRows}
+          rowKey={(c) => c.id}
+          // This page loads every candidate for the company in one query and
+          // has never paginated. Passing the row count as both the total and
+          // the page size keeps that behaviour exactly: DataTable renders the
+          // count and no pager. Worth revisiting once a company has enough
+          // candidates for it to matter.
+          params={{
+            page: 1,
+            pageSize: Math.max(candidateRows.length, 1),
+            query: search ?? "",
+            sort: null,
+            direction: "asc",
+          }}
+          searchParams={params}
+          pathname="/recruitment/candidates"
+          total={candidateRows.length}
+          caption="Candidates in this company"
+        />
       )}
     </div>
   );
