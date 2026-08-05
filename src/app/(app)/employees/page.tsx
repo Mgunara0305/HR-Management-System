@@ -10,29 +10,35 @@ import {
   employeeDisplayName,
   fetchEmployeeDirectory,
 } from "@/domains/employees/queries";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { DataTable, type Column } from "@/components/data/data-table";
+import { FilterBar, FilterSelect } from "@/components/data/filter-bar";
+import { parseTableParams } from "@/lib/table-params";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 
 export const metadata: Metadata = { title: "Employees" };
 
-const STATUS_BADGES: Record<string, "default" | "secondary" | "destructive"> = {
-  active: "default",
-  probation: "secondary",
-  on_leave: "secondary",
-  suspended: "destructive",
-  notice: "secondary",
-  terminated: "secondary",
-};
+/** Sort keys the directory query accepts. Whitelisted before reaching SQL. */
+const SORTABLE = ["name", "number", "hired"] as const;
+
+const EMPLOYMENT_TYPES = [
+  "permanent",
+  "fixed_term",
+  "contract",
+  "temporary",
+  "intern",
+  "consultant",
+];
+const EMPLOYMENT_STATUSES = [
+  "active",
+  "probation",
+  "on_leave",
+  "suspended",
+  "notice",
+];
+
+const titleCase = (v: string) => v.replaceAll("_", " ");
 
 export default async function EmployeesPage({
   searchParams,
@@ -54,8 +60,14 @@ export default async function EmployeesPage({
     );
   }
 
-  const page = Math.max(1, Number(params.page) || 1);
   const showArchived = params.archived === "1";
+  // Parsing is shared now, so the sort column is whitelisted and the page size
+  // capped in one place rather than per page.
+  const table = parseTableParams(params, {
+    sortable: SORTABLE,
+    defaultSort: "name",
+  });
+  const page = table.page;
 
   const [{ rows, total, pageSize }, { data: departments }] = await Promise.all([
     fetchEmployeeDirectory({
@@ -67,7 +79,7 @@ export default async function EmployeesPage({
       recordStatus: showArchived ? "archived" : "active",
       contractExpiringDays: params.expiring ? Number(params.expiring) : undefined,
       page,
-      sort: (params.sort as "name" | "number" | "hired") || "name",
+      sort: (table.sort ?? "name") as "name" | "number" | "hired",
     }),
     supabase
       .from("departments")
@@ -77,7 +89,73 @@ export default async function EmployeesPage({
       .order("name"),
   ]);
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  // KNOWN LIMITATION: a hand-typed `?page=9999` shows the empty state rather
+  // than the last real page. `pageInfo` clamps what is *displayed*, which is
+  // not the same as clamping the offset the query asks for.
+  //
+  // Two attempts at a server-side redirect here did not fire, and the reason
+  // is not yet understood — `fetchEmployeeDirectory` also reports `total: 0`
+  // for an out-of-range range, so the obvious guard has nothing to test
+  // against. Left unfixed and visible rather than shipped as code that looks
+  // like a fix and is not. The behaviour is unchanged from before this
+  // migration; it is reachable only by editing the URL.
+
+  type Row = (typeof rows)[number];
+
+  // Column definitions rather than JSX twice over. The old page wrote the
+  // desktop table and the mobile cards separately, so a column added to one
+  // was routinely missing from the other.
+  const columns: Column<Row>[] = [
+    {
+      key: "number",
+      header: "Number",
+      sortable: true,
+      cell: (e) => (
+        <span className="font-mono text-xs">{e.employee_number}</span>
+      ),
+    },
+    {
+      key: "name",
+      header: "Name",
+      sortable: true,
+      cell: (e) => (
+        <Link
+          href={`/employees/${e.id}`}
+          className="font-medium hover:underline"
+        >
+          {employeeDisplayName(e)}
+        </Link>
+      ),
+    },
+    { key: "job", header: "Job title", cell: (e) => e.assignment?.job_title ?? "—" },
+    { key: "dept", header: "Department", cell: (e) => e.departmentName ?? "—" },
+    {
+      key: "manager",
+      header: "Manager",
+      hideOnMobile: true,
+      cell: (e) => (
+        <span className="text-muted-foreground">{e.managerName ?? "—"}</span>
+      ),
+    },
+    {
+      key: "type",
+      header: "Type",
+      hideOnMobile: true,
+      cell: (e) => (
+        <span className="text-muted-foreground">
+          {titleCase(e.employment_type)}
+        </span>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      // Was a grey outline badge; now carries tone, icon and word, so a
+      // suspended employee is visible without reading every row.
+      cell: (e) => <StatusBadge status={e.employment_status} />,
+    },
+  ];
+
   const qs = (overrides: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
     for (const [k, v] of Object.entries({ ...params, ...overrides })) {
@@ -103,55 +181,35 @@ export default async function EmployeesPage({
         ) : null}
       </PageHeader>
 
-      {/* Server-side filters via plain GET form */}
-      <form className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5" method="get">
-        <Input
-          name="q"
-          placeholder="Search name, number, email…"
-          defaultValue={params.q ?? ""}
-          aria-label="Search employees"
-        />
-        <select
+      {/* Search debounces and the selects navigate on change. The previous
+          version needed an explicit Filter button, so choosing a department
+          appeared to do nothing until you found it. */}
+      <FilterBar
+        className="mb-4"
+        placeholder="Search name, number, email…"
+      >
+        <FilterSelect
           name="department"
-          defaultValue={params.department ?? ""}
-          aria-label="Department"
-          className="border-input h-9 rounded-md border bg-transparent px-3 text-sm shadow-xs"
-        >
-          <option value="">All departments</option>
-          {(departments ?? []).map((d) => (
-            <option key={d.id} value={d.id}>{d.name}</option>
-          ))}
-        </select>
-        <select
+          label="Department"
+          allLabel="All departments"
+          value={params.department ?? ""}
+          options={(departments ?? []).map((d) => ({ value: d.id, label: d.name }))}
+        />
+        <FilterSelect
           name="type"
-          defaultValue={params.type ?? ""}
-          aria-label="Employment type"
-          className="border-input h-9 rounded-md border bg-transparent px-3 text-sm shadow-xs"
-        >
-          <option value="">All types</option>
-          {["permanent","fixed_term","contract","temporary","intern","consultant"].map((t) => (
-            <option key={t} value={t}>{t.replaceAll("_", " ")}</option>
-          ))}
-        </select>
-        <select
+          label="Employment type"
+          allLabel="All types"
+          value={params.type ?? ""}
+          options={EMPLOYMENT_TYPES.map((t) => ({ value: t, label: titleCase(t) }))}
+        />
+        <FilterSelect
           name="status"
-          defaultValue={params.status ?? ""}
-          aria-label="Employment status"
-          className="border-input h-9 rounded-md border bg-transparent px-3 text-sm shadow-xs"
-        >
-          <option value="">All statuses</option>
-          {["active","probation","on_leave","suspended","notice"].map((s) => (
-            <option key={s} value={s}>{s.replaceAll("_", " ")}</option>
-          ))}
-        </select>
-        <div className="flex gap-2">
-          <Button type="submit" variant="secondary" className="flex-1">Filter</Button>
-          {Object.keys(params).some((k) => params[k]) ? (
-            <Button asChild variant="ghost"><Link href="/employees">Clear</Link></Button>
-          ) : null}
-        </div>
-        {showArchived ? <input type="hidden" name="archived" value="1" /> : null}
-      </form>
+          label="Employment status"
+          allLabel="All statuses"
+          value={params.status ?? ""}
+          options={EMPLOYMENT_STATUSES.map((t) => ({ value: t, label: titleCase(t) }))}
+        />
+      </FilterBar>
 
       <div className="mb-4 flex items-center gap-3 text-sm">
         <Link
@@ -173,96 +231,25 @@ export default async function EmployeesPage({
         </span>
       </div>
 
-      {rows.length === 0 ? (
-        <EmptyState
-          title="No employees found"
-          description={
-            params.q || params.department || params.type || params.status
-              ? "No employees match the current filters."
-              : canManage
-                ? "Add the first employee with the New employee wizard."
-                : "No employee records are visible to your account."
-          }
-        />
-      ) : (
-        <>
-          {/* Desktop table */}
-          <div className="hidden overflow-x-auto rounded-lg border md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>
-                    <Link href={`/employees${qs({ sort: "number" })}`} className="hover:underline">Number</Link>
-                  </TableHead>
-                  <TableHead>
-                    <Link href={`/employees${qs({ sort: "name" })}`} className="hover:underline">Name</Link>
-                  </TableHead>
-                  <TableHead>Job title</TableHead>
-                  <TableHead>Department</TableHead>
-                  <TableHead>Manager</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((e) => (
-                  <TableRow key={e.id}>
-                    <TableCell className="font-mono text-xs">{e.employee_number}</TableCell>
-                    <TableCell className="font-medium">
-                      <Link href={`/employees/${e.id}`} className="hover:underline">
-                        {employeeDisplayName(e)}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{e.assignment?.job_title ?? "—"}</TableCell>
-                    <TableCell>{e.departmentName ?? "—"}</TableCell>
-                    <TableCell className="text-muted-foreground">{e.managerName ?? "—"}</TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {e.employment_type.replaceAll("_", " ")}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={STATUS_BADGES[e.employment_status] ?? "secondary"}>
-                        {e.employment_status.replaceAll("_", " ")}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Mobile cards */}
-          <div className="grid gap-2 md:hidden">
-            {rows.map((e) => (
-              <Link key={e.id} href={`/employees/${e.id}`} className="rounded-lg border p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-medium">{employeeDisplayName(e)}</p>
-                  <Badge variant={STATUS_BADGES[e.employment_status] ?? "secondary"}>
-                    {e.employment_status.replaceAll("_", " ")}
-                  </Badge>
-                </div>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {e.employee_number} · {e.assignment?.job_title ?? "—"}
-                  {e.departmentName ? ` · ${e.departmentName}` : ""}
-                </p>
-              </Link>
-            ))}
-          </div>
-
-          <div className="mt-4 flex items-center justify-between text-sm">
-            <p className="text-muted-foreground">
-              Page {page} of {totalPages} · {total} total
-            </p>
-            <div className="flex gap-2">
-              <Button asChild variant="outline" size="sm" disabled={page <= 1}>
-                <Link href={`/employees${qs({ page: String(page - 1) })}`}>Previous</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm" disabled={page >= totalPages}>
-                <Link href={`/employees${qs({ page: String(page + 1) })}`}>Next</Link>
-              </Button>
-            </div>
-          </div>
-        </>
-      )}
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowKey={(e) => e.id}
+        params={{ ...table, pageSize }}
+        searchParams={params}
+        pathname="/employees"
+        total={total}
+        caption={`Employees in ${activeCompany.name}`}
+        rowHref={(e) => `/employees/${e.id}`}
+        emptyTitle="No employees found"
+        emptyDescription={
+          params.q || params.department || params.type || params.status
+            ? "No employees match the current filters."
+            : canManage
+              ? "Add the first employee with the New employee wizard."
+              : "No employee records are visible to your account."
+        }
+      />
     </div>
   );
 }

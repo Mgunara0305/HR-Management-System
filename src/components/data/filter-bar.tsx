@@ -129,3 +129,60 @@ export function FilterBar({
     </div>
   );
 }
+
+/**
+ * A dropdown filter that writes straight to the URL.
+ *
+ * No debounce and no submit button: a select changes once, deliberately, so it
+ * navigates on change. The previous pattern here was a GET form needing an
+ * explicit submit, which meant choosing a department did nothing until you
+ * found the button.
+ */
+export function FilterSelect({
+  name,
+  label,
+  value,
+  options,
+  allLabel,
+}: {
+  /** Search parameter to set. */
+  name: string;
+  /** Accessible name; not shown, the placeholder option carries the visible text. */
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  allLabel: string;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <select
+      aria-label={label}
+      value={value}
+      disabled={pending}
+      onChange={(e) => {
+        const next = new URLSearchParams(searchParams.toString());
+        if (e.target.value) next.set(name, e.target.value);
+        else next.delete(name);
+        // Narrowing the filter almost always shortens the result set.
+        next.delete("page");
+        startTransition(() => {
+          router.replace(next.toString() ? `${pathname}?${next}` : pathname, {
+            scroll: false,
+          });
+        });
+      }}
+      className="border-input h-8 min-w-0 rounded-lg border bg-transparent px-2.5 text-sm shadow-xs focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-60"
+    >
+      <option value="">{allLabel}</option>
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  );
+}
