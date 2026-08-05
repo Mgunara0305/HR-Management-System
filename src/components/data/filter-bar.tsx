@@ -1,0 +1,131 @@
+"use client";
+
+import { Search, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+
+/**
+ * Search and filters above a table.
+ *
+ * The only client component in the table stack. Everything else — sorting,
+ * paging, the rows themselves — is server-rendered and driven by links; this
+ * exists because a text input needs to debounce, and because a stale request
+ * must be able to lose to a newer one.
+ *
+ * Typing updates the URL, which re-runs the server component. `useTransition`
+ * keeps the previous rows on screen while that happens, so the table dims
+ * rather than collapsing to a skeleton on every keystroke.
+ */
+export function FilterBar({
+  placeholder = "Search…",
+  children,
+  className,
+}: {
+  placeholder?: string;
+  /** Selects and toggles. Each should push its own parameter on change. */
+  children?: React.ReactNode;
+  className?: string;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [pending, startTransition] = useTransition();
+
+  const urlQuery = searchParams.get("q") ?? "";
+  const [value, setValue] = useState(urlQuery);
+  const [syncedFrom, setSyncedFrom] = useState(urlQuery);
+  const firstRender = useRef(true);
+
+  // Follow the URL when it changes from outside — a cleared filter, the back
+  // button — without fighting the user mid-keystroke.
+  //
+  // Adjusted during render rather than in an effect. Syncing state to a prop
+  // in `useEffect` renders once with the stale value and then again with the
+  // right one, which is both a wasted pass and a visible flicker on a
+  // controlled input.
+  if (urlQuery !== syncedFrom) {
+    setSyncedFrom(urlQuery);
+    setValue(urlQuery);
+  }
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (value === urlQuery) return;
+
+    // 300ms: long enough that a typed word is one request rather than five,
+    // short enough not to feel laggy.
+    const t = setTimeout(() => {
+      const next = new URLSearchParams(searchParams.toString());
+      if (value) next.set("q", value);
+      else next.delete("q");
+      // A new search belongs on page one.
+      next.delete("page");
+      startTransition(() => {
+        router.replace(next.toString() ? `${pathname}?${next}` : pathname, {
+          scroll: false,
+        });
+      });
+    }, 300);
+    return () => clearTimeout(t);
+    // `searchParams` is intentionally excluded: including it restarts the
+    // timer every time the URL settles, which never lets the debounce fire.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, urlQuery, pathname, router]);
+
+  const clearHref = (() => {
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete("q");
+    next.delete("page");
+    return next.toString() ? `${pathname}?${next}` : pathname;
+  })();
+
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-2",
+        // Dimmed while the server catches up — the rows stay readable.
+        pending && "opacity-70 transition-opacity",
+        className,
+      )}
+    >
+      <div className="relative min-w-0 flex-1 sm:max-w-xs">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
+        <Input
+          type="search"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          className="pl-8"
+        />
+      </div>
+
+      {children}
+
+      {urlQuery && (
+        <Link
+          href={clearHref}
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <X className="size-3.5" aria-hidden />
+          Clear
+        </Link>
+      )}
+
+      {/* Announced, not just dimmed. */}
+      <span aria-live="polite" className="sr-only">
+        {pending ? "Updating results" : ""}
+      </span>
+    </div>
+  );
+}
