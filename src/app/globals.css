@@ -58,7 +58,15 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
+  /* Direction v2: the canvas is a light neutral grey and cards stay white.
+     They were both pure white, which is why every panel needed a border to be
+     visible at all. With the canvas dropped a step, a white card reads as
+     raised on its own and the border becomes a refinement rather than the only
+     thing separating content from page.
+
+     A trace of blue rather than pure grey, so it sits with the indigo sidebar
+     instead of looking like a different system. */
+  --background: oklch(0.973 0.005 264);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -131,16 +139,28 @@
   --chart-4: var(--chart-amber);
   --chart-5: var(--chart-rose);
   --radius: 0.625rem;
-  /* The sidebar carries a faint cool tint so it separates from the page
-     without needing a heavy border. */
-  --sidebar: oklch(0.985 0.004 262.9);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.546 0.223 262.9);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.968 0.021 262.9);
-  --sidebar-accent-foreground: oklch(0.492 0.201 262.9);
-  --sidebar-border: oklch(0.928 0.006 262.9);
-  --sidebar-ring: oklch(0.546 0.223 262.9);
+  /* ---------------------------------------------------------------------
+     Sidebar — direction v2: deep indigo, not a pale tint
+     ---------------------------------------------------------------------
+     This inverts. Every token below was tuned for dark text on a near-white
+     surface and has been re-picked for light text on a dark one; none of them
+     survived the change unaltered, which is why the whole block is replaced
+     rather than just `--sidebar`.
+
+     The active item is a translucent white rather than a solid colour, so it
+     reads as "lit" against the navy at any nesting depth and does not need a
+     second token per state.
+
+     The focus ring is deliberately not the brand blue here. Brand blue on
+     indigo is nearly invisible; a light ring is the only thing that shows. */
+  --sidebar: oklch(0.323 0.121 271.8);
+  --sidebar-foreground: oklch(0.955 0.012 271.8);
+  --sidebar-primary: oklch(0.72 0.17 262.9);
+  --sidebar-primary-foreground: oklch(0.22 0.09 271.8);
+  --sidebar-accent: oklch(1 0 0 / 14%);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.92 0.03 271.8);
 }
 
 .dark {

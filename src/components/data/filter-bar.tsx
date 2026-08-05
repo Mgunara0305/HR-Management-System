@@ -3,7 +3,7 @@
 import { Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { Suspense, useEffect, useRef, useState, useTransition } from "react";
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -20,16 +20,54 @@ import { cn } from "@/lib/utils";
  * keeps the previous rows on screen while that happens, so the table dims
  * rather than collapsing to a skeleton on every keystroke.
  */
-export function FilterBar({
-  placeholder = "Search…",
-  children,
-  className,
-}: {
+type FilterBarProps = {
   placeholder?: string;
   /** Selects and toggles. Each should push its own parameter on change. */
   children?: React.ReactNode;
   className?: string;
-}) {
+};
+
+/**
+ * The Suspense boundary is not optional.
+ *
+ * `useSearchParams()` reads nothing during a prerender and the real query on
+ * the client. Without a boundary those two renders disagree and React throws a
+ * hydration mismatch — #418, and only in a production build, because dev
+ * renders this path differently. It cost a bisect to find: the harness
+ * reported it as "some page, some role" until it was taught to log the URL.
+ *
+ * Wrapped here rather than at each call site, so no page has to remember.
+ * Children render inside the boundary too, since `FilterSelect` reads the same
+ * hook.
+ */
+export function FilterBar(props: FilterBarProps) {
+  return (
+    <Suspense fallback={<FilterBarFallback {...props} />}>
+      <FilterBarInner {...props} />
+    </Suspense>
+  );
+}
+
+/** Same shape, no hooks — so the boundary does not shift the layout. */
+function FilterBarFallback({ placeholder = "Search…", className }: FilterBarProps) {
+  return (
+    <div className={cn("flex flex-wrap items-center gap-2", className)}>
+      <div className="relative min-w-0 flex-1 sm:max-w-xs">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
+        <Input type="search" placeholder={placeholder} aria-label={placeholder} className="pl-8" disabled />
+      </div>
+    </div>
+  );
+}
+
+function FilterBarInner({
+  placeholder = "Search…",
+  children,
+  className,
+}: FilterBarProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

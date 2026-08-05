@@ -5,7 +5,10 @@ import {
   ChartCardSkeleton,
   ChartDataTable,
 } from "@/components/charts/chart-card";
-import { CategoryBars, TrendLines } from "@/components/charts/plots";
+import {
+  CategoryBars,
+  TrendLines,
+} from "@/components/charts/plots-client";
 import { CHART, hueOf } from "@/lib/charts/palette";
 import {
   fetchHeadcountByDepartment,

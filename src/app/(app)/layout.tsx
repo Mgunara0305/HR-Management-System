@@ -38,7 +38,7 @@ export default async function AppLayout({
           </div>
           <Link
             href="/dashboard"
-            className="text-xl font-bold tracking-tight text-foreground"
+            className="text-xl font-bold tracking-tight text-sidebar-foreground"
           >
             IHRMS
           </Link>

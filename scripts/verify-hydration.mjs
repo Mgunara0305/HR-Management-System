@@ -148,7 +148,14 @@ try {
     page.on("console", (m) => {
       if (m.type() === "error") consoleErrors.push(m.text());
     });
-    page.on("pageerror", (e) => pageErrors.push(String(e.message ?? e)));
+    // The URL matters more than the message. A bare "#418" says a hydration
+    // mismatch happened somewhere across a dozen navigations for one role,
+    // which is most of a day of bisecting to narrow down.
+    page.on("pageerror", (e) =>
+      pageErrors.push(
+        `${new URL(page.url()).pathname} — ${String(e.message ?? e)}`,
+      ),
+    );
     page.on("requestfailed", (r) => {
       const url = r.url();
       const err = r.failure()?.errorText ?? "";

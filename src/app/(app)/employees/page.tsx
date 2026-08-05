@@ -240,7 +240,6 @@ export default async function EmployeesPage({
         pathname="/employees"
         total={total}
         caption={`Employees in ${activeCompany.name}`}
-        rowHref={(e) => `/employees/${e.id}`}
         emptyTitle="No employees found"
         emptyDescription={
           params.q || params.department || params.type || params.status

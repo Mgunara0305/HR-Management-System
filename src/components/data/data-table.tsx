@@ -78,6 +78,18 @@ export function DataTable<T>({
   emptyTitle?: string;
   emptyDescription?: string;
   emptyAction?: ReactNode;
+  /**
+   * Makes the whole mobile card a link.
+   *
+   * **Must not be set when any column renders a link or a button.** It wraps
+   * the card in an `<a>`, and an anchor inside an anchor is invalid HTML — the
+   * browser's parser splits it, so the DOM never matches what React rendered
+   * and hydration fails with #418. That is exactly what happened on
+   * `/employees`, which set this while its name column was already a link.
+   *
+   * When a column is already a link, leave this off: that column is the
+   * affordance on mobile as well.
+   */
   rowHref?: (row: T) => string;
   /** Namespaces this table's search parameters, so two tables can share a route. */
   paramPrefix?: string;
