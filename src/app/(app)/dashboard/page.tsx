@@ -28,6 +28,7 @@ import type { LucideIcon } from "lucide-react";
 import { DashboardCharts } from "@/components/charts/dashboard-charts";
 import { CHART, decorativeHue, type ChartHue } from "@/lib/charts/palette";
 import { ProfileRail } from "@/components/shell/profile-rail";
+import { QuickActions } from "@/components/shell/quick-actions";
 import { getAccessContext } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
@@ -722,6 +723,11 @@ export default async function DashboardPage() {
               : "No company is assigned to your account yet. Contact your administrator."}
           </p>
         </div>
+
+        {/* Above the metrics: the numbers tell you what happened, these are
+            what you came to do. No query of its own — the permission set is
+            already loaded by the shell. */}
+        <QuickActions permissions={ctx.permissions} />
 
       {timeCards.length > 0 ? (
         <div>
