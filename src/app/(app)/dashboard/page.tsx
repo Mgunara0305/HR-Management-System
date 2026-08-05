@@ -26,7 +26,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import { DashboardCharts } from "@/components/charts/dashboard-charts";
-import { CHART, type ChartHue } from "@/lib/charts/palette";
+import { CHART, decorativeHue, type ChartHue } from "@/lib/charts/palette";
 import { getAccessContext } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
@@ -721,7 +721,7 @@ export default async function DashboardPage() {
             Time &amp; leave today
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {timeCards.map((card) => (
+            {timeCards.map((card, i) => (
               <StatCard
                 key={card.title}
                 title={card.title}
@@ -729,7 +729,7 @@ export default async function DashboardPage() {
                 icon={card.icon}
                 href={card.href}
                 metric={card.metric}
-                tone="blue"
+                tone={decorativeHue(i)}
               />
             ))}
           </div>
@@ -739,7 +739,7 @@ export default async function DashboardPage() {
       {coreHr ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {hrCards.map((card) => (
+            {hrCards.map((card, i) => (
               <StatCard
                 key={card.title}
                 title={card.title}
@@ -747,7 +747,7 @@ export default async function DashboardPage() {
                 icon={card.icon}
                 href={card.href}
                 metric={card.metric}
-                tone="teal"
+                tone={decorativeHue(i)}
               />
             ))}
           </div>
@@ -829,7 +829,7 @@ export default async function DashboardPage() {
 
       {baseCards.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {baseCards.map((card) => (
+          {baseCards.map((card, i) => (
             <StatCard
               key={card.title}
               title={card.title}
@@ -837,7 +837,7 @@ export default async function DashboardPage() {
               icon={card.icon}
               href={card.href}
               metric={card.metric}
-                tone="purple"
+                tone={decorativeHue(i)}
             />
           ))}
         </div>

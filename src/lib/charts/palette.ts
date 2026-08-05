@@ -110,6 +110,26 @@ export const CATEGORICAL: readonly ChartHue[] = [
 
 export const MAX_CATEGORIES = CATEGORICAL.length;
 
+/**
+ * A hue per position, for **decoration only**, cycling when it runs out.
+ *
+ * Deliberately separate from `categorical()`, which throws rather than cycle.
+ * That rule exists because a repeated hue in a chart makes two different things
+ * look like the same thing — a real misreading. A row of dashboard stat tiles
+ * carries no such claim: each card is already labelled, and the colour is
+ * there to make the row scannable rather than to encode anything. Two amber
+ * tiles in a row of eight say nothing false.
+ *
+ * Keyed by position so it is stable — the same card is the same colour on
+ * every render, which is the difference between a design and a lava lamp.
+ *
+ * **Never use this for a data series.** If the colour means something, use
+ * `SERIES` or `categorical()` and accept the six-hue ceiling.
+ */
+export function decorativeHue(index: number): ChartHue {
+  return CATEGORICAL[index % CATEGORICAL.length];
+}
+
 export function categorical(count: number): string[] {
   if (count > MAX_CATEGORIES) {
     throw new Error(

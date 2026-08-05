@@ -7,6 +7,7 @@ import {
   NEEDS_SECOND_CHANNEL,
   SERIES,
   categorical,
+  decorativeHue,
   needsSecondChannel,
 } from "@/lib/charts/palette";
 
@@ -74,5 +75,29 @@ describe("chart palette", () => {
       expect(pair).toHaveLength(2);
       expect(pair[0]).not.toBe(pair[1]);
     }
+  });
+});
+
+describe("decorativeHue", () => {
+  it("is stable for a position, so a card keeps its colour", () => {
+    expect(decorativeHue(0)).toBe(decorativeHue(0));
+    expect(decorativeHue(3)).toBe(decorativeHue(3));
+  });
+
+  it("varies across a row rather than repeating immediately", () => {
+    const row = [0, 1, 2, 3].map(decorativeHue);
+    expect(new Set(row).size).toBe(4);
+  });
+
+  it("cycles instead of throwing, unlike categorical()", () => {
+    // The opposite rule to categorical() on purpose. A repeated hue in a chart
+    // makes two things look alike; a repeated tile in a labelled row of eight
+    // claims nothing.
+    expect(() => decorativeHue(99)).not.toThrow();
+    expect(decorativeHue(MAX_CATEGORIES)).toBe(decorativeHue(0));
+  });
+
+  it("never hands out slate, which reads as no-data", () => {
+    for (let i = 0; i < 20; i++) expect(decorativeHue(i)).not.toBe("slate");
   });
 });
