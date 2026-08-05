@@ -5,6 +5,7 @@ import { CalendarDays } from "lucide-react";
 import { getAccessContext } from "@/lib/permissions";
 import { getServerSupabase } from "@/lib/database/server";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -28,7 +29,6 @@ import { LeaveRequestRowActions } from "./request-actions";
 import {
   formatDate,
   formatDays,
-  LEAVE_STATUS_BADGES,
   LEAVE_STATUS_LABELS,
   humanise,
 } from "./leave-format";
@@ -318,11 +318,13 @@ export default async function MyLeavePage() {
                           : `${formatDays(Number(r.total_chargeable))} d`}
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant={LEAVE_STATUS_BADGES[r.status] ?? "secondary"}
-                        >
-                          {LEAVE_STATUS_LABELS[r.status] ?? humanise(r.status)}
-                        </Badge>
+                        {/* Domain wording is kept — "Returned for correction"
+                            says more than "Returned" — while the tone, icon
+                            and colour now come from the shared mapping. */}
+                        <StatusBadge
+                          status={r.status}
+                          label={LEAVE_STATUS_LABELS[r.status] ?? humanise(r.status)}
+                        />
                         {r.status === "returned" ? (
                           <p className="mt-1 text-xs text-muted-foreground">
                             Cancel this one, then submit a corrected request.

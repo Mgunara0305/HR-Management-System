@@ -1,0 +1,154 @@
+import {
+  AlertTriangle,
+  Ban,
+  CheckCircle2,
+  CircleDashed,
+  CircleDot,
+  Clock,
+  FileEdit,
+  XCircle,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+/**
+ * A status, shown the same way everywhere.
+ *
+ * Status was previously a plain `<Badge variant="outline">` in most of the
+ * application — 450 of them, all the same grey pill. "Approved", "rejected"
+ * and "draft" looked identical, so the reader had to actually read every row
+ * to find the one that needed attention.
+ *
+ * Three rules hold here.
+ *
+ * **Colour is never the only channel.** Every badge carries an icon and the
+ * word itself. That is what makes it survive colour vision deficiency,
+ * greyscale printing and forced-colors mode.
+ *
+ * **Status hues are reserved.** They are their own tokens, distinct from the
+ * chart palette. A colour that means "critical" cannot also mean "series 4".
+ *
+ * **The mapping lives here, not in each page.** `overdue` is a warning
+ * everywhere or nowhere.
+ */
+
+export type StatusTone = "good" | "warn" | "critical" | "info" | "neutral";
+
+const TONE: Record<StatusTone, { surface: string; ink: string }> = {
+  good: { surface: "var(--status-good-surface)", ink: "var(--status-good)" },
+  warn: { surface: "var(--status-warn-surface)", ink: "var(--status-warn)" },
+  critical: {
+    surface: "var(--status-critical-surface)",
+    ink: "var(--status-critical)",
+  },
+  info: { surface: "var(--status-info-surface)", ink: "var(--status-info)" },
+  neutral: {
+    surface: "var(--status-neutral-surface)",
+    ink: "var(--status-neutral)",
+  },
+};
+
+const ICON: Record<StatusTone, LucideIcon> = {
+  good: CheckCircle2,
+  warn: Clock,
+  critical: XCircle,
+  info: CircleDot,
+  neutral: CircleDashed,
+};
+
+/**
+ * The statuses this schema actually uses, taken from the check constraints
+ * rather than invented. Anything unlisted falls back to neutral, which is the
+ * safe direction: an unknown status should look unremarkable, not alarming.
+ */
+const STATUS_TONE: Record<string, StatusTone> = {
+  // Settled well
+  active: "good",
+  approved: "good",
+  completed: "good",
+  succeeded: "good",
+  closed: "good",
+  paid: "good",
+  resolved: "good",
+  returned: "good",
+  // In flight
+  pending: "warn",
+  submitted: "warn",
+  in_progress: "warn",
+  in_review: "warn",
+  awaiting_approval: "warn",
+  on_hold: "warn",
+  overdue: "warn",
+  expiring: "warn",
+  // Settled badly
+  rejected: "critical",
+  failed: "critical",
+  expired: "critical",
+  terminated: "critical",
+  suspended: "critical",
+  breached: "critical",
+  // Not started or set aside
+  draft: "neutral",
+  cancelled: "neutral",
+  archived: "neutral",
+  inactive: "neutral",
+  withdrawn: "neutral",
+  // Notable but not a judgement
+  on_leave: "info",
+  scheduled: "info",
+  queued: "info",
+};
+
+/** A few statuses read better with a more specific icon than their tone's. */
+const STATUS_ICON: Record<string, LucideIcon> = {
+  draft: FileEdit,
+  cancelled: Ban,
+  withdrawn: Ban,
+  overdue: AlertTriangle,
+  breached: AlertTriangle,
+};
+
+export function toneOf(status: string): StatusTone {
+  return STATUS_TONE[status.toLowerCase().replaceAll(" ", "_")] ?? "neutral";
+}
+
+/** `in_progress` → `In progress`. Sentence case, not Title Case. */
+export function humaniseStatus(status: string): string {
+  const words = status.replaceAll("_", " ").trim().toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+export function StatusBadge({
+  status,
+  label,
+  tone: toneOverride,
+  className,
+}: {
+  /** The raw value, e.g. `in_progress`. */
+  status: string;
+  /** Override the displayed text; the status still decides the tone. */
+  label?: string;
+  /** Override the tone where a domain disagrees with the default mapping. */
+  tone?: StatusTone;
+  className?: string;
+}) {
+  const key = status.toLowerCase().replaceAll(" ", "_");
+  const tone = toneOverride ?? toneOf(status);
+  const Icon = STATUS_ICON[key] ?? ICON[tone];
+  const { surface, ink } = TONE[tone];
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        className,
+      )}
+      style={{ background: surface, color: ink }}
+    >
+      {/* Decorative: the word beside it already carries the meaning. */}
+      <Icon className="size-3.5 shrink-0" aria-hidden />
+      {label ?? humaniseStatus(status)}
+    </span>
+  );
+}
