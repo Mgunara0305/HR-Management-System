@@ -12,15 +12,9 @@ import {
 } from "@/domains/employees/format";
 import type { Json } from "@/lib/database/types";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
+import { DataTable } from "@/components/data/data-table";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   CancellationReviewDialog,
   CorrectionReviewDialog,
@@ -139,68 +133,75 @@ function InboxSection({
   emptyTitle: string;
   emptyDescription: string;
 }) {
-  if (rows.length === 0) {
-    return <EmptyState title={emptyTitle} description={emptyDescription} />;
-  }
   return (
-    <>
-      {/* Desktop table */}
-      <div className="hidden overflow-x-auto rounded-lg border md:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Employee</TableHead>
-              <TableHead>{itemHeader}</TableHead>
-              <TableHead>When</TableHead>
-              <TableHead>{amountHeader}</TableHead>
-              <TableHead>Reason</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="w-20 text-right">Review</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((row) => (
-              <TableRow key={row.id}>
-                <TableCell className="font-medium">{row.employee}</TableCell>
-                <TableCell>{row.item}</TableCell>
-                <TableCell className="whitespace-nowrap">{row.when}</TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {row.amount}
-                </TableCell>
-                <TableCell className="max-w-48 truncate text-muted-foreground">
-                  {row.reason ?? "—"}
-                </TableCell>
-                <TableCell>
-                  <Badge variant={row.statusVariant}>{row.statusLabel}</Badge>
-                </TableCell>
-                <TableCell className="text-right">{row.dialog}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      {/* Mobile cards */}
-      <div className="grid gap-2 md:hidden">
-        {rows.map((row) => (
-          <div key={row.id} className="rounded-lg border p-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-medium">{row.employee}</span>
-              <Badge variant={row.statusVariant}>{row.statusLabel}</Badge>
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {row.item} · {row.when} · {row.amount}
-            </p>
-            {row.reason ? (
-              <p className="truncate text-sm text-muted-foreground">
-                {row.reason}
-              </p>
-            ) : null}
-            <div className="mt-3">{row.dialog}</div>
-          </div>
-        ))}
-      </div>
-    </>
+    <DataTable
+      columns={[
+        {
+          key: "employee",
+          header: "Employee",
+          hideLabelInCard: true,
+          cell: (row) => <span className="font-medium">{row.employee}</span>,
+        },
+        { key: "item", header: itemHeader, cell: (row) => row.item },
+        {
+          key: "when",
+          header: "When",
+          cell: (row) => <span className="whitespace-nowrap">{row.when}</span>,
+        },
+        {
+          key: "amount",
+          header: amountHeader,
+          cell: (row) => <span className="whitespace-nowrap">{row.amount}</span>,
+        },
+        {
+          key: "reason",
+          header: "Reason",
+          hideOnMobile: true,
+          cell: (row) => (
+            <span className="block max-w-48 truncate text-muted-foreground">
+              {row.reason ?? "—"}
+            </span>
+          ),
+        },
+        {
+          key: "status",
+          header: "Status",
+          hideLabelInCard: true,
+          // The row carries a human label rather than a raw status, so the
+          // tone is derived from that. `toneOf` lowercases and normalises
+          // spacing, so "Awaiting decision" reads as neutral rather than
+          // guessing wrong — which is the right way to fail here.
+          cell: (row) => <StatusBadge status={row.statusLabel} />,
+        },
+        {
+          key: "review",
+          header: "Review",
+          align: "right",
+          hideLabelInCard: true,
+          cell: (row) => row.dialog,
+        },
+      ]}
+      rows={rows}
+      rowKey={(row) => row.id}
+      // An approvals inbox is a queue somebody works to empty, so it has never
+      // paged and does not sort. Passing the row count as both total and page
+      // size keeps that: a count, no pager. When these do get sorting, each
+      // section needs its own `paramPrefix` — there are several on the page
+      // and they would otherwise share one ?sort.
+      params={{
+        page: 1,
+        pageSize: Math.max(rows.length, 1),
+        query: "",
+        sort: null,
+        direction: "asc",
+      }}
+      searchParams={undefined}
+      pathname="/approvals"
+      total={rows.length}
+      caption={`${itemHeader} awaiting a decision`}
+      emptyTitle={emptyTitle}
+      emptyDescription={emptyDescription}
+    />
   );
 }
 
