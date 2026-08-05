@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { DashboardCharts } from "@/components/charts/dashboard-charts";
 import { getAccessContext } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
@@ -860,6 +861,10 @@ export default async function DashboardPage() {
           </div>
         </section>
       ) : null}
+
+      {/* Below the metric sections, and streamed separately — see the note in
+          DashboardCharts. The cards do not wait for these. */}
+      <DashboardCharts companyId={companyFilter ?? null} />
     </div>
   );
 }
