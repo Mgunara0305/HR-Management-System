@@ -27,6 +27,7 @@ import type { LucideIcon } from "lucide-react";
 
 import { DashboardCharts } from "@/components/charts/dashboard-charts";
 import { CHART, decorativeHue, type ChartHue } from "@/lib/charts/palette";
+import { ProfileRail } from "@/components/shell/profile-rail";
 import { getAccessContext } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
@@ -703,17 +704,24 @@ export default async function DashboardPage() {
 
 
   return (
-    <div className="grid gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Welcome{ctx.profile.full_name ? `, ${ctx.profile.full_name}` : ""}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {activeCompany
-            ? `Active company: ${activeCompany.name}`
-            : "No company is assigned to your account yet. Contact your administrator."}
-        </p>
-      </div>
+    // Two columns from xl: content, then a fixed-width rail. Below that the
+    // rail stacks underneath rather than squeezing the metric grids, which are
+    // already four-up and have no room to give.
+    //
+    // `items-start` so the rail does not stretch to the height of the content —
+    // otherwise a short card grows a long empty tail beside a full dashboard.
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid gap-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Welcome{ctx.profile.full_name ? `, ${ctx.profile.full_name}` : ""}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {activeCompany
+              ? `Active company: ${activeCompany.name}`
+              : "No company is assigned to your account yet. Contact your administrator."}
+          </p>
+        </div>
 
       {timeCards.length > 0 ? (
         <div>
@@ -886,9 +894,18 @@ export default async function DashboardPage() {
         </section>
       ) : null}
 
-      {/* Below the metric sections, and streamed separately — see the note in
-          DashboardCharts. The cards do not wait for these. */}
-      <DashboardCharts companyId={companyFilter ?? null} />
+        {/* Below the metric sections, and streamed separately — see the note in
+            DashboardCharts. The cards do not wait for these. */}
+        <DashboardCharts companyId={companyFilter ?? null} />
+      </div>
+
+      {/* The rail. Its own Suspense boundary lives inside ProfileRail, so the
+          two extra queries it makes never hold up the metric cards — same
+          reasoning as the charts. Sticky on tall viewports so it stays with
+          you as the dashboard scrolls. */}
+      <aside className="xl:sticky xl:top-20">
+        <ProfileRail />
+      </aside>
     </div>
   );
 }
