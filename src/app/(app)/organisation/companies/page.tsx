@@ -3,16 +3,9 @@ import type { Metadata } from "next";
 import { requirePermission } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
+import { DataTable } from "@/components/data/data-table";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   ArchiveCompanyButton,
   CreateCompanyDialog,
@@ -33,6 +26,8 @@ export default async function CompaniesPage() {
   ]);
 
   const organisation = organisations?.[0] ?? null;
+  const rows = companies ?? [];
+  type Company = (typeof rows)[number];
 
   return (
     <div>
@@ -59,61 +54,82 @@ export default async function CompaniesPage() {
               : "The group organisation has not been set up yet. Contact your administrator."
           }
         />
-      ) : !companies || companies.length === 0 ? (
-        <EmptyState
-          title="No companies yet"
-          description={
+      ) : (
+        <DataTable
+          columns={[
+            {
+              key: "code",
+              header: "Code",
+              cell: (c) => <span className="font-mono text-xs">{c.code}</span>,
+            },
+            {
+              key: "name",
+              header: "Name",
+              hideLabelInCard: true,
+              cell: (c) => <span className="font-medium">{c.name}</span>,
+            },
+            {
+              key: "currency",
+              header: "Currency",
+              cell: (c) => c.default_currency_code,
+            },
+            {
+              key: "timezone",
+              header: "Timezone",
+              hideOnMobile: true,
+              cell: (c) => (
+                <span className="text-muted-foreground">{c.timezone}</span>
+              ),
+            },
+            {
+              key: "status",
+              header: "Status",
+              // Archived is a state, not a failure — StatusBadge maps it to
+              // neutral, where the old pair of bare badges said nothing at all.
+              cell: (c) => (
+                <StatusBadge status={c.is_archived ? "archived" : "active"} />
+              ),
+            },
+            // A column list filters where a JSX tree needed a ternary at both
+            // the header and every cell, which is how the two drift apart.
+            ...(canManage
+              ? [
+                  {
+                    key: "actions",
+                    header: "Actions",
+                    align: "right" as const,
+                    hideLabelInCard: true,
+                    cell: (c: Company) => (
+                      <div className="flex justify-end gap-1">
+                        <EditCompanyDialog company={c} />
+                        <ArchiveCompanyButton company={c} />
+                      </div>
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+          rows={rows}
+          rowKey={(c) => c.id}
+          // This list is every company in the group — a handful, never paged.
+          params={{
+            page: 1,
+            pageSize: Math.max(rows.length, 1),
+            query: "",
+            sort: null,
+            direction: "asc",
+          }}
+          searchParams={undefined}
+          pathname="/organisation/companies"
+          total={rows.length}
+          caption="Companies in the organisation"
+          emptyTitle="No companies yet"
+          emptyDescription={
             canManage
               ? "Add the first company to start building the organisation structure."
               : "No companies are visible to your account."
           }
         />
-      ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Currency</TableHead>
-                <TableHead>Timezone</TableHead>
-                <TableHead>Status</TableHead>
-                {canManage ? (
-                  <TableHead className="w-24 text-right">Actions</TableHead>
-                ) : null}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {companies.map((company) => (
-                <TableRow key={company.id}>
-                  <TableCell className="font-mono text-xs">
-                    {company.code}
-                  </TableCell>
-                  <TableCell className="font-medium">{company.name}</TableCell>
-                  <TableCell>{company.default_currency_code}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {company.timezone}
-                  </TableCell>
-                  <TableCell>
-                    {company.is_archived ? (
-                      <Badge variant="secondary">Archived</Badge>
-                    ) : (
-                      <Badge>Active</Badge>
-                    )}
-                  </TableCell>
-                  {canManage ? (
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-1">
-                        <EditCompanyDialog company={company} />
-                        <ArchiveCompanyButton company={company} />
-                      </div>
-                    </TableCell>
-                  ) : null}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
       )}
     </div>
   );

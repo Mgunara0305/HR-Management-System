@@ -76,6 +76,7 @@ const STATUS_TONE: Record<string, StatusTone> = {
   pending: "warn",
   submitted: "warn",
   in_progress: "warn",
+  running: "warn",
   in_review: "warn",
   awaiting_approval: "warn",
   on_hold: "warn",

@@ -10,15 +10,9 @@ import type {
   UserRoleRow,
 } from "@/lib/database/types";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { EmptyState, PageHeader } from "@/components/shell/page-header";
+import { PageHeader } from "@/components/shell/page-header";
+import { DataTable } from "@/components/data/data-table";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   AssignRoleDialog,
   InviteUserDialog,
@@ -92,6 +86,31 @@ export default async function UsersPage() {
     name: c.name,
   }));
 
+  // Derived once per row rather than inside each cell. The old markup built
+  // these in the map body, which a column list has no equivalent of — done
+  // per cell they would be recomputed six times a row.
+  const userRows = (profiles ?? []).map((profile) => {
+    const assigned = rolesByUser.get(profile.id) ?? [];
+    const userScopes = scopesByUser.get(profile.id) ?? [];
+    return {
+      profile,
+      assignedItems: assigned.map((ur) => ({
+        id: ur.id,
+        label: roleLabel(ur, rolesById, companiesById),
+      })) satisfies AssignedRoleItem[],
+      scopeItems: userScopes.map((scope) => ({
+        id: scope.id,
+        label: companiesById.get(scope.company_id)?.code ?? "Unknown",
+      })) satisfies ScopeItem[],
+      summary: {
+        id: profile.id,
+        fullName: profile.full_name || profile.email,
+        isActive: profile.is_active,
+      },
+    };
+  });
+  type UserRow = (typeof userRows)[number];
+
   return (
     <div>
       <PageHeader
@@ -103,125 +122,131 @@ export default async function UsersPage() {
         ) : null}
       </PageHeader>
 
-      {!profiles || profiles.length === 0 ? (
-        <EmptyState
-          title="No users yet"
-          description={
-            canManage
-              ? "Invite the first user to give them access to the system."
-              : "No user accounts are visible to your account."
-          }
-        />
-      ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Roles</TableHead>
-                <TableHead>Company scopes</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Last login</TableHead>
-                {canManage ? (
-                  <TableHead className="w-32 text-right">Actions</TableHead>
-                ) : null}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {profiles.map((profile) => {
-                const assigned = rolesByUser.get(profile.id) ?? [];
-                const userScopes = scopesByUser.get(profile.id) ?? [];
-                const assignedItems: AssignedRoleItem[] = assigned.map(
-                  (ur) => ({
-                    id: ur.id,
-                    label: roleLabel(ur, rolesById, companiesById),
-                  }),
-                );
-                const scopeItems: ScopeItem[] = userScopes.map((scope) => ({
-                  id: scope.id,
-                  label:
-                    companiesById.get(scope.company_id)?.code ?? "Unknown",
-                }));
-                const summary = {
-                  id: profile.id,
-                  fullName: profile.full_name || profile.email,
-                  isActive: profile.is_active,
-                };
-
-                return (
-                  <TableRow key={profile.id}>
-                    <TableCell className="font-medium">
-                      {profile.full_name || "—"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {profile.email}
-                    </TableCell>
-                    <TableCell>
-                      {assignedItems.length === 0 ? (
-                        <span className="text-sm text-muted-foreground">
-                          No roles
-                        </span>
-                      ) : (
-                        <div className="flex flex-wrap gap-1">
-                          {assignedItems.map((item) => (
-                            <Badge key={item.id} variant="secondary">
-                              {item.label}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {scopeItems.length === 0 ? (
-                        <span className="text-sm text-muted-foreground">—</span>
-                      ) : (
-                        <div className="flex flex-wrap gap-1">
-                          {scopeItems.map((item) => (
-                            <Badge key={item.id} variant="outline">
-                              {item.label}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {profile.is_active ? (
-                        <Badge>Active</Badge>
-                      ) : (
-                        <Badge variant="destructive">Deactivated</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {formatLastLogin(profile.last_login_at)}
-                    </TableCell>
-                    {canManage ? (
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <AssignRoleDialog
-                            user={summary}
-                            roles={roleOptions}
-                            companies={companyOptions}
-                          />
-                          <ManageAccessDialog
-                            user={summary}
-                            assignedRoles={assignedItems}
-                            scopes={scopeItems}
-                            companies={companyOptions}
-                          />
-                          {profile.id !== ctx.userId ? (
-                            <ToggleActiveDialog user={summary} />
-                          ) : null}
-                        </div>
-                      </TableCell>
-                    ) : null}
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <DataTable
+        columns={[
+          {
+            key: "name",
+            header: "Name",
+            hideLabelInCard: true,
+            cell: (u) => (
+              <span className="font-medium">{u.profile.full_name || "—"}</span>
+            ),
+          },
+          {
+            key: "email",
+            header: "Email",
+            cell: (u) => (
+              <span className="break-all text-muted-foreground">
+                {u.profile.email}
+              </span>
+            ),
+          },
+          {
+            key: "roles",
+            header: "Roles",
+            cell: (u) =>
+              u.assignedItems.length === 0 ? (
+                <span className="text-sm text-muted-foreground">No roles</span>
+              ) : (
+                <div className="flex flex-wrap gap-1">
+                  {u.assignedItems.map((item) => (
+                    <Badge key={item.id} variant="secondary">
+                      {item.label}
+                    </Badge>
+                  ))}
+                </div>
+              ),
+          },
+          {
+            key: "scopes",
+            header: "Company scopes",
+            hideOnMobile: true,
+            cell: (u) =>
+              u.scopeItems.length === 0 ? (
+                <span className="text-sm text-muted-foreground">—</span>
+              ) : (
+                <div className="flex flex-wrap gap-1">
+                  {u.scopeItems.map((item) => (
+                    <Badge key={item.id} variant="outline">
+                      {item.label}
+                    </Badge>
+                  ))}
+                </div>
+              ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            // Deactivated is not a failure of the account — somebody turned it
+            // off deliberately — so it reads neutral rather than destructive.
+            cell: (u) => (
+              <StatusBadge
+                status={u.profile.is_active ? "active" : "inactive"}
+                label={u.profile.is_active ? "Active" : "Deactivated"}
+              />
+            ),
+          },
+          {
+            key: "last_login",
+            header: "Last login",
+            hideOnMobile: true,
+            cell: (u) => (
+              <span className="text-muted-foreground">
+                {formatLastLogin(u.profile.last_login_at)}
+              </span>
+            ),
+          },
+          ...(canManage
+            ? [
+                {
+                  key: "actions",
+                  header: "Actions",
+                  align: "right" as const,
+                  hideLabelInCard: true,
+                  cell: (u: UserRow) => (
+                    <div className="flex justify-end gap-1">
+                      <AssignRoleDialog
+                        user={u.summary}
+                        roles={roleOptions}
+                        companies={companyOptions}
+                      />
+                      <ManageAccessDialog
+                        user={u.summary}
+                        assignedRoles={u.assignedItems}
+                        scopes={u.scopeItems}
+                        companies={companyOptions}
+                      />
+                      {/* No self-deactivation: locking yourself out of the
+                          console you administer is not a recoverable mistake. */}
+                      {u.profile.id !== ctx.userId ? (
+                        <ToggleActiveDialog user={u.summary} />
+                      ) : null}
+                    </div>
+                  ),
+                },
+              ]
+            : []),
+        ]}
+        rows={userRows}
+        rowKey={(u) => u.profile.id}
+        params={{
+          page: 1,
+          pageSize: Math.max(userRows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/admin/users"
+        total={userRows.length}
+        caption="User accounts and their access"
+        emptyTitle="No users yet"
+        emptyDescription={
+          canManage
+            ? "Invite the first user to give them access to the system."
+            : "No user accounts are visible to your account."
+        }
+      />
     </div>
   );
 }
