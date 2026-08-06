@@ -5,16 +5,9 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { getActiveCompany } from "@/lib/company-context";
 import type { PositionHeadcountRow } from "@/lib/database/types";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
+import { DataTable } from "@/components/data/data-table";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   ArchivePositionButton,
   CreatePositionDialog,
@@ -123,6 +116,23 @@ export default async function PositionsPage() {
     .filter((p) => !p.is_archived)
     .map((p) => ({ id: p.id, label: `${p.title} (${p.code})` }));
 
+  // Three name lookups and the headcount resolved once per row. Inside the
+  // cells they would run on every render of every column.
+  const positionRows = positionList.map((position) => ({
+    position,
+    headcount: latestHeadcount.get(position.id) ?? null,
+    department: position.department_id
+      ? (departmentById.get(position.department_id) ?? "—")
+      : "—",
+    grade: position.job_grade_id
+      ? (gradeById.get(position.job_grade_id) ?? "—")
+      : "—",
+    reportsTo: position.reports_to_position_id
+      ? (positionById.get(position.reports_to_position_id) ?? "—")
+      : "—",
+  }));
+  type PositionRow = (typeof positionRows)[number];
+
   return (
     <div>
       <PageHeader
@@ -140,101 +150,109 @@ export default async function PositionsPage() {
         ) : null}
       </PageHeader>
 
-      {positionList.length === 0 ? (
-        <EmptyState
-          title="No positions yet"
-          description={
-            canManage
-              ? "Create the first position to start building the establishment."
-              : "No positions have been defined for this company."
-          }
-        />
-      ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Title</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Grade</TableHead>
-                <TableHead>Reports to</TableHead>
-                <TableHead>Approved headcount</TableHead>
-                <TableHead>Status</TableHead>
-                {canManage ? (
-                  <TableHead className="w-32 text-right">Actions</TableHead>
-                ) : null}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {positionList.map((position) => {
-                const headcount = latestHeadcount.get(position.id) ?? null;
-                return (
-                  <TableRow key={position.id}>
-                    <TableCell className="font-mono text-xs">
-                      {position.code}
-                    </TableCell>
-                    <TableCell className="font-medium">
-                      {position.title}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {position.department_id
-                        ? (departmentById.get(position.department_id) ?? "—")
-                        : "—"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {position.job_grade_id
-                        ? (gradeById.get(position.job_grade_id) ?? "—")
-                        : "—"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {position.reports_to_position_id
-                        ? (positionById.get(position.reports_to_position_id) ??
-                          "—")
-                        : "—"}
-                    </TableCell>
-                    <TableCell>
-                      {headcount ? headcount.approved_count : "—"}
-                    </TableCell>
-                    <TableCell>
-                      {position.is_archived ? (
-                        <Badge variant="secondary">Archived</Badge>
-                      ) : (
-                        <Badge>Active</Badge>
-                      )}
-                    </TableCell>
-                    {canManage ? (
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <EditPositionDialog
-                            position={position}
-                            departments={departmentOptions}
-                            families={familyOptions}
-                            grades={gradeOptions}
-                            positions={positionOptions}
-                          />
-                          <SetHeadcountDialog
-                            position={position}
-                            latest={
-                              headcount
-                                ? {
-                                    approved_count: headcount.approved_count,
-                                    planned_count: headcount.planned_count,
-                                  }
-                                : null
-                            }
-                          />
-                          <ArchivePositionButton position={position} />
-                        </div>
-                      </TableCell>
-                    ) : null}
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <DataTable
+        columns={[
+          {
+            key: "code",
+            header: "Code",
+            cell: (r) => <span className="font-mono text-xs">{r.position.code}</span>,
+          },
+          {
+            key: "title",
+            header: "Title",
+            hideLabelInCard: true,
+            cell: (r) => <span className="font-medium">{r.position.title}</span>,
+          },
+          {
+            key: "department",
+            header: "Department",
+            cell: (r) => <span className="text-muted-foreground">{r.department}</span>,
+          },
+          {
+            key: "grade",
+            header: "Grade",
+            hideOnMobile: true,
+            cell: (r) => <span className="text-muted-foreground">{r.grade}</span>,
+          },
+          {
+            key: "reports_to",
+            header: "Reports to",
+            hideOnMobile: true,
+            cell: (r) => <span className="text-muted-foreground">{r.reportsTo}</span>,
+          },
+          {
+            key: "headcount",
+            header: "Approved headcount",
+            align: "right",
+            cell: (r) => (
+              <span className="tabular-nums">
+                {r.headcount ? r.headcount.approved_count : "—"}
+              </span>
+            ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            cell: (r) => (
+              <StatusBadge
+                status={r.position.is_archived ? "archived" : "active"}
+              />
+            ),
+          },
+          ...(canManage
+            ? [
+                {
+                  key: "actions",
+                  header: "Actions",
+                  align: "right" as const,
+                  hideLabelInCard: true,
+                  cell: (r: PositionRow) => (
+                    <div className="flex justify-end gap-1">
+                      <EditPositionDialog
+                        position={r.position}
+                        departments={departmentOptions}
+                        families={familyOptions}
+                        grades={gradeOptions}
+                        positions={positionOptions}
+                      />
+                      <SetHeadcountDialog
+                        position={r.position}
+                        latest={
+                          r.headcount
+                            ? {
+                                approved_count: r.headcount.approved_count,
+                                planned_count: r.headcount.planned_count,
+                              }
+                            : null
+                        }
+                      />
+                      <ArchivePositionButton position={r.position} />
+                    </div>
+                  ),
+                },
+              ]
+            : []),
+        ]}
+        rows={positionRows}
+        rowKey={(r) => r.position.id}
+        params={{
+          page: 1,
+          pageSize: Math.max(positionRows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/organisation/positions"
+        total={positionRows.length}
+        caption="Positions in the organisation"
+        emptyTitle="No positions yet"
+        emptyDescription={
+          canManage
+            ? "Add the first position to define the establishment."
+            : "No positions are visible to your account."
+        }
+      />
     </div>
   );
 }
