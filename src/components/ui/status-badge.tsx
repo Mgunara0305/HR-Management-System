@@ -98,6 +98,47 @@ const STATUS_TONE: Record<string, StatusTone> = {
   on_leave: "info",
   scheduled: "info",
   queued: "info",
+
+  // ---------------------------------------------------------------------
+  // Gathered from the per-page maps this component replaces. Without these
+  // they would fall back to neutral, which is safe but throws away meaning
+  // the old maps carried.
+  // ---------------------------------------------------------------------
+  present: "good",
+  explained: "good",
+  published: "good",
+  renewed: "good",
+
+  // The old attendance map had `late` as destructive — the same red as an
+  // unauthorised absence. Arriving late is not a failure of the same kind, and
+  // making the two look identical wastes the strongest colour in the palette.
+  late: "warn",
+  detected: "warn",
+  exception: "warn",
+  awaiting_explanation: "warn",
+  missing_clock_in: "warn",
+  missing_clock_out: "warn",
+  hr_review: "warn",
+  manager_review: "warn",
+
+  absent: "critical",
+  unauthorised_absence: "critical",
+
+  // Judgement calls, stated rather than buried.
+  //
+  // `deceased` is neutral. It is not a failure, and a red badge with a cross
+  // against a person who has died would be indefensible.
+  //
+  // `probation` and `notice` are states, not verdicts on the person. Amber
+  // with a clock reads as "something is overdue"; these are simply where
+  // somebody is in their employment, so they are informational.
+  //
+  // `retired` is a completed career, not an inactive record.
+  deceased: "neutral",
+  retired: "neutral",
+  probation: "info",
+  notice: "info",
+  applied: "info",
 };
 
 /** A few statuses read better with a more specific icon than their tone's. */

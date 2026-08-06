@@ -49,3 +49,57 @@ describe("status tone mapping", () => {
     expect(humaniseStatus("on_hold")).toBe("On hold");
   });
 });
+
+describe("statuses inherited from the per-page maps", () => {
+  it("keeps the attendance vocabulary meaningful rather than neutral", () => {
+    expect(toneOf("present")).toBe("good");
+    expect(toneOf("explained")).toBe("good");
+    expect(toneOf("absent")).toBe("critical");
+    for (const s of [
+      "detected",
+      "exception",
+      "awaiting_explanation",
+      "missing_clock_in",
+      "missing_clock_out",
+    ]) {
+      expect(toneOf(s), s).toBe("warn");
+    }
+  });
+
+  it("treats review stages as in-flight, not as problems", () => {
+    expect(toneOf("hr_review")).toBe("warn");
+    expect(toneOf("manager_review")).toBe("warn");
+  });
+
+  it("never renders a death as a failure", () => {
+    // A red badge with a cross against somebody who has died would be
+    // indefensible. This is the one mapping worth a test of its own.
+    expect(toneOf("deceased")).toBe("neutral");
+    expect(toneOf("deceased")).not.toBe("critical");
+  });
+
+  it("treats probation, notice and retirement as states, not verdicts", () => {
+    // Amber with a clock reads as "overdue". These are just where somebody is.
+    expect(toneOf("probation")).toBe("info");
+    expect(toneOf("notice")).toBe("info");
+    expect(toneOf("retired")).toBe("neutral");
+  });
+
+  it("covers every status the replaced page-level maps used", () => {
+    // If a sweep removes a local map, nothing it encoded should silently
+    // become neutral. This is the guard for that.
+    const inherited = [
+      "absent", "active", "applied", "approved", "archived",
+      "awaiting_explanation", "cancelled", "deceased", "detected", "draft",
+      "exception", "expired", "explained", "hr_review", "late",
+      "manager_review", "missing_clock_in", "missing_clock_out", "notice",
+      "on_leave", "pending", "present", "probation", "published", "rejected",
+      "renewed", "retired", "suspended", "terminated", "unauthorised_absence",
+    ];
+    const stillNeutral = inherited.filter((s) => toneOf(s) === "neutral");
+    // Only the four that are genuinely neutral by intent.
+    expect(stillNeutral.sort()).toEqual(
+      ["archived", "cancelled", "deceased", "draft", "retired"].sort(),
+    );
+  });
+});

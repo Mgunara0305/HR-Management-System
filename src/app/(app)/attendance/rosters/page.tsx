@@ -7,6 +7,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -34,12 +35,6 @@ import {
 } from "./roster-forms";
 
 export const metadata: Metadata = { title: "Rosters & shifts" };
-
-const ROSTER_STATUS_BADGES: Record<string, "default" | "secondary" | "outline"> = {
-  draft: "secondary",
-  published: "default",
-  archived: "outline",
-};
 
 const SHIFT_KIND_LABELS: Record<string, string> = {
   fixed: "Fixed",
@@ -308,9 +303,7 @@ export default async function RostersPage() {
                           {formatDate(r.period_start)} – {formatDate(r.period_end)}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={ROSTER_STATUS_BADGES[r.status] ?? "secondary"}>
-                            {r.status}
-                          </Badge>
+                          <StatusBadge status={r.status} />
                         </TableCell>
                         <TableCell className="text-muted-foreground">v{r.version}</TableCell>
                         <TableCell className="text-muted-foreground">

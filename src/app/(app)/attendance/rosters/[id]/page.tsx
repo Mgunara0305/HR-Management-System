@@ -7,6 +7,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
@@ -23,12 +24,6 @@ const UUID_PATTERN =
   /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
 const DAYS_PER_PAGE = 14;
-
-const ROSTER_STATUS_BADGES: Record<string, "default" | "secondary" | "outline"> = {
-  draft: "secondary",
-  published: "default",
-  archived: "outline",
-};
 
 function formatDate(value: string): string {
   return new Date(`${value}T00:00:00`).toLocaleDateString("en-GB", {
@@ -207,9 +202,7 @@ export default async function RosterEditorPage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={ROSTER_STATUS_BADGES[roster.status] ?? "secondary"}>
-          {roster.status}
-        </Badge>
+        <StatusBadge status={roster.status} />
         <Badge variant="outline">v{roster.version}</Badge>
         {roster.status === "published" ? (
           <p className="text-sm text-muted-foreground">

@@ -5,7 +5,7 @@ import { getServerSupabase } from "@/lib/database/server";
 import { getEmployeeProfile } from "@/domains/employees/profile-queries";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { formatDate, humanise } from "@/domains/employees/format";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -16,14 +16,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Fact, FactGrid } from "../facts";
-
-const CONTRACT_BADGES: Record<string, "default" | "secondary" | "destructive"> = {
-  active: "default",
-  draft: "secondary",
-  expired: "secondary",
-  terminated: "destructive",
-  renewed: "secondary",
-};
 
 export default async function EmployeeEmploymentPage({
   params,
@@ -129,9 +121,7 @@ export default async function EmployeeEmploymentPage({
               <FactGrid>
                 <Fact label="Type">{humanise(activeContract.contract_type)}</Fact>
                 <Fact label="Status">
-                  <Badge variant={CONTRACT_BADGES[activeContract.status] ?? "secondary"}>
-                    {humanise(activeContract.status)}
-                  </Badge>
+                  <StatusBadge status={activeContract.status} />
                 </Fact>
                 <Fact label="Start date">{formatDate(activeContract.start_date)}</Fact>
                 <Fact label="End date">{formatDate(activeContract.end_date)}</Fact>
@@ -282,9 +272,7 @@ export default async function EmployeeEmploymentPage({
                       <TableCell>{formatDate(c.start_date)}</TableCell>
                       <TableCell>{formatDate(c.end_date)}</TableCell>
                       <TableCell>
-                        <Badge variant={CONTRACT_BADGES[c.status] ?? "secondary"}>
-                          {humanise(c.status)}
-                        </Badge>
+                        <StatusBadge status={c.status} />
                       </TableCell>
                       <TableCell className="text-muted-foreground">{c.note ?? "—"}</TableCell>
                     </TableRow>

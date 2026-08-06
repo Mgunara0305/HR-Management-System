@@ -4,6 +4,7 @@ import { getAccessContext } from "@/lib/permissions";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Card,
   CardContent,
@@ -31,23 +32,6 @@ import {
 } from "./change-request-form";
 
 export const metadata: Metadata = { title: "My employee profile" };
-
-const STATUS_BADGES: Record<string, "default" | "secondary" | "destructive"> = {
-  active: "default",
-  probation: "secondary",
-  on_leave: "secondary",
-  suspended: "destructive",
-  notice: "secondary",
-  terminated: "secondary",
-};
-
-const REQUEST_BADGES: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
-  pending: "secondary",
-  approved: "default",
-  applied: "default",
-  rejected: "destructive",
-  cancelled: "outline",
-};
 
 function formatDate(value: string | null | undefined): string {
   if (!value) return "—";
@@ -306,11 +290,7 @@ export default async function MyProfilePage() {
               <Field
                 label="Status"
                 value={
-                  <Badge
-                    variant={STATUS_BADGES[employee.employment_status] ?? "secondary"}
-                  >
-                    {humanise(employee.employment_status)}
-                  </Badge>
+                  <StatusBadge status={employee.employment_status} />
                 }
               />
               <Field
@@ -592,9 +572,7 @@ export default async function MyProfilePage() {
                       <TableCell>{formatDate(r.created_at)}</TableCell>
                       <TableCell>{formatDate(r.effective_date)}</TableCell>
                       <TableCell>
-                        <Badge variant={REQUEST_BADGES[r.status] ?? "secondary"}>
-                          {r.status}
-                        </Badge>
+                        <StatusBadge status={r.status} />
                       </TableCell>
                       <TableCell className="max-w-56 truncate text-muted-foreground">
                         {r.decision_note ?? "—"}

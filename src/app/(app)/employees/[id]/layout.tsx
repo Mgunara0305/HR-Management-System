@@ -8,20 +8,10 @@ import { getEmployeeProfile } from "@/domains/employees/profile-queries";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { humanise } from "@/domains/employees/format";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArchiveEmployeeDialog } from "./archive-employee-dialog";
 import { ProfileTabs } from "./profile-tabs";
-
-const STATUS_BADGES: Record<string, "default" | "secondary" | "destructive"> = {
-  active: "default",
-  probation: "secondary",
-  on_leave: "secondary",
-  suspended: "destructive",
-  notice: "secondary",
-  terminated: "secondary",
-  retired: "secondary",
-  deceased: "secondary",
-};
 
 export async function generateMetadata({
   params,
@@ -76,9 +66,7 @@ export default async function EmployeeProfileLayout({
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 {companyName ? <Badge variant="outline">{companyName}</Badge> : null}
-                <Badge variant={STATUS_BADGES[employee.employment_status] ?? "secondary"}>
-                  {humanise(employee.employment_status)}
-                </Badge>
+                <StatusBadge status={employee.employment_status} />
                 <Badge variant="secondary">{humanise(employee.employment_type)}</Badge>
                 {employee.record_status === "archived" ? (
                   <Badge variant="destructive">Archived</Badge>

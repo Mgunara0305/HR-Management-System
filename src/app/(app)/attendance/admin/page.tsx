@@ -7,6 +7,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -57,24 +58,6 @@ const ATTENDANCE_STATUSES = [
   "missing_clock_out",
   "exception",
 ] as const;
-
-const STATUS_BADGES: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
-  present: "default",
-  late: "destructive",
-  absent: "destructive",
-  unauthorised_absence: "destructive",
-  missing_clock_in: "outline",
-  missing_clock_out: "outline",
-  exception: "outline",
-};
-
-const ABSENCE_STATUS_BADGES: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
-  detected: "destructive",
-  awaiting_explanation: "destructive",
-  explained: "secondary",
-  manager_review: "secondary",
-  hr_review: "default",
-};
 
 function humanise(value: string): string {
   return value.replaceAll("_", " ");
@@ -353,9 +336,7 @@ export default async function AttendanceAdminPage({
                           {r.late_minutes > 0 ? `${r.late_minutes}m` : "—"}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={STATUS_BADGES[r.status] ?? "secondary"}>
-                            {humanise(r.status)}
-                          </Badge>
+                          <StatusBadge status={r.status} />
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-wrap gap-1">
@@ -434,9 +415,7 @@ export default async function AttendanceAdminPage({
                               .join(" · ") || "—"}
                           </TableCell>
                           <TableCell>
-                            <Badge variant={ABSENCE_STATUS_BADGES[a.status] ?? "secondary"}>
-                              {humanise(a.status)}
-                            </Badge>
+                            <StatusBadge status={a.status} />
                           </TableCell>
                           <TableCell className="text-right">
                             <ReviewAbsenceDialog
@@ -500,9 +479,7 @@ export default async function AttendanceAdminPage({
                           {formatDay(a.absence_date)}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={ABSENCE_STATUS_BADGES[a.status] ?? "secondary"}>
-                            {humanise(a.status)}
-                          </Badge>
+                          <StatusBadge status={a.status} />
                         </TableCell>
                         <TableCell className="text-muted-foreground">
                           {new Date(a.created_at).toLocaleDateString("en-GB", {
