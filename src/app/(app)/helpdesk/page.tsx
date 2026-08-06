@@ -7,6 +7,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -240,9 +241,7 @@ export default async function HelpdeskPage() {
             )}
           </TableCell>
           <TableCell>
-            <Badge variant={priority.variant} className={priority.className}>
-              {priority.label}
-            </Badge>
+            <StatusBadge {...priority} />
           </TableCell>
           <TableCell className="whitespace-nowrap">
             {resolveTarget.hasTarget ? (
@@ -292,9 +291,7 @@ export default async function HelpdeskPage() {
             )}
           </TableCell>
           <TableCell>
-            <Badge variant={status.variant} className={status.className}>
-              {status.label}
-            </Badge>
+            <StatusBadge {...status} />
           </TableCell>
           <TableCell className="text-right">
             <div className="flex justify-end gap-1">
@@ -483,9 +480,10 @@ export default async function HelpdeskPage() {
                             </p>
                           ) : null}
                           <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                            <Badge variant={priority.variant} className={priority.className}>
-                              {priority.label} by default
-                            </Badge>
+                            <StatusBadge
+                              {...priority}
+                              label={`${priority.label} by default`}
+                            />
                             {category.isConfidential ? (
                               <Badge variant="outline">Confidential</Badge>
                             ) : null}
@@ -537,9 +535,7 @@ export default async function HelpdeskPage() {
                         return (
                           <TableRow key={target.id} className={expired ? "opacity-60" : undefined}>
                             <TableCell>
-                              <Badge variant={priority.variant} className={priority.className}>
-                                {priority.label}
-                              </Badge>
+                              <StatusBadge {...priority} />
                             </TableCell>
                             <TableCell className="text-muted-foreground">
                               {target.category_id

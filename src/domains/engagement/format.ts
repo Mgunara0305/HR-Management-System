@@ -14,16 +14,41 @@
  * person.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
 
 export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
 
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a domain's style map.
+ */
+export interface ToneStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
+}
+
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * The raw `status` rides along so the badge can still choose a more specific
+ * icon for values like `draft` or `cancelled`, and so a call site cannot pair
+ * one status with another's label.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * Tones are chosen per map rather than by the shared `toneOf`, which keys on
+ * the word alone. That is not good enough here — `not_upheld` clears an
+ * employee in discipline and rejects a complaint in grievances, and `upheld`
+ * flips inside a single module: a finding upheld is critical, an appeal upheld
+ * is a good outcome for the same person.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
 }
 
 export function capitalise(value: string): string {
@@ -41,27 +66,26 @@ export function plural(count: number, noun: string): string {
 }
 
 function styleFor(
-  map: Record<string, BadgeStyle>,
+  map: Record<string, ToneStyle>,
   value: string | null | undefined,
 ): BadgeStyle {
-  if (!value) return { label: "—", variant: "outline" };
-  return map[value] ?? { label: titleise(value), variant: "outline" };
+  if (!value) return { status: "unknown", label: "—", tone: "neutral" };
+  const found = map[value];
+  return found
+    ? { status: value, ...found }
+    : { status: value, label: titleise(value), tone: "neutral" };
 }
 
 // ---------------------------------------------------------------------------
 // Surveys
 // ---------------------------------------------------------------------------
 
-const SURVEY_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  open: {
-    label: "Open",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  closed: { label: "Closed", variant: "secondary" },
-  archived: { label: "Archived", variant: "secondary" },
-  cancelled: { label: "Cancelled", variant: "outline" },
+const SURVEY_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  open: { label: "Open", tone: "info" },
+  closed: { label: "Closed", tone: "neutral" },
+  archived: { label: "Archived", tone: "neutral" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function surveyStatusStyle(value: string | null | undefined): BadgeStyle {
@@ -211,29 +235,13 @@ export function formatScore(value: number | string | null | undefined): string {
 // Suggestions
 // ---------------------------------------------------------------------------
 
-const SUGGESTION_STATUS_STYLES: Record<string, BadgeStyle> = {
-  received: {
-    label: "Received",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  under_review: {
-    label: "Being looked at",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  accepted: {
-    label: "Accepted",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  implemented: {
-    label: "Implemented",
-    variant: "default",
-    className: "bg-emerald-700 text-white dark:bg-emerald-800",
-  },
-  declined: { label: "Declined", variant: "outline" },
-  duplicate: { label: "Already suggested", variant: "outline" },
+const SUGGESTION_STATUS_STYLES: Record<string, ToneStyle> = {
+  received: { label: "Received", tone: "warn" },
+  under_review: { label: "Being looked at", tone: "warn" },
+  accepted: { label: "Accepted", tone: "good" },
+  implemented: { label: "Implemented", tone: "good" },
+  declined: { label: "Declined", tone: "neutral" },
+  duplicate: { label: "Already suggested", tone: "neutral" },
 };
 
 export function suggestionStatusStyle(value: string | null | undefined): BadgeStyle {
@@ -276,20 +284,12 @@ export const SUGGESTION_OPEN_STATUSES = ["received", "under_review"] as const;
 // Recognition
 // ---------------------------------------------------------------------------
 
-const RECOGNITION_STATUS_STYLES: Record<string, BadgeStyle> = {
-  nominated: {
-    label: "Nominated",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  approved: { label: "Approved", variant: "secondary" },
-  awarded: {
-    label: "Awarded",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  declined: { label: "Declined", variant: "outline" },
-  withdrawn: { label: "Withdrawn", variant: "outline" },
+const RECOGNITION_STATUS_STYLES: Record<string, ToneStyle> = {
+  nominated: { label: "Nominated", tone: "info" },
+  approved: { label: "Approved", tone: "good" },
+  awarded: { label: "Awarded", tone: "good" },
+  declined: { label: "Declined", tone: "neutral" },
+  withdrawn: { label: "Withdrawn", tone: "neutral" },
 };
 
 export function recognitionStatusStyle(value: string | null | undefined): BadgeStyle {

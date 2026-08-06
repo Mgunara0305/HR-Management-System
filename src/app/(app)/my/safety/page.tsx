@@ -5,7 +5,7 @@ import { ClipboardCheck, Megaphone, ShieldAlert } from "lucide-react";
 import { getAccessContext } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -300,9 +300,7 @@ export default async function MySafetyPage() {
                             {formatDate(issue.returned_on)}
                           </TableCell>
                           <TableCell>
-                            <Badge variant={status.variant} className={status.className}>
-                              {status.label}
-                            </Badge>
+                            <StatusBadge {...status} />
                           </TableCell>
                         </TableRow>
                       );
@@ -344,9 +342,7 @@ export default async function MySafetyPage() {
                       }
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant={status.variant} className={status.className}>
-                          {status.label}
-                        </Badge>
+                        <StatusBadge {...status} />
                         <span className="text-sm">
                           Absent from {formatDate(plan.absence_start)}
                           {plan.absence_end
@@ -450,9 +446,7 @@ export default async function MySafetyPage() {
                             {action.action}
                           </TableCell>
                           <TableCell>
-                            <Badge variant={control.variant} className={control.className}>
-                              {control.label}
-                            </Badge>
+                            <StatusBadge {...control} />
                           </TableCell>
                           <TableCell className="whitespace-nowrap">
                             {formatDate(action.due_date)}
@@ -463,14 +457,10 @@ export default async function MySafetyPage() {
                             ) : null}
                           </TableCell>
                           <TableCell>
-                            <Badge variant={priority.variant} className={priority.className}>
-                              {priority.label}
-                            </Badge>
+                            <StatusBadge {...priority} />
                           </TableCell>
                           <TableCell>
-                            <Badge variant={status.variant} className={status.className}>
-                              {status.label}
-                            </Badge>
+                            <StatusBadge {...status} />
                           </TableCell>
                           <TableCell className="text-right">
                             {isOutstanding(action.status) ? (

@@ -8,6 +8,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -287,12 +288,7 @@ export default async function SuccessionPage() {
                             >
                               {role.title}
                             </Link>
-                            <Badge
-                              variant={criticality.variant}
-                              className={`ml-2 ${criticality.className ?? ""}`}
-                            >
-                              {criticality.label}
-                            </Badge>
+                            <StatusBadge {...criticality} className="ml-2" />
                             {role.is_archived ? (
                               <Badge variant="outline" className="ml-2">
                                 Archived
@@ -318,9 +314,7 @@ export default async function SuccessionPage() {
                         <div className="flex shrink-0 flex-col items-end gap-2">
                           <div className="flex items-center gap-2">
                             <span className="text-xs text-muted-foreground">Vacancy risk</span>
-                            <Badge variant={vacancy.variant} className={vacancy.className}>
-                              {vacancy.label}
-                            </Badge>
+                            <StatusBadge {...vacancy} />
                           </div>
                           <div
                             className={
@@ -388,15 +382,8 @@ export default async function SuccessionPage() {
                                   )}
                                 </span>
                                 <span className="flex items-center gap-2">
-                                  <Badge
-                                    variant={readiness.variant}
-                                    className={readiness.className}
-                                  >
-                                    {readiness.label}
-                                  </Badge>
-                                  <Badge variant={status.variant} className={status.className}>
-                                    {status.label}
-                                  </Badge>
+                                  <StatusBadge {...readiness} />
+                                  <StatusBadge {...status} />
                                 </span>
                               </li>
                             );
@@ -470,14 +457,10 @@ export default async function SuccessionPage() {
                             {formatDate(assessment.assessed_on)}
                           </TableCell>
                           <TableCell>
-                            <Badge variant={risk.variant} className={risk.className}>
-                              {risk.label}
-                            </Badge>
+                            <StatusBadge {...risk} />
                           </TableCell>
                           <TableCell>
-                            <Badge variant={impact.variant} className={impact.className}>
-                              {impact.label}
-                            </Badge>
+                            <StatusBadge {...impact} />
                           </TableCell>
                           <TableCell className="max-w-96 text-sm">
                             {assessment.reasoning}

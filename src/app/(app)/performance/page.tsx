@@ -7,6 +7,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -364,12 +365,7 @@ export default async function PerformancePage() {
                             {formatDate(cycle.period_end)}
                           </TableCell>
                           <TableCell>
-                            <Badge
-                              variant={status.variant}
-                              className={status.className}
-                            >
-                              {status.label}
-                            </Badge>
+                            <StatusBadge {...status} />
                           </TableCell>
                           <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                             {formatPercent(cycle.goal_weight_percent, 0)} goals ·{" "}
@@ -438,12 +434,7 @@ export default async function PerformancePage() {
                     return (
                       <div key={status} className="rounded-md border p-3">
                         <dt className="text-xs text-muted-foreground">
-                          <Badge
-                            variant={style.variant}
-                            className={style.className}
-                          >
-                            {style.label}
-                          </Badge>
+                          <StatusBadge {...style} />
                         </dt>
                         <dd className="mt-1 text-lg font-semibold tabular-nums">
                           {statusCounts.get(status) ?? 0}
@@ -544,12 +535,7 @@ export default async function PerformancePage() {
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Badge
-                              variant={style.variant}
-                              className={style.className}
-                            >
-                              {style.label}
-                            </Badge>
+                            <StatusBadge {...style} />
                             <Button asChild variant="outline" size="xs">
                               <Link
                                 href={`/performance/calibration/${session.id}`}

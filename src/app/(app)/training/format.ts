@@ -6,6 +6,7 @@
  * point is, or on its own when no scale has been set.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
@@ -92,43 +93,43 @@ export function daysUntil(date: string | null | undefined): number | null {
   return Math.round((target - todayUtc) / 86_400_000);
 }
 
-export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
-
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a style map below.
+ */
+export interface ToneStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
 }
 
-const ENROLMENT_STATUS_STYLES: Record<string, BadgeStyle> = {
-  nominated: {
-    label: "Nominated",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  confirmed: {
-    label: "Confirmed",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  waitlisted: { label: "Waitlisted", variant: "outline" },
-  attended: {
-    label: "Attended",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  partially_attended: {
-    label: "Partly attended",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  absent: { label: "Absent", variant: "destructive" },
-  cancelled: { label: "Cancelled", variant: "outline" },
-  withdrawn: { label: "Withdrawn", variant: "outline" },
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * The raw `status` rides along so the badge can pick a more specific icon for
+ * values like `draft` or `cancelled`, and so a call site cannot pair one
+ * status with another's label.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
+}
+
+const ENROLMENT_STATUS_STYLES: Record<string, ToneStyle> = {
+  nominated: { label: "Nominated", tone: "info" },
+  confirmed: { label: "Confirmed", tone: "good" },
+  waitlisted: { label: "Waitlisted", tone: "warn" },
+  attended: { label: "Attended", tone: "good" },
+  partially_attended: { label: "Partly attended", tone: "warn" },
+  absent: { label: "Absent", tone: "warn" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+  withdrawn: { label: "Withdrawn", tone: "neutral" },
 };
 
 export function enrolmentStatusStyle(status: string): BadgeStyle {
-  return ENROLMENT_STATUS_STYLES[status] ?? { label: titleise(status), variant: "outline" };
+  return { status: status, ...(ENROLMENT_STATUS_STYLES[status] ?? { label: titleise(status), tone: "neutral" }) };
 }
 
 /** Statuses that occupy one of a session's places, matching the SQL guard. */
@@ -144,48 +145,28 @@ export function takesPlace(status: string): boolean {
   return (PLACE_TAKING_STATUSES as readonly string[]).includes(status);
 }
 
-const SESSION_STATUS_STYLES: Record<string, BadgeStyle> = {
-  scheduled: { label: "Scheduled", variant: "secondary" },
-  in_progress: {
-    label: "In progress",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  completed: {
-    label: "Completed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  cancelled: { label: "Cancelled", variant: "destructive" },
-  postponed: { label: "Postponed", variant: "outline" },
+const SESSION_STATUS_STYLES: Record<string, ToneStyle> = {
+  scheduled: { label: "Scheduled", tone: "info" },
+  in_progress: { label: "In progress", tone: "warn" },
+  completed: { label: "Completed", tone: "good" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+  postponed: { label: "Postponed", tone: "warn" },
 };
 
 export function sessionStatusStyle(status: string): BadgeStyle {
-  return SESSION_STATUS_STYLES[status] ?? { label: titleise(status), variant: "outline" };
+  return { status: status, ...(SESSION_STATUS_STYLES[status] ?? { label: titleise(status), tone: "neutral" }) };
 }
 
-const RESULT_STYLES: Record<string, BadgeStyle> = {
-  pass: {
-    label: "Pass",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  merit: {
-    label: "Merit",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  distinction: {
-    label: "Distinction",
-    variant: "default",
-    className: "bg-emerald-700 text-white dark:bg-emerald-800",
-  },
-  fail: { label: "Fail", variant: "destructive" },
-  incomplete: { label: "Incomplete", variant: "outline" },
+const RESULT_STYLES: Record<string, ToneStyle> = {
+  pass: { label: "Pass", tone: "good" },
+  merit: { label: "Merit", tone: "good" },
+  distinction: { label: "Distinction", tone: "good" },
+  fail: { label: "Fail", tone: "critical" },
+  incomplete: { label: "Incomplete", tone: "warn" },
 };
 
 export function resultStyle(result: string): BadgeStyle {
-  return RESULT_STYLES[result] ?? { label: titleise(result), variant: "outline" };
+  return { status: result, ...(RESULT_STYLES[result] ?? { label: titleise(result), tone: "neutral" }) };
 }
 
 /**
@@ -193,40 +174,31 @@ export function resultStyle(result: string): BadgeStyle {
  * from `missing`: a lapsed certificate is a compliance problem with a date
  * attached, not the same thing as never having held the skill at all.
  */
-const GAP_STATUS_STYLES: Record<string, BadgeStyle> = {
-  met: {
-    label: "Met",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  below_required: {
-    label: "Below required",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  missing: {
-    label: "Missing",
-    variant: "outline",
-    className: "border-dashed border-muted-foreground/60 text-muted-foreground",
-  },
-  expired: {
-    label: "Expired",
-    variant: "default",
-    className: "bg-destructive text-white dark:bg-destructive/80",
-  },
+const GAP_STATUS_STYLES: Record<string, ToneStyle> = {
+  met: { label: "Met", tone: "good" },
+  below_required: { label: "Below required", tone: "warn" },
+  missing: { label: "Missing", tone: "critical" },
+  expired: { label: "Expired", tone: "critical" },
 };
 
 export function gapStatusStyle(status: string): BadgeStyle {
-  return GAP_STATUS_STYLES[status] ?? { label: titleise(status), variant: "outline" };
+  return { status: status, ...(GAP_STATUS_STYLES[status] ?? { label: titleise(status), tone: "neutral" }) };
 }
 
-/** Row emphasis for the gap table, so expired reads differently from missing. */
+/**
+ * Row emphasis for the gap table, so expired reads differently from missing.
+ *
+ * Static class strings rather than the tone helpers used elsewhere: Tailwind
+ * cannot build a class name from a runtime value, and a row needs a class
+ * rather than an inline style so the table's own hover and stripe rules still
+ * win where they should.
+ */
 export function gapRowClass(status: string, isMandatory: boolean): string {
   if (status === "expired") {
     return "bg-destructive/10 border-l-2 border-l-destructive";
   }
   if (status === "missing" && isMandatory) {
-    return "bg-amber-50/60 dark:bg-amber-950/30";
+    return "bg-[var(--status-warn-surface)] border-l-2 border-l-[var(--status-warn)]";
   }
   return "";
 }
@@ -267,29 +239,17 @@ export const RESULT_OPTIONS = [
   { value: "incomplete", label: "Incomplete" },
 ] as const;
 
-const PLAN_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  submitted: {
-    label: "Submitted",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  approved: {
-    label: "Approved",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  rejected: { label: "Rejected", variant: "destructive" },
-  completed: {
-    label: "Completed",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  cancelled: { label: "Cancelled", variant: "outline" },
+const PLAN_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  submitted: { label: "Submitted", tone: "warn" },
+  approved: { label: "Approved", tone: "good" },
+  rejected: { label: "Rejected", tone: "warn" },
+  completed: { label: "Completed", tone: "good" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function planStatusStyle(status: string): BadgeStyle {
-  return PLAN_STATUS_STYLES[status] ?? { label: titleise(status), variant: "outline" };
+  return { status: status, ...(PLAN_STATUS_STYLES[status] ?? { label: titleise(status), tone: "neutral" }) };
 }
 
 /** The window the hub treats as "expiring soon". */

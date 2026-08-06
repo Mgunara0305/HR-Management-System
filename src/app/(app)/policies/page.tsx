@@ -6,6 +6,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getPolicySupabase } from "@/domains/policies/schema";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Card,
   CardContent,
@@ -267,12 +268,10 @@ export default async function PoliciesPage() {
                       </Badge>
                     ) : null}
                     {current ? (
-                      <Badge
-                        variant={versionStatusStyle(current.status).variant}
-                        className={versionStatusStyle(current.status).className}
-                      >
-                        Version {current.version_number} in force
-                      </Badge>
+                      <StatusBadge
+                        {...versionStatusStyle(current.status)}
+                        label={`Version ${current.version_number} in force`}
+                      />
                     ) : (
                       <Badge variant="outline">No version in force</Badge>
                     )}
@@ -421,12 +420,7 @@ export default async function PoliciesPage() {
                                     {version.version_number}
                                   </TableCell>
                                   <TableCell>
-                                    <Badge
-                                      variant={style.variant}
-                                      className={style.className}
-                                    >
-                                      {style.label}
-                                    </Badge>
+                                    <StatusBadge {...style} />
                                   </TableCell>
                                   <TableCell className="whitespace-nowrap">
                                     {formatDate(version.effective_from)}

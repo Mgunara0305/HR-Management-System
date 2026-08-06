@@ -7,6 +7,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getDisciplineSupabase } from "@/domains/discipline/schema";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -343,12 +344,8 @@ export default async function DisciplinaryCasePage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
-        <Badge variant={severity.variant} className={severity.className}>
-          {severity.label}
-        </Badge>
+        <StatusBadge {...status} />
+        <StatusBadge {...severity} />
         <Badge variant="outline">{capitalise(humanise(record.category))}</Badge>
       </div>
 
@@ -521,12 +518,7 @@ export default async function DisciplinaryCasePage({
                           </div>
                           <div className="flex shrink-0 flex-wrap items-center gap-2">
                             {allegation.finding ? (
-                              <Badge
-                                variant={finding.variant}
-                                className={finding.className}
-                              >
-                                {finding.label}
-                              </Badge>
+                              <StatusBadge {...finding} />
                             ) : (
                               <Badge variant="outline">No finding yet</Badge>
                             )}
@@ -792,12 +784,7 @@ export default async function DisciplinaryCasePage({
                           </p>
                         </div>
                         <div className="flex shrink-0 flex-wrap items-center gap-2">
-                          <Badge
-                            variant={hearingStatus.variant}
-                            className={hearingStatus.className}
-                          >
-                            {hearingStatus.label}
-                          </Badge>
+                          <StatusBadge {...hearingStatus} />
                           {canWriteRecords && hearing.status !== "held" ? (
                             <>
                               <RecordNoticeDialog
@@ -936,12 +923,7 @@ export default async function DisciplinaryCasePage({
                             {nameOf(sanction.decided_by_employee_id)}
                           </p>
                         </div>
-                        <Badge
-                          variant={sanctionStatus.variant}
-                          className={sanctionStatus.className}
-                        >
-                          {sanctionStatus.label}
-                        </Badge>
+                        <StatusBadge {...sanctionStatus} />
                       </div>
                       <p className="mt-2 text-sm whitespace-pre-line">
                         {sanction.reason}
@@ -1005,12 +987,7 @@ export default async function DisciplinaryCasePage({
                           </p>
                         </div>
                         <div className="flex shrink-0 flex-wrap items-center gap-2">
-                          <Badge
-                            variant={appealStatus.variant}
-                            className={appealStatus.className}
-                          >
-                            {appealStatus.label}
-                          </Badge>
+                          <StatusBadge {...appealStatus} />
                           {canHearAppeal &&
                           OPEN_APPEAL_STATUSES.includes(appeal.status) ? (
                             <DecideAppealDialog

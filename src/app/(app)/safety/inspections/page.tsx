@@ -8,6 +8,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -222,9 +223,7 @@ export default async function InspectionsPage() {
                   <CardTitle className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-sm">{reference}</span>
                     {titleise(inspection.inspection_type)}
-                    <Badge variant={status.variant} className={status.className}>
-                      {status.label}
-                    </Badge>
+                    <StatusBadge {...status} />
                     {late ? (
                       <Badge variant="destructive">
                         {plural(Math.abs(days ?? 0), "day")} past its date
@@ -324,9 +323,7 @@ export default async function InspectionsPage() {
                                   {finding.finding}
                                 </TableCell>
                                 <TableCell>
-                                  <Badge variant={risk.variant} className={risk.className}>
-                                    {risk.label}
-                                  </Badge>
+                                  <StatusBadge {...risk} />
                                 </TableCell>
                                 <TableCell className="text-muted-foreground">
                                   {finding.location ?? "—"}
@@ -336,24 +333,14 @@ export default async function InspectionsPage() {
                                     <>
                                       <span className="text-sm">{linked.action}</span>
                                       <span className="mt-1 flex flex-wrap gap-1">
-                                        <Badge
-                                          variant={
-                                            controlLevelStyle(linked.control_level).variant
-                                          }
-                                          className={
-                                            controlLevelStyle(linked.control_level).className
-                                          }
-                                        >
-                                          {controlLevelStyle(linked.control_level).label}
-                                        </Badge>
-                                        <Badge
-                                          variant={actionStatusStyle(linked.status).variant}
-                                          className={
-                                            actionStatusStyle(linked.status).className
-                                          }
-                                        >
-                                          {actionStatusStyle(linked.status).label}
-                                        </Badge>
+                                        <StatusBadge
+                                          {...controlLevelStyle(
+                                            linked.control_level,
+                                          )}
+                                        />
+                                        <StatusBadge
+                                          {...actionStatusStyle(linked.status)}
+                                        />
                                       </span>
                                     </>
                                   ) : (

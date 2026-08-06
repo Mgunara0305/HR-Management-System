@@ -8,6 +8,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -208,9 +209,7 @@ export default async function TrainingSessionPage({
               <Fact
                 label="Status"
                 value={
-                  <Badge variant={status.variant} className={status.className}>
-                    {status.label}
-                  </Badge>
+                  <StatusBadge {...status} />
                 }
               />
               <Fact
@@ -384,21 +383,14 @@ export default async function TrainingSessionPage({
                             ) : null}
                           </TableCell>
                           <TableCell>
-                            <Badge
-                              variant={enrolmentStatus.variant}
-                              className={enrolmentStatus.className}
-                            >
-                              {enrolmentStatus.label}
-                            </Badge>
+                            <StatusBadge {...enrolmentStatus} />
                           </TableCell>
                           <TableCell>
                             {enrolment.result ? (
                               (() => {
                                 const style = resultStyle(enrolment.result);
                                 return (
-                                  <Badge variant={style.variant} className={style.className}>
-                                    {style.label}
-                                  </Badge>
+                                  <StatusBadge {...style} />
                                 );
                               })()
                             ) : (

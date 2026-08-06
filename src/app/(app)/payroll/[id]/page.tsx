@@ -12,6 +12,7 @@ import type {
   PayrollEmployerContributionRow,
 } from "@/lib/database/types";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -377,9 +378,7 @@ export default async function PayrollRunPage({
       ) : null}
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
+        <StatusBadge {...status} />
         <Badge variant="outline">v{run.version}</Badge>
         <Badge variant="outline">{runTypeLabel(run.run_type)}</Badge>
         <Badge variant="outline">{currency}</Badge>
@@ -603,9 +602,7 @@ export default async function PayrollRunPage({
                   return (
                     <section key={severity} className="grid gap-2">
                       <h3 className="flex items-center gap-2 text-sm font-medium">
-                        <Badge variant={style.variant} className={style.className}>
-                          {style.label}
-                        </Badge>
+                        <StatusBadge {...style} />
                         <span className="text-muted-foreground">
                           {plural(bySeverity.length, "exception")}
                         </span>

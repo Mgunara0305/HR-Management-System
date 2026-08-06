@@ -10,16 +10,41 @@
  * rendering of `resolve_due_at`, not a calculation of performance.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
 
 export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
 
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a domain's style map.
+ */
+export interface ToneStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
+}
+
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * The raw `status` rides along so the badge can still choose a more specific
+ * icon for values like `draft` or `cancelled`, and so a call site cannot pair
+ * one status with another's label.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * Tones are chosen per map rather than by the shared `toneOf`, which keys on
+ * the word alone. That is not good enough here — `not_upheld` clears an
+ * employee in discipline and rejects a complaint in grievances, and `upheld`
+ * flips inside a single module: a finding upheld is critical, an appeal upheld
+ * is a good outcome for the same person.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
 }
 
 export function capitalise(value: string): string {
@@ -37,56 +62,39 @@ export function plural(count: number, noun: string): string {
 }
 
 function styleFor(
-  map: Record<string, BadgeStyle>,
+  map: Record<string, ToneStyle>,
   value: string | null | undefined,
 ): BadgeStyle {
-  if (!value) return { label: "—", variant: "outline" };
-  return map[value] ?? { label: titleise(value), variant: "outline" };
+  if (!value) return { status: "unknown", label: "—", tone: "neutral" };
+  const found = map[value];
+  return found
+    ? { status: value, ...found }
+    : { status: value, label: capitalise(humanise(value)), tone: "neutral" };
 }
 
 // ---------------------------------------------------------------------------
 // Status and priority
 // ---------------------------------------------------------------------------
 
-const STATUS_STYLES: Record<string, BadgeStyle> = {
-  open: {
-    label: "Open",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  acknowledged: { label: "Acknowledged", variant: "secondary" },
-  in_progress: {
-    label: "In progress",
-    variant: "default",
-    className: "bg-indigo-600 text-white dark:bg-indigo-700",
-  },
-  waiting_on_employee: {
-    label: "Waiting on the employee",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  resolved: {
-    label: "Resolved",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  closed: { label: "Closed", variant: "secondary" },
-  cancelled: { label: "Cancelled", variant: "outline" },
+const STATUS_STYLES: Record<string, ToneStyle> = {
+  open: { label: "Open", tone: "warn" },
+  acknowledged: { label: "Acknowledged", tone: "warn" },
+  in_progress: { label: "In progress", tone: "warn" },
+  waiting_on_employee: { label: "Waiting on the employee", tone: "info" },
+  resolved: { label: "Resolved", tone: "good" },
+  closed: { label: "Closed", tone: "neutral" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function ticketStatusStyle(value: string | null | undefined): BadgeStyle {
   return styleFor(STATUS_STYLES, value);
 }
 
-const PRIORITY_STYLES: Record<string, BadgeStyle> = {
-  low: { label: "Low", variant: "outline" },
-  normal: { label: "Normal", variant: "outline" },
-  high: {
-    label: "High",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  urgent: { label: "Urgent", variant: "destructive" },
+const PRIORITY_STYLES: Record<string, ToneStyle> = {
+  low: { label: "Low", tone: "neutral" },
+  normal: { label: "Normal", tone: "info" },
+  high: { label: "High", tone: "warn" },
+  urgent: { label: "Urgent", tone: "critical" },
 };
 
 export function priorityStyle(value: string | null | undefined): BadgeStyle {
@@ -218,49 +226,64 @@ export interface DirectionStyle {
   label: string;
   /** Who can read a message of this kind. Shown on the thread. */
   audience: string;
-  /** Container styling — internal notes must not look like a reply. */
+  tone: StatusTone;
+  /** Structure only. The colour comes from the tone. */
   className: string;
-  badge: BadgeStyle;
+  badge: ToneStyle;
 }
 
 /**
  * An internal note and a reply to the employee are different in one way that
  * matters more than any other: the employee reads the reply and never sees the
  * note. The two are styled so that nobody has to remember which is which.
+ *
+ * The internal lane keeps a dashed edge as well as its tone. Colour alone
+ * decides nothing here — somebody with a colour vision deficiency, or reading
+ * a printed thread, must still be able to tell a private note from a reply
+ * that has gone to an employee. The badge says it in words too.
  */
 export const DIRECTION_STYLES: Record<MessageDirection, DirectionStyle> = {
   from_employee: {
     label: "From the employee",
     audience: "Written by the employee.",
-    className: "border-l-4 border-l-sky-500 bg-sky-50/60 dark:bg-sky-950/40",
-    badge: {
-      label: "From the employee",
-      variant: "secondary",
-      className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-    },
+    tone: "info",
+    className: "border-l-4",
+    badge: { label: "From the employee", tone: "info" },
   },
   to_employee: {
     label: "Reply to the employee",
     audience: "The employee can read this.",
-    className: "border-l-4 border-l-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/40",
-    badge: {
-      label: "Sent to the employee",
-      variant: "default",
-      className: "bg-emerald-600 text-white dark:bg-emerald-700",
-    },
+    tone: "good",
+    className: "border-l-4",
+    badge: { label: "Sent to the employee", tone: "good" },
   },
   internal: {
     label: "Internal note",
     audience: "Not visible to the employee.",
-    className:
-      "border-l-4 border-l-amber-500 border-dashed bg-amber-50/70 dark:bg-amber-950/40",
-    badge: {
-      label: "Internal — the employee cannot see this",
-      variant: "secondary",
-      className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-    },
+    tone: "warn",
+    className: "border-l-4 border-dashed",
+    badge: { label: "Internal — the employee cannot see this", tone: "warn" },
   },
 };
+
+/**
+ * The lane's colours, as an inline style rather than classes.
+ *
+ * Tailwind cannot build a class name from a runtime value and the tone is only
+ * known at runtime, so these have to be inline — the same reason `StatusBadge`
+ * sets its own colours this way.
+ */
+export function laneStyle(tone: StatusTone): React.CSSProperties {
+  return {
+    borderLeftColor: `var(--status-${tone})`,
+    background: `var(--status-${tone}-surface)`,
+  };
+}
+
+/** The ink for a line of text belonging to a lane, e.g. its audience note. */
+export function laneInk(tone: StatusTone): React.CSSProperties {
+  return { color: `var(--status-${tone})` };
+}
 
 export function directionStyle(value: string | null | undefined): DirectionStyle {
   if (value === "to_employee" || value === "internal" || value === "from_employee") {

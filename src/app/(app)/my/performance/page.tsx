@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { getAccessContext } from "@/lib/permissions";
 import { getServerSupabase } from "@/lib/database/server";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -241,9 +241,7 @@ export default async function MyPerformancePage() {
           <section key={cycle.id} className="grid gap-4">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold">{cycle.name}</h2>
-              <Badge variant={cycleStatus.variant} className={cycleStatus.className}>
-                {cycleStatus.label}
-              </Badge>
+              <StatusBadge {...cycleStatus} />
               <span className="text-sm text-muted-foreground">
                 {formatDate(cycle.period_start)} – {formatDate(cycle.period_end)} ·{" "}
                 {formatPercent(cycle.goal_weight_percent, 0)} goals ·{" "}
@@ -306,12 +304,7 @@ export default async function MyPerformancePage() {
                               </p>
                             </div>
                             <div className="flex shrink-0 items-center gap-2">
-                              <Badge
-                                variant={goalStatus.variant}
-                                className={goalStatus.className}
-                              >
-                                {goalStatus.label}
-                              </Badge>
+                              <StatusBadge {...goalStatus} />
                               {cycleOpen && goal.status !== "withdrawn" ? (
                                 <RecordProgressDialog
                                   goalId={goal.id}
@@ -430,12 +423,7 @@ export default async function MyPerformancePage() {
                   <div className="grid gap-6">
                     <div className="flex flex-wrap items-center gap-2">
                       {reviewStatus ? (
-                        <Badge
-                          variant={reviewStatus.variant}
-                          className={reviewStatus.className}
-                        >
-                          {reviewStatus.label}
-                        </Badge>
+                        <StatusBadge {...reviewStatus} />
                       ) : null}
                       <span className="text-sm text-muted-foreground">
                         Shared {formatDateTime(review.shared_at)}

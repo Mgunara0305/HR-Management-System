@@ -5,7 +5,7 @@ import { requirePermission } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -258,12 +258,7 @@ export default async function WorkforceRequestsPage() {
                         {formatDate(request.required_by)}
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant={status.variant}
-                          className={status.className}
-                        >
-                          {status.label}
-                        </Badge>
+                        <StatusBadge {...status} />
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-muted-foreground">
                         {request.decided_at ? (
@@ -366,9 +361,7 @@ export default async function WorkforceRequestsPage() {
                     <span className="font-medium">
                       {request.reference ?? request.job_title}
                     </span>
-                    <Badge variant={status.variant} className={status.className}>
-                      {status.label}
-                    </Badge>
+                    <StatusBadge {...status} />
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {request.job_title} · {plural(request.headcount, "post")} ·{" "}

@@ -4,7 +4,7 @@ import { getAccessContext } from "@/lib/permissions";
 import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import type { Tables } from "@/lib/database/database.types";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Card,
   CardContent,
@@ -15,6 +15,7 @@ import {
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   directionStyle,
+  laneStyle,
   formatDateTime,
   isOpenStatus,
   isRateable,
@@ -141,12 +142,8 @@ export default async function MyRequestsPage() {
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-            <Badge variant={priority.variant} className={priority.className}>
-              {priority.label}
-            </Badge>
-            <Badge variant={status.variant} className={status.className}>
-              {status.label}
-            </Badge>
+            <StatusBadge {...priority} />
+            <StatusBadge {...status} />
           </div>
         </div>
 
@@ -182,6 +179,7 @@ export default async function MyRequestsPage() {
                   <li
                     key={message.id}
                     className={`rounded-md border p-2.5 ${style.className}`}
+                    style={laneStyle(style.tone)}
                   >
                     <p className="mb-1 text-xs font-medium">
                       {message.direction === "from_employee" ? "You" : "HR helpdesk"}

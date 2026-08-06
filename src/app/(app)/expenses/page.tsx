@@ -7,7 +7,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -210,7 +210,13 @@ export default async function ExpensesPage() {
                         return (
                           <TableRow
                             key={claim.id}
-                            className={waiting ? "bg-sky-50/60 dark:bg-sky-950/30" : undefined}
+                            // Awaiting a reviewer, so the row carries the same
+                            // warn surface its status badge does. A static
+                            // class rather than the tone helper: Tailwind
+                            // cannot build a class name from a runtime value.
+                            className={
+                              waiting ? "bg-[var(--status-warn-surface)]" : undefined
+                            }
                           >
                             <TableCell className="font-mono text-xs">
                               <Link
@@ -244,12 +250,7 @@ export default async function ExpensesPage() {
                               )}
                             </TableCell>
                             <TableCell>
-                              <Badge
-                                variant={status.variant}
-                                className={status.className}
-                              >
-                                {status.label}
-                              </Badge>
+                              <StatusBadge {...status} />
                             </TableCell>
                             <TableCell className="text-right">
                               <Button asChild variant="outline" size="xs">
@@ -277,9 +278,7 @@ export default async function ExpensesPage() {
                           <span className="font-mono text-xs">
                             {claim.reference ?? "No reference"}
                           </span>
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                         </div>
                         <p className="mt-1 font-medium">{claim.title}</p>
                         <p className="mt-1 text-sm text-muted-foreground">

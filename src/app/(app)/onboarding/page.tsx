@@ -8,6 +8,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -310,12 +311,7 @@ export default async function OnboardingPage() {
                               {formatDate(plan.target_completion_date)}
                             </TableCell>
                             <TableCell>
-                              <Badge
-                                variant={status.variant}
-                                className={status.className}
-                              >
-                                {status.label}
-                              </Badge>
+                              <StatusBadge {...status} />
                             </TableCell>
                             <TableCell>
                               <ProgressBar progress={progress} />
@@ -356,9 +352,7 @@ export default async function OnboardingPage() {
                           <span className="font-medium">
                             {nameFor(plan.employee_id)}
                           </span>
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">
                           Started {formatDate(plan.start_date)} · target{" "}
@@ -446,12 +440,7 @@ export default async function OnboardingPage() {
                               {relativeDays(probation.end_date)}
                             </TableCell>
                             <TableCell>
-                              <Badge
-                                variant={status.variant}
-                                className={status.className}
-                              >
-                                {status.label}
-                              </Badge>
+                              <StatusBadge {...status} />
                               {probation.extension_count > 0 ? (
                                 <span className="ml-2 text-xs text-muted-foreground">
                                   ×{probation.extension_count}
@@ -539,9 +528,7 @@ export default async function OnboardingPage() {
                                 Decided {formatDate(probation.decided_at)}
                               </span>
                             </span>
-                            <Badge variant={status.variant} className={status.className}>
-                              {status.label}
-                            </Badge>
+                            <StatusBadge {...status} />
                           </li>
                         );
                       })}

@@ -9,6 +9,7 @@ import { getServerSupabase } from "@/lib/database/server";
 import type { Tables } from "@/lib/database/database.types";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -133,9 +134,7 @@ function ClearanceRow({
           ) : (
             <Badge variant="secondary">Optional</Badge>
           )}
-          <Badge variant={status.variant} className={status.className}>
-            {status.label}
-          </Badge>
+          <StatusBadge {...status} />
           {canManage ? (
             open ? (
               <>
@@ -302,17 +301,13 @@ export default async function OffboardingCasePage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
+        <StatusBadge {...status} />
         <Badge variant="outline">{reasonLabel(record.reason)}</Badge>
         {settlement ? (
-          <Badge
-            variant={settlementStatusStyle(settlement.status).variant}
-            className={settlementStatusStyle(settlement.status).className}
-          >
-            Final pay: {settlementStatusStyle(settlement.status).label}
-          </Badge>
+          <StatusBadge
+            {...settlementStatusStyle(settlement.status)}
+            label={`Final pay: ${settlementStatusStyle(settlement.status).label}`}
+          />
         ) : (
           <Badge variant="outline">Final pay not calculated</Badge>
         )}

@@ -7,6 +7,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -135,9 +136,7 @@ export default async function ImprovementPlanPage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
+        <StatusBadge {...status} />
         <span className="text-sm text-muted-foreground">
           {plural(objectiveRows.length, "objective")} ·{" "}
           {plural(checkinRows.length, "check-in")} · check in every{" "}
@@ -298,12 +297,7 @@ export default async function ImprovementPlanPage({
                             ) : null}
                           </div>
                           <div className="flex shrink-0 items-center gap-2">
-                            <Badge
-                              variant={objectiveStatus.variant}
-                              className={objectiveStatus.className}
-                            >
-                              {objectiveStatus.label}
-                            </Badge>
+                            <StatusBadge {...objectiveStatus} />
                             {canManage && (isDraft || isOpen) ? (
                               <AssessObjectiveDialog
                                 objectiveId={objective.id}

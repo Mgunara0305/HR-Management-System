@@ -8,6 +8,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -274,12 +275,8 @@ export default async function AssetDetailPage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
-        <Badge variant={condition.variant} className={condition.className}>
-          {condition.label}
-        </Badge>
+        <StatusBadge {...status} />
+        <StatusBadge {...condition} />
         {category ? (
           <Badge variant="outline">
             {category.requires_return ? "Must be returned" : "Not expected back"}
@@ -497,12 +494,7 @@ export default async function AssetDetailPage({
                               )}
                             </TableCell>
                             <TableCell>
-                              <Badge
-                                variant={outcome.variant}
-                                className={outcome.className}
-                              >
-                                {outcome.label}
-                              </Badge>
+                              <StatusBadge {...outcome} />
                             </TableCell>
                           </TableRow>
                         );
@@ -521,12 +513,7 @@ export default async function AssetDetailPage({
                           <span className="font-medium">
                             {employeeName(assignment.employee_id)}
                           </span>
-                          <Badge
-                            variant={outcome.variant}
-                            className={outcome.className}
-                          >
-                            {outcome.label}
-                          </Badge>
+                          <StatusBadge {...outcome} />
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">
                           {formatDate(assignment.issued_on)} —{" "}
@@ -593,18 +580,9 @@ export default async function AssetDetailPage({
                   return (
                     <div key={incident.id} className="rounded-lg border p-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant={type.variant} className={type.className}>
-                          {type.label}
-                        </Badge>
-                        <Badge variant={state.variant} className={state.className}>
-                          {state.label}
-                        </Badge>
-                        <Badge
-                          variant={recovery.variant}
-                          className={recovery.className}
-                        >
-                          {recovery.label}
-                        </Badge>
+                        <StatusBadge {...type} />
+                        <StatusBadge {...state} />
+                        <StatusBadge {...recovery} />
                         <span className="text-sm text-muted-foreground">
                           {formatDate(incident.occurred_on)}
                           {incident.employee_id

@@ -16,6 +16,7 @@ import {
   humanise,
   plural,
   type BadgeStyle,
+  type ToneStyle,
 } from "../payroll/format";
 
 export {
@@ -27,7 +28,7 @@ export {
   humanise,
   plural,
 };
-export type { BadgeStyle };
+export type { BadgeStyle, ToneStyle };
 
 /** Scores are percentages the database holds to two decimals. */
 export function formatScore(
@@ -71,160 +72,101 @@ export function salaryRangeLabel(vacancy: {
 // Status styling --------------------------------------------------------------
 
 function styleOf(
-  styles: Record<string, BadgeStyle>,
+  styles: Record<string, ToneStyle>,
   value: string | null | undefined,
 ): BadgeStyle {
-  if (!value) return { label: "—", variant: "outline" };
-  return (
-    styles[value] ?? { label: capitalise(humanise(value)), variant: "outline" }
-  );
+  if (!value) return { status: "unknown", label: "—", tone: "neutral" };
+  return {
+    status: value,
+    ...(styles[value] ?? { label: capitalise(humanise(value)), tone: "neutral" }),
+  };
 }
 
-const REQUEST_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  submitted: {
-    label: "Awaiting decision",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  approved: {
-    label: "Approved",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  rejected: { label: "Rejected", variant: "destructive" },
-  cancelled: { label: "Cancelled", variant: "outline" },
-  fulfilled: { label: "Fulfilled", variant: "secondary" },
+const REQUEST_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  submitted: { label: "Awaiting decision", tone: "warn" },
+  approved: { label: "Approved", tone: "good" },
+  rejected: { label: "Rejected", tone: "critical" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+  fulfilled: { label: "Fulfilled", tone: "good" },
 };
 
 export function requestStatusStyle(status: string | null): BadgeStyle {
   return styleOf(REQUEST_STATUS_STYLES, status);
 }
 
-const VACANCY_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  open: {
-    label: "Open",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  on_hold: {
-    label: "On hold",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  filled: {
-    label: "Filled",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  closed: { label: "Closed", variant: "secondary" },
-  cancelled: { label: "Cancelled", variant: "destructive" },
+const VACANCY_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  open: { label: "Open", tone: "info" },
+  on_hold: { label: "On hold", tone: "warn" },
+  filled: { label: "Filled", tone: "good" },
+  closed: { label: "Closed", tone: "neutral" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function vacancyStatusStyle(status: string | null): BadgeStyle {
   return styleOf(VACANCY_STATUS_STYLES, status);
 }
 
-const APPLICATION_STATUS_STYLES: Record<string, BadgeStyle> = {
-  active: { label: "Active", variant: "secondary" },
-  offered: {
-    label: "Offered",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  hired: {
-    label: "Hired",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  rejected: { label: "Not selected", variant: "destructive" },
-  withdrawn: { label: "Withdrawn", variant: "outline" },
-  on_hold: { label: "On hold", variant: "outline" },
+const APPLICATION_STATUS_STYLES: Record<string, ToneStyle> = {
+  active: { label: "Active", tone: "info" },
+  offered: { label: "Offered", tone: "good" },
+  hired: { label: "Hired", tone: "good" },
+  rejected: { label: "Not selected", tone: "neutral" },
+  withdrawn: { label: "Withdrawn", tone: "neutral" },
+  on_hold: { label: "On hold", tone: "warn" },
 };
 
 export function applicationStatusStyle(status: string | null): BadgeStyle {
   return styleOf(APPLICATION_STATUS_STYLES, status);
 }
 
-const OFFER_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  pending_approval: {
-    label: "Awaiting approval",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  approved: {
-    label: "Approved",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  issued: {
-    label: "Issued",
-    variant: "default",
-    className: "bg-indigo-600 text-white dark:bg-indigo-700",
-  },
-  accepted: {
-    label: "Accepted",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  declined: { label: "Declined", variant: "destructive" },
-  withdrawn: { label: "Withdrawn", variant: "outline" },
-  expired: { label: "Expired", variant: "outline" },
-  superseded: { label: "Superseded", variant: "outline" },
+const OFFER_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  pending_approval: { label: "Awaiting approval", tone: "warn" },
+  approved: { label: "Approved", tone: "good" },
+  issued: { label: "Issued", tone: "info" },
+  accepted: { label: "Accepted", tone: "good" },
+  declined: { label: "Declined", tone: "warn" },
+  withdrawn: { label: "Withdrawn", tone: "neutral" },
+  expired: { label: "Expired", tone: "neutral" },
+  superseded: { label: "Superseded", tone: "neutral" },
 };
 
 export function offerStatusStyle(status: string | null): BadgeStyle {
   return styleOf(OFFER_STATUS_STYLES, status);
 }
 
-const CHECK_STATUS_STYLES: Record<string, BadgeStyle> = {
-  pending: { label: "Pending", variant: "outline" },
-  in_progress: { label: "In progress", variant: "secondary" },
-  clear: {
-    label: "Clear",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  flagged: {
-    label: "Flagged",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  failed: { label: "Failed", variant: "destructive" },
-  waived: { label: "Waived", variant: "outline" },
+const CHECK_STATUS_STYLES: Record<string, ToneStyle> = {
+  pending: { label: "Pending", tone: "neutral" },
+  in_progress: { label: "In progress", tone: "warn" },
+  clear: { label: "Clear", tone: "good" },
+  flagged: { label: "Flagged", tone: "warn" },
+  failed: { label: "Failed", tone: "critical" },
+  waived: { label: "Waived", tone: "neutral" },
 };
 
 export function checkStatusStyle(status: string | null): BadgeStyle {
   return styleOf(CHECK_STATUS_STYLES, status);
 }
 
-const INTERVIEW_STATUS_STYLES: Record<string, BadgeStyle> = {
-  scheduled: { label: "Scheduled", variant: "secondary" },
-  completed: {
-    label: "Completed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  cancelled: { label: "Cancelled", variant: "outline" },
-  no_show: { label: "No show", variant: "destructive" },
-  rescheduled: { label: "Rescheduled", variant: "outline" },
+const INTERVIEW_STATUS_STYLES: Record<string, ToneStyle> = {
+  scheduled: { label: "Scheduled", tone: "info" },
+  completed: { label: "Completed", tone: "good" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+  no_show: { label: "No show", tone: "warn" },
+  rescheduled: { label: "Rescheduled", tone: "neutral" },
 };
 
 export function interviewStatusStyle(status: string | null): BadgeStyle {
   return styleOf(INTERVIEW_STATUS_STYLES, status);
 }
 
-const SCREENING_OUTCOME_STYLES: Record<string, BadgeStyle> = {
-  pending: { label: "Pending", variant: "outline" },
-  shortlisted: {
-    label: "Shortlisted",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  rejected: { label: "Rejected", variant: "destructive" },
-  hold: { label: "On hold", variant: "secondary" },
+const SCREENING_OUTCOME_STYLES: Record<string, ToneStyle> = {
+  pending: { label: "Pending", tone: "neutral" },
+  shortlisted: { label: "Shortlisted", tone: "good" },
+  rejected: { label: "Rejected", tone: "neutral" },
+  hold: { label: "On hold", tone: "warn" },
 };
 
 export function screeningOutcomeStyle(outcome: string | null): BadgeStyle {

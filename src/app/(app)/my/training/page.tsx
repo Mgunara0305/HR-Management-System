@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { getAccessContext } from "@/lib/permissions";
 import { getServerSupabase } from "@/lib/database/server";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Card,
   CardAction,
@@ -319,9 +319,7 @@ export default async function MyTrainingPage() {
                           {session?.location ?? "—"}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                           {enrolment.attendance_note ? (
                             <span className="block text-xs text-muted-foreground">
                               {enrolment.attendance_note}
@@ -333,9 +331,7 @@ export default async function MyTrainingPage() {
                             (() => {
                               const style = resultStyle(enrolment.result);
                               return (
-                                <Badge variant={style.variant} className={style.className}>
-                                  {style.label}
-                                </Badge>
+                                <StatusBadge {...style} />
                               );
                             })()
                           ) : (

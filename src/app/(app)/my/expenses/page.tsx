@@ -6,7 +6,7 @@ import { getAccessContext } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import type { Tables } from "@/lib/database/database.types";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -208,9 +208,7 @@ export default async function MyExpensesPage() {
               return (
                 <TableRow key={line.id}>
                   <TableCell>
-                    <Badge variant={type.variant} className={type.className}>
-                      {type.label}
-                    </Badge>
+                    <StatusBadge {...type} />
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground">
                     {formatDate(line.expense_date)}
@@ -329,9 +327,7 @@ export default async function MyExpensesPage() {
                           </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                           {canClaim ? (
                             <>
                               <AddExpenseLineDialog
@@ -391,9 +387,7 @@ export default async function MyExpensesPage() {
                           </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                           {canReadQueue ? (
                             <Button asChild variant="outline" size="xs">
                               <Link href={`/expenses/${claim.id}`}>Open</Link>
@@ -477,9 +471,7 @@ export default async function MyExpensesPage() {
                           </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                           {canClaim &&
                           trip.status !== "rejected" &&
                           trip.status !== "cancelled" ? (
@@ -510,12 +502,7 @@ export default async function MyExpensesPage() {
                                 key={advance.id}
                                 className="flex flex-wrap items-center gap-2"
                               >
-                                <Badge
-                                  variant={advanceStatus.variant}
-                                  className={advanceStatus.className}
-                                >
-                                  {advanceStatus.label}
-                                </Badge>
+                                <StatusBadge {...advanceStatus} />
                                 <span className="tabular-nums">
                                   {formatMoney(advance.amount, advance.currency_code)}
                                 </span>

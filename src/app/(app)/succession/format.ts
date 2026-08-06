@@ -6,6 +6,7 @@
  * computed from tenure, pay, performance, or any other proxy.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
@@ -23,39 +24,40 @@ export function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
-
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a style map below.
+ */
+export interface ToneStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
 }
 
-const READINESS_STYLES: Record<string, BadgeStyle> = {
-  ready_now: {
-    label: "Ready now",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  ready_1_2_years: {
-    label: "Ready in 1–2 years",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  ready_3_5_years: {
-    label: "Ready in 3–5 years",
-    variant: "secondary",
-  },
-  developing: {
-    label: "Developing",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  not_ready: { label: "Not ready", variant: "outline" },
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * The raw `status` rides along so the badge can pick a more specific icon for
+ * values like `draft` or `cancelled`, and so a call site cannot pair one
+ * status with another's label.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
+}
+
+const READINESS_STYLES: Record<string, ToneStyle> = {
+  ready_now: { label: "Ready now", tone: "good" },
+  ready_1_2_years: { label: "Ready in 1–2 years", tone: "info" },
+  ready_3_5_years: { label: "Ready in 3–5 years", tone: "info" },
+  developing: { label: "Developing", tone: "neutral" },
+  not_ready: { label: "Not ready", tone: "neutral" },
 };
 
 export function readinessStyle(readiness: string): BadgeStyle {
-  return READINESS_STYLES[readiness] ?? { label: titleise(readiness), variant: "outline" };
+  return { status: readiness, ...(READINESS_STYLES[readiness] ?? { label: titleise(readiness), tone: "neutral" }) };
 }
 
 /** Soonest-ready first; anything unrecognised sorts to the end. */
@@ -85,48 +87,36 @@ export function countsTowardsCover(status: string): boolean {
   return status === "active" || status === "appointed";
 }
 
-const CRITICALITY_STYLES: Record<string, BadgeStyle> = {
-  critical: { label: "Critical", variant: "destructive" },
-  high: {
-    label: "High",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  medium: { label: "Medium", variant: "outline" },
+const CRITICALITY_STYLES: Record<string, ToneStyle> = {
+  critical: { label: "Critical", tone: "critical" },
+  high: { label: "High", tone: "warn" },
+  medium: { label: "Medium", tone: "neutral" },
 };
 
 export function criticalityStyle(criticality: string): BadgeStyle {
-  return CRITICALITY_STYLES[criticality] ?? { label: titleise(criticality), variant: "outline" };
+  return { status: criticality, ...(CRITICALITY_STYLES[criticality] ?? { label: titleise(criticality), tone: "neutral" }) };
 }
 
-const RISK_STYLES: Record<string, BadgeStyle> = {
-  high: { label: "High", variant: "destructive" },
-  medium: {
-    label: "Medium",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  low: { label: "Low", variant: "outline" },
-  critical: { label: "Critical", variant: "destructive" },
+const RISK_STYLES: Record<string, ToneStyle> = {
+  high: { label: "High", tone: "warn" },
+  medium: { label: "Medium", tone: "info" },
+  low: { label: "Low", tone: "neutral" },
+  critical: { label: "Critical", tone: "critical" },
 };
 
 export function riskStyle(risk: string): BadgeStyle {
-  return RISK_STYLES[risk] ?? { label: titleise(risk), variant: "outline" };
+  return { status: risk, ...(RISK_STYLES[risk] ?? { label: titleise(risk), tone: "neutral" }) };
 }
 
-const CANDIDATE_STATUS_STYLES: Record<string, BadgeStyle> = {
-  active: { label: "Active", variant: "secondary" },
-  appointed: {
-    label: "Appointed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  withdrawn: { label: "Withdrawn", variant: "outline" },
-  declined: { label: "Declined", variant: "outline" },
+const CANDIDATE_STATUS_STYLES: Record<string, ToneStyle> = {
+  active: { label: "Active", tone: "info" },
+  appointed: { label: "Appointed", tone: "good" },
+  withdrawn: { label: "Withdrawn", tone: "neutral" },
+  declined: { label: "Declined", tone: "neutral" },
 };
 
 export function candidateStatusStyle(status: string): BadgeStyle {
-  return CANDIDATE_STATUS_STYLES[status] ?? { label: titleise(status), variant: "outline" };
+  return { status: status, ...(CANDIDATE_STATUS_STYLES[status] ?? { label: titleise(status), tone: "neutral" }) };
 }
 
 export const CRITICALITY_OPTIONS = [

@@ -6,7 +6,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
 import { getDisciplineSupabase } from "@/domains/discipline/schema";
 import { employeeDisplayName } from "@/domains/employees/queries";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Card,
   CardContent,
@@ -256,20 +256,10 @@ export default async function DisciplinaryCasesPage() {
                           {capitalise(humanise(record.category))}
                         </TableCell>
                         <TableCell>
-                          <Badge
-                            variant={severity.variant}
-                            className={severity.className}
-                          >
-                            {severity.label}
-                          </Badge>
+                          <StatusBadge {...severity} />
                         </TableCell>
                         <TableCell>
-                          <Badge
-                            variant={status.variant}
-                            className={status.className}
-                          >
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
                           {stage}

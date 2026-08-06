@@ -6,6 +6,7 @@ import { getAccessContext } from "@/lib/permissions";
 import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -242,9 +243,7 @@ export default async function MyEngagementPage() {
                     <li key={suggestion.id} className="px-3 py-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-medium">{suggestion.title}</span>
-                        <Badge variant={status.variant} className={status.className}>
-                          {status.label}
-                        </Badge>
+                        <StatusBadge {...status} />
                         {suggestion.category ? (
                           <Badge variant="outline">
                             {titleise(suggestion.category)}

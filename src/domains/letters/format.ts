@@ -9,6 +9,7 @@
  * cannot offer a value the column would reject.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
@@ -23,18 +24,45 @@ export function capitalise(value: string): string {
 
 export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
 
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a domain's style map.
+ */
+export interface ToneStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
+}
+
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * The raw `status` rides along so the badge can still choose a more specific
+ * icon for values like `draft` or `cancelled`, and so a call site cannot pair
+ * one status with another's label.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * Tones are chosen per map rather than by the shared `toneOf`, which keys on
+ * the word alone. That is not good enough here — `not_upheld` clears an
+ * employee in discipline and rejects a complaint in grievances, and `upheld`
+ * flips inside a single module: a finding upheld is critical, an appeal upheld
+ * is a good outcome for the same person.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
 }
 
 function styleFor(
-  map: Record<string, BadgeStyle>,
+  map: Record<string, ToneStyle>,
   value: string | null | undefined,
 ): BadgeStyle {
-  if (!value) return { label: "—", variant: "outline" };
-  return map[value] ?? { label: capitalise(humanise(value)), variant: "outline" };
+  if (!value) return { status: "unknown", label: "—", tone: "neutral" };
+  const found = map[value];
+  return found
+    ? { status: value, ...found }
+    : { status: value, label: capitalise(humanise(value)), tone: "neutral" };
 }
 
 // ---------------------------------------------------------------------------
@@ -191,15 +219,11 @@ export function categoryLabel(category: string): string {
   );
 }
 
-const VERSION_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  approved: {
-    label: "Approved",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  superseded: { label: "Superseded", variant: "secondary" },
-  withdrawn: { label: "Withdrawn", variant: "secondary" },
+const VERSION_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  approved: { label: "Approved", tone: "good" },
+  superseded: { label: "Superseded", tone: "neutral" },
+  withdrawn: { label: "Withdrawn", tone: "neutral" },
 };
 
 export function versionStatusStyle(status: string | null | undefined): BadgeStyle {
@@ -210,24 +234,12 @@ export function versionStatusStyle(status: string | null | undefined): BadgeStyl
 // Generated letters
 // ---------------------------------------------------------------------------
 
-const LETTER_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  pending_approval: {
-    label: "Awaiting approval",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  approved: {
-    label: "Approved",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  issued: {
-    label: "Issued",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  void: { label: "Void", variant: "destructive" },
+const LETTER_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  pending_approval: { label: "Awaiting approval", tone: "warn" },
+  approved: { label: "Approved", tone: "good" },
+  issued: { label: "Issued", tone: "good" },
+  void: { label: "Void", tone: "critical" },
 };
 
 export function letterStatusStyle(status: string | null | undefined): BadgeStyle {

@@ -7,6 +7,7 @@ import { requirePermission } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -365,9 +366,7 @@ export default async function VacancyPage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
+        <StatusBadge {...status} />
         <Badge variant="outline">
           {capitalise(humanise(vacancy.employment_type))}
         </Badge>
@@ -628,12 +627,7 @@ export default async function VacancyPage({
                                 </p>
                               </div>
                               <div className="flex shrink-0 items-center gap-2">
-                                <Badge
-                                  variant={applicationStatus.variant}
-                                  className={applicationStatus.className}
-                                >
-                                  {applicationStatus.label}
-                                </Badge>
+                                <StatusBadge {...applicationStatus} />
                                 {canManage && stageOptions.length > 0 ? (
                                   <MoveStageDialog
                                     applicationId={application.id}
@@ -723,12 +717,7 @@ export default async function VacancyPage({
                             {plural(applicationOffers.length, "offer")}
                           </span>
                         </span>
-                        <Badge
-                          variant={applicationStatus.variant}
-                          className={applicationStatus.className}
-                        >
-                          {applicationStatus.label}
-                        </Badge>
+                        <StatusBadge {...applicationStatus} />
                       </summary>
 
                       <div className="grid gap-5 bg-muted/20 px-3 py-3">
@@ -803,12 +792,7 @@ export default async function VacancyPage({
                                         </p>
                                       ) : null}
                                     </div>
-                                    <Badge
-                                      variant={outcome.variant}
-                                      className={outcome.className}
-                                    >
-                                      {outcome.label}
-                                    </Badge>
+                                    <StatusBadge {...outcome} />
                                   </li>
                                 );
                               })}
@@ -902,12 +886,7 @@ export default async function VacancyPage({
                                             {capitalise(humanise(interview.outcome))}
                                           </Badge>
                                         ) : null}
-                                        <Badge
-                                          variant={interviewStatus.variant}
-                                          className={interviewStatus.className}
-                                        >
-                                          {interviewStatus.label}
-                                        </Badge>
+                                        <StatusBadge {...interviewStatus} />
                                       </div>
                                     </div>
 
@@ -1105,12 +1084,7 @@ export default async function VacancyPage({
                                       ) : null}
                                     </div>
                                     <div className="flex shrink-0 items-center gap-2">
-                                      <Badge
-                                        variant={checkStatus.variant}
-                                        className={checkStatus.className}
-                                      >
-                                        {checkStatus.label}
-                                      </Badge>
+                                      <StatusBadge {...checkStatus} />
                                       {canManage ? (
                                         <RecordCheckDialog
                                           applicationId={application.id}
@@ -1205,12 +1179,7 @@ export default async function VacancyPage({
                                             : ""}
                                         </p>
                                       </div>
-                                      <Badge
-                                        variant={offerStatus.variant}
-                                        className={offerStatus.className}
-                                      >
-                                        {offerStatus.label}
-                                      </Badge>
+                                      <StatusBadge {...offerStatus} />
                                     </div>
                                     {offer.id === liveOffer?.id ? (
                                       <OfferDecisionActions

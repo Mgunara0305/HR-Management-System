@@ -9,6 +9,7 @@ import { getServerSupabase } from "@/lib/database/server";
 import type { Tables } from "@/lib/database/database.types";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -274,9 +275,7 @@ export default async function ExpenseClaimPage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
+        <StatusBadge {...status} />
         <Badge variant="outline">{currency}</Badge>
         <span className="text-sm text-muted-foreground">
           {claim.claim_period_start || claim.claim_period_end
@@ -445,9 +444,7 @@ export default async function ExpenseClaimPage({
                             }
                           >
                             <TableCell>
-                              <Badge variant={type.variant} className={type.className}>
-                                {type.label}
-                              </Badge>
+                              <StatusBadge {...type} />
                             </TableCell>
                             <TableCell className="whitespace-nowrap text-muted-foreground">
                               {formatDate(line.expense_date)}
@@ -543,9 +540,7 @@ export default async function ExpenseClaimPage({
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <Badge variant={type.variant} className={type.className}>
-                            {type.label}
-                          </Badge>
+                          <StatusBadge {...type} />
                           <span className="text-xs text-muted-foreground">
                             {formatDate(line.expense_date)}
                           </span>
@@ -611,12 +606,7 @@ export default async function ExpenseClaimPage({
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge
-                  variant={travelStatusStyle(trip.status).variant}
-                  className={travelStatusStyle(trip.status).className}
-                >
-                  {travelStatusStyle(trip.status).label}
-                </Badge>
+                <StatusBadge {...travelStatusStyle(trip.status)} />
                 <span className="font-mono text-xs">
                   {trip.reference ?? "No reference"}
                 </span>
@@ -671,12 +661,7 @@ export default async function ExpenseClaimPage({
                               )}
                             </TableCell>
                             <TableCell>
-                              <Badge
-                                variant={advanceStatus.variant}
-                                className={advanceStatus.className}
-                              >
-                                {advanceStatus.label}
-                              </Badge>
+                              <StatusBadge {...advanceStatus} />
                             </TableCell>
                           </TableRow>
                         );

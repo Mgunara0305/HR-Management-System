@@ -6,7 +6,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Card,
   CardContent,
@@ -278,12 +278,7 @@ export default async function OffboardingPage() {
                           </span>
                         </TableCell>
                         <TableCell>
-                          <Badge
-                            variant={status.variant}
-                            className={status.className}
-                          >
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                         </TableCell>
                         <TableCell>
                           <ClearanceProgress
@@ -294,12 +289,7 @@ export default async function OffboardingPage() {
                         </TableCell>
                         <TableCell>
                           {settlementStatus ? (
-                            <Badge
-                              variant={settlementStatus.variant}
-                              className={settlementStatus.className}
-                            >
-                              {settlementStatus.label}
-                            </Badge>
+                            <StatusBadge {...settlementStatus} />
                           ) : (
                             <span className="text-sm text-muted-foreground">
                               Not calculated

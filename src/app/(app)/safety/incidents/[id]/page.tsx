@@ -7,7 +7,7 @@ import { requirePermission } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -229,12 +229,8 @@ export default async function IncidentPage({
           <CardHeader>
             <CardTitle className="flex flex-wrap items-center gap-2">
               What happened
-              <Badge variant={status.variant} className={status.className}>
-                {status.label}
-              </Badge>
-              <Badge variant={severity.variant} className={severity.className}>
-                {severity.label}
-              </Badge>
+              <StatusBadge {...status} />
+              <StatusBadge {...severity} />
             </CardTitle>
             <CardDescription>
               A factual account of an event and its circumstances. It is not a record
@@ -509,9 +505,7 @@ export default async function IncidentPage({
                             </span>
                           </TableCell>
                           <TableCell>
-                            <Badge variant={control.variant} className={control.className}>
-                              {control.label}
-                            </Badge>
+                            <StatusBadge {...control} />
                           </TableCell>
                           <TableCell>
                             {action.owner_employee_id ? (
@@ -533,17 +527,10 @@ export default async function IncidentPage({
                             ) : null}
                           </TableCell>
                           <TableCell>
-                            <Badge variant={priority.variant} className={priority.className}>
-                              {priority.label}
-                            </Badge>
+                            <StatusBadge {...priority} />
                           </TableCell>
                           <TableCell>
-                            <Badge
-                              variant={actionStatus.variant}
-                              className={actionStatus.className}
-                            >
-                              {actionStatus.label}
-                            </Badge>
+                            <StatusBadge {...actionStatus} />
                             {action.verified_on ? (
                               <span className="block text-xs text-muted-foreground">
                                 Verified {formatDate(action.verified_on)}
@@ -679,12 +666,7 @@ export default async function IncidentPage({
                             const planStatus = returnToWorkStatusStyle(plan.status);
                             return (
                               <li key={plan.id} className="text-sm">
-                                <Badge
-                                  variant={planStatus.variant}
-                                  className={planStatus.className}
-                                >
-                                  {planStatus.label}
-                                </Badge>{" "}
+                                <StatusBadge {...planStatus} />{" "}
                                 Absent from {formatDate(plan.absence_start)}
                                 {plan.absence_end
                                   ? ` to ${formatDate(plan.absence_end)}`

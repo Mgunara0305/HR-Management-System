@@ -8,6 +8,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -129,9 +130,7 @@ export default async function FinalSettlementPage({
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
         {status ? (
-          <Badge variant={status.variant} className={status.className}>
-            {status.label}
-          </Badge>
+          <StatusBadge {...status} />
         ) : (
           <Badge variant="outline">Not calculated</Badge>
         )}

@@ -8,6 +8,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -507,9 +508,7 @@ export default async function TrainingPage() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                         </TableCell>
                         <TableCell className="text-right">
                           <Button asChild variant="outline" size="xs">
@@ -578,9 +577,7 @@ export default async function TrainingPage() {
                           {formatDateTime(enrolment.nominated_at)}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                         </TableCell>
                         {canManage ? (
                           <TableCell>
@@ -824,12 +821,7 @@ export default async function TrainingPage() {
                       <div className="min-w-0">
                         <h3 className="text-sm font-semibold">
                           {plan.title}
-                          <Badge
-                            variant={status.variant}
-                            className={`ml-2 ${status.className ?? ""}`}
-                          >
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} className="ml-2" />
                         </h3>
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           {plan.financial_year} · {titleise(plan.source)} ·{" "}

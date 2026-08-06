@@ -149,11 +149,15 @@ const STATUS_ICON: Record<string, LucideIcon> = {
   withdrawn: Ban,
   overdue: AlertTriangle,
   breached: AlertTriangle,
-  // Critical, but not a rejection. A confirmed allegation or an upheld
-  // grievance is a finding that something was wrong and needs acting on; the
-  // tone's default cross would read as "dismissed", which is the opposite.
+  // Critical, but not a rejection. A substantiated whistleblowing report is a
+  // finding that something was wrong and needs acting on; the tone's default
+  // cross would read as "dismissed", which is the opposite.
+  //
+  // `upheld` deliberately has no entry here. It flips meaning between domains
+  // and even within one: a disciplinary finding upheld is critical, an appeal
+  // upheld is a good outcome for the same person. A single icon keyed on the
+  // word would be wrong half the time, so it is left to the tone.
   substantiated: AlertTriangle,
-  upheld: AlertTriangle,
 };
 
 export function toneOf(status: string): StatusTone {

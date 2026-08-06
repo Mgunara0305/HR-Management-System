@@ -14,16 +14,33 @@
  * the difference.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
 
-export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
-
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a style map below.
+ */
+export interface ToneStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
+}
+
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * The raw `status` rides along so the badge can pick a more specific icon for
+ * values like `draft` or `cancelled`, and so a call site cannot pair one
+ * status with another's label.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
 }
 
 export function capitalise(value: string): string {
@@ -119,30 +136,18 @@ export const ISSUE_CONDITION_OPTIONS = [
   { value: "damaged", label: "Damaged — already, and recorded as such" },
 ] as const;
 
-const CONDITION_STYLES: Record<string, BadgeStyle> = {
-  new: {
-    label: "New",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  good: { label: "Good", variant: "secondary" },
-  fair: { label: "Fair", variant: "outline" },
-  poor: {
-    label: "Poor",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  damaged: {
-    label: "Damaged",
-    variant: "default",
-    className: "bg-orange-600 text-white dark:bg-orange-700",
-  },
-  beyond_repair: { label: "Beyond repair", variant: "destructive" },
+const CONDITION_STYLES: Record<string, ToneStyle> = {
+  new: { label: "New", tone: "good" },
+  good: { label: "Good", tone: "good" },
+  fair: { label: "Fair", tone: "info" },
+  poor: { label: "Poor", tone: "warn" },
+  damaged: { label: "Damaged", tone: "warn" },
+  beyond_repair: { label: "Beyond repair", tone: "critical" },
 };
 
 export function conditionStyle(value: string | null | undefined): BadgeStyle {
-  if (!value) return { label: "Not recorded", variant: "outline" };
-  return CONDITION_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  if (!value) return { status: "unknown", label: "Not recorded", tone: "neutral" };
+  return { status: value, ...(CONDITION_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
 /** Ordered as the register groups them: held, then available, then problems. */
@@ -157,31 +162,19 @@ export const ASSET_STATUS_ORDER = [
   "retired",
 ] as const;
 
-const ASSET_STATUS_STYLES: Record<string, BadgeStyle> = {
-  available: {
-    label: "Available",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  assigned: {
-    label: "Issued",
-    variant: "secondary",
-    className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-  },
-  in_repair: {
-    label: "In repair",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  lost: { label: "Lost", variant: "destructive" },
-  stolen: { label: "Stolen", variant: "destructive" },
-  written_off: { label: "Written off", variant: "destructive" },
-  disposed: { label: "Disposed", variant: "outline" },
-  retired: { label: "Retired", variant: "outline" },
+const ASSET_STATUS_STYLES: Record<string, ToneStyle> = {
+  available: { label: "Available", tone: "good" },
+  assigned: { label: "Issued", tone: "info" },
+  in_repair: { label: "In repair", tone: "warn" },
+  lost: { label: "Lost", tone: "critical" },
+  stolen: { label: "Stolen", tone: "critical" },
+  written_off: { label: "Written off", tone: "critical" },
+  disposed: { label: "Disposed", tone: "neutral" },
+  retired: { label: "Retired", tone: "neutral" },
 };
 
 export function assetStatusStyle(value: string): BadgeStyle {
-  return ASSET_STATUS_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(ASSET_STATUS_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
 /** Statuses where the item is neither held nor available for issue. */
@@ -198,28 +191,16 @@ export const UNAVAILABLE_ASSET_STATUSES = [
 // Assignments
 // ---------------------------------------------------------------------------
 
-const ASSIGNMENT_STATUS_STYLES: Record<string, BadgeStyle> = {
-  issued: {
-    label: "On issue",
-    variant: "secondary",
-    className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-  },
-  returned: {
-    label: "Returned",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  lost: { label: "Lost", variant: "destructive" },
-  damaged: {
-    label: "Damaged",
-    variant: "default",
-    className: "bg-orange-600 text-white dark:bg-orange-700",
-  },
-  written_off: { label: "Written off", variant: "destructive" },
+const ASSIGNMENT_STATUS_STYLES: Record<string, ToneStyle> = {
+  issued: { label: "On issue", tone: "info" },
+  returned: { label: "Returned", tone: "good" },
+  lost: { label: "Lost", tone: "critical" },
+  damaged: { label: "Damaged", tone: "warn" },
+  written_off: { label: "Written off", tone: "critical" },
 };
 
 export function assignmentStatusStyle(value: string): BadgeStyle {
-  return ASSIGNMENT_STATUS_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(ASSIGNMENT_STATUS_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
 /** What happened to an item when its assignment ends. */
@@ -247,24 +228,16 @@ export const INCIDENT_TYPE_OPTIONS = [
   { value: "other", label: "Something else" },
 ] as const;
 
-const INCIDENT_TYPE_STYLES: Record<string, BadgeStyle> = {
-  loss: {
-    label: "Lost",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  theft: { label: "Stolen", variant: "destructive" },
-  damage: {
-    label: "Damaged",
-    variant: "default",
-    className: "bg-orange-600 text-white dark:bg-orange-700",
-  },
-  malfunction: { label: "Stopped working", variant: "outline" },
-  other: { label: "Other", variant: "outline" },
+const INCIDENT_TYPE_STYLES: Record<string, ToneStyle> = {
+  loss: { label: "Lost", tone: "warn" },
+  theft: { label: "Stolen", tone: "critical" },
+  damage: { label: "Damaged", tone: "warn" },
+  malfunction: { label: "Stopped working", tone: "neutral" },
+  other: { label: "Other", tone: "neutral" },
 };
 
 export function incidentTypeStyle(value: string): BadgeStyle {
-  return INCIDENT_TYPE_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(INCIDENT_TYPE_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
 export const RECOVERY_DECISION_OPTIONS = [
@@ -285,60 +258,28 @@ export const RECOVERY_DECISION_OPTIONS = [
   },
 ] as const;
 
-const RECOVERY_STYLES: Record<string, BadgeStyle> = {
-  undecided: {
-    label: "Not yet decided",
-    variant: "outline",
-    className: "border-dashed border-amber-500/70 text-amber-700 dark:text-amber-300",
-  },
-  no_recovery: {
-    label: "Nothing recovered",
-    variant: "secondary",
-    className: "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200",
-  },
-  partial_recovery: {
-    label: "Part recovered",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  full_recovery: {
-    label: "Full cost recovered",
-    variant: "default",
-    className: "bg-orange-600 text-white dark:bg-orange-700",
-  },
+const RECOVERY_STYLES: Record<string, ToneStyle> = {
+  undecided: { label: "Not yet decided", tone: "warn" },
+  no_recovery: { label: "Nothing recovered", tone: "neutral" },
+  partial_recovery: { label: "Part recovered", tone: "info" },
+  full_recovery: { label: "Full cost recovered", tone: "good" },
 };
 
 export function recoveryDecisionStyle(value: string): BadgeStyle {
-  return RECOVERY_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(RECOVERY_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
-const INCIDENT_STATUS_STYLES: Record<string, BadgeStyle> = {
-  open: {
-    label: "Open",
-    variant: "secondary",
-    className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-  },
-  under_review: {
-    label: "Under review",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  decided: { label: "Decided", variant: "outline" },
-  recovered: { label: "Recovered", variant: "outline" },
-  closed: {
-    label: "Closed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  waived: {
-    label: "Waived",
-    variant: "secondary",
-    className: "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200",
-  },
+const INCIDENT_STATUS_STYLES: Record<string, ToneStyle> = {
+  open: { label: "Open", tone: "warn" },
+  under_review: { label: "Under review", tone: "warn" },
+  decided: { label: "Decided", tone: "info" },
+  recovered: { label: "Recovered", tone: "good" },
+  closed: { label: "Closed", tone: "neutral" },
+  waived: { label: "Waived", tone: "neutral" },
 };
 
 export function incidentStatusStyle(value: string): BadgeStyle {
-  return INCIDENT_STATUS_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(INCIDENT_STATUS_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
 /** The minimum the database accepts as reasoning for a cost recovery. */

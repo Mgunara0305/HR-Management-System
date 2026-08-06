@@ -18,16 +18,33 @@
  * exists so a person looks, not so the system decides.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
 
-export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
-
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a style map below.
+ */
+export interface ToneStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
+}
+
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * The raw `status` rides along so the badge can pick a more specific icon for
+ * values like `draft` or `cancelled`, and so a call site cannot pair one
+ * status with another's label.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
 }
 
 export function capitalise(value: string): string {
@@ -155,43 +172,19 @@ export function rateIsCurrent(from: string, to: string | null): boolean {
 // Claims
 // ---------------------------------------------------------------------------
 
-const CLAIM_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: {
-    label: "Draft",
-    variant: "outline",
-    className: "border-dashed",
-  },
-  submitted: {
-    label: "Awaiting review",
-    variant: "secondary",
-    className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-  },
-  under_review: {
-    label: "Under review",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  approved: {
-    label: "Approved",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  partially_approved: {
-    label: "Partly approved",
-    variant: "secondary",
-    className: "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200",
-  },
-  rejected: { label: "Rejected", variant: "destructive" },
-  paid: {
-    label: "Paid",
-    variant: "default",
-    className: "bg-slate-700 text-white dark:bg-slate-600",
-  },
-  cancelled: { label: "Cancelled", variant: "outline" },
+const CLAIM_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  submitted: { label: "Awaiting review", tone: "warn" },
+  under_review: { label: "Under review", tone: "warn" },
+  approved: { label: "Approved", tone: "good" },
+  partially_approved: { label: "Partly approved", tone: "warn" },
+  rejected: { label: "Rejected", tone: "critical" },
+  paid: { label: "Paid", tone: "good" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function claimStatusStyle(value: string): BadgeStyle {
-  return CLAIM_STATUS_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(CLAIM_STATUS_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
 /** Statuses where a reviewer can still change what is payable. */
@@ -272,24 +265,25 @@ export function lineTypeLabel(value: string): string {
   }
 }
 
+/**
+ * A line type is not a status — nothing here is good or bad news.
+ *
+ * The distinction worth drawing is where the amount came from. Per diem and
+ * mileage are priced by the database from an effective-dated rate, so the
+ * figure is not the claimant's to choose; a receipt line is whatever was spent
+ * and needs the receipt behind it. Those two get the informational tone and a
+ * receipt stays neutral, which is the same split `isPricedByDatabase` makes.
+ */
 export function lineTypeStyle(value: string): BadgeStyle {
   switch (value) {
     case "per_diem":
-      return {
-        label: "Per diem",
-        variant: "secondary",
-        className: "bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-200",
-      };
+      return { status: value, label: "Per diem", tone: "info" };
     case "mileage":
-      return {
-        label: "Mileage",
-        variant: "secondary",
-        className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-      };
+      return { status: value, label: "Mileage", tone: "info" };
     case "receipt":
-      return { label: "Receipt", variant: "outline" };
+      return { status: value, label: "Receipt", tone: "neutral" };
     default:
-      return { label: titleise(value), variant: "outline" };
+      return { status: value, label: titleise(value), tone: "neutral" };
   }
 }
 
@@ -322,53 +316,33 @@ export function pricingBasis(line: {
 // Travel
 // ---------------------------------------------------------------------------
 
-const TRAVEL_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline", className: "border-dashed" },
-  submitted: {
-    label: "Awaiting approval",
-    variant: "secondary",
-    className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-  },
-  approved: {
-    label: "Approved",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  rejected: { label: "Rejected", variant: "destructive" },
-  cancelled: { label: "Cancelled", variant: "outline" },
-  completed: { label: "Completed", variant: "secondary" },
-  acquitted: { label: "Acquitted", variant: "secondary" },
+const TRAVEL_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  submitted: { label: "Awaiting approval", tone: "warn" },
+  approved: { label: "Approved", tone: "good" },
+  rejected: { label: "Rejected", tone: "critical" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+  completed: { label: "Completed", tone: "good" },
+  acquitted: { label: "Acquitted", tone: "good" },
 };
 
 export function travelStatusStyle(value: string): BadgeStyle {
-  return TRAVEL_STATUS_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(TRAVEL_STATUS_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
-const ADVANCE_STATUS_STYLES: Record<string, BadgeStyle> = {
-  requested: {
-    label: "Requested",
-    variant: "secondary",
-    className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-  },
-  approved: { label: "Approved", variant: "secondary" },
-  paid: {
-    label: "Paid to you",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  acquitted: { label: "Accounted for", variant: "outline" },
-  partially_acquitted: {
-    label: "Partly accounted for",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  refund_due: { label: "Refund due", variant: "destructive" },
-  recovered: { label: "Recovered", variant: "outline" },
-  cancelled: { label: "Cancelled", variant: "outline" },
+const ADVANCE_STATUS_STYLES: Record<string, ToneStyle> = {
+  requested: { label: "Requested", tone: "warn" },
+  approved: { label: "Approved", tone: "info" },
+  paid: { label: "Paid to you", tone: "info" },
+  acquitted: { label: "Accounted for", tone: "good" },
+  partially_acquitted: { label: "Partly accounted for", tone: "warn" },
+  refund_due: { label: "Refund due", tone: "critical" },
+  recovered: { label: "Recovered", tone: "good" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function advanceStatusStyle(value: string): BadgeStyle {
-  return ADVANCE_STATUS_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(ADVANCE_STATUS_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
 /** Trips a claim can sensibly be raised against. */

@@ -7,6 +7,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -238,9 +239,7 @@ export default async function PerformanceCyclePage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
+        <StatusBadge {...status} />
         <Badge variant="outline">{cycle.cycle_type.replaceAll("_", " ")}</Badge>
         <span className="text-sm text-muted-foreground">
           {plural(participantRows.length, "participant")} ·{" "}
@@ -477,12 +476,7 @@ export default async function PerformanceCyclePage({
                                 : "No reviewer recorded"}
                             </TableCell>
                             <TableCell>
-                              <Badge
-                                variant={reviewStatus.variant}
-                                className={reviewStatus.className}
-                              >
-                                {reviewStatus.label}
-                              </Badge>
+                              <StatusBadge {...reviewStatus} />
                             </TableCell>
                             <TableCell className="text-right tabular-nums">
                               {goalCount.get(participant.employee_id) ?? 0}
@@ -572,12 +566,7 @@ export default async function PerformanceCyclePage({
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Badge
-                              variant={sessionStatus.variant}
-                              className={sessionStatus.className}
-                            >
-                              {sessionStatus.label}
-                            </Badge>
+                            <StatusBadge {...sessionStatus} />
                             <Button asChild variant="outline" size="xs">
                               <Link href={`/performance/calibration/${session.id}`}>
                                 Open

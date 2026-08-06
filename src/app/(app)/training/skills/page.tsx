@@ -8,6 +8,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -464,9 +465,7 @@ export default async function SkillsMatrixPage({
                                 )}
                               </TableCell>
                               <TableCell>
-                                <Badge variant={style.variant} className={style.className}>
-                                  {style.label}
-                                </Badge>
+                                <StatusBadge {...style} />
                               </TableCell>
                               {canManage ? (
                                 <TableCell className="text-right">

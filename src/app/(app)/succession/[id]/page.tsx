@@ -7,7 +7,7 @@ import { requirePermission } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -247,17 +247,13 @@ export default async function CriticalRolePage({
               <Fact
                 label="Criticality"
                 value={
-                  <Badge variant={criticality.variant} className={criticality.className}>
-                    {criticality.label}
-                  </Badge>
+                  <StatusBadge {...criticality} />
                 }
               />
               <Fact
                 label="Vacancy risk"
                 value={
-                  <Badge variant={vacancy.variant} className={vacancy.className}>
-                    {vacancy.label}
-                  </Badge>
+                  <StatusBadge {...vacancy} />
                 }
               />
               <Fact
@@ -344,12 +340,8 @@ export default async function CriticalRolePage({
                           </p>
                         </div>
                         <div className="flex shrink-0 flex-wrap items-center gap-2">
-                          <Badge variant={readiness.variant} className={readiness.className}>
-                            {readiness.label}
-                          </Badge>
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...readiness} />
+                          <StatusBadge {...status} />
                           {canManage ? (
                             <>
                               <EditCandidateDialog

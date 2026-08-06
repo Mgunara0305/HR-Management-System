@@ -8,7 +8,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import type { Tables } from "@/lib/database/database.types";
 import { employeeDisplayName } from "@/domains/employees/queries";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -308,20 +308,10 @@ export default async function AssetsPage() {
                                 "Uncategorised"}
                             </TableCell>
                             <TableCell>
-                              <Badge
-                                variant={status.variant}
-                                className={status.className}
-                              >
-                                {status.label}
-                              </Badge>
+                              <StatusBadge {...status} />
                             </TableCell>
                             <TableCell>
-                              <Badge
-                                variant={condition.variant}
-                                className={condition.className}
-                              >
-                                {condition.label}
-                              </Badge>
+                              <StatusBadge {...condition} />
                             </TableCell>
                             <TableCell>
                               {assignment ? (
@@ -385,9 +375,7 @@ export default async function AssetsPage() {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-medium">{asset.name}</span>
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                         </div>
                         <p className="mt-1 font-mono text-xs text-muted-foreground">
                           {asset.asset_tag}

@@ -10,7 +10,7 @@ import {
   createCandidateAction,
 } from "@/domains/recruitment/actions";
 import type { ActionResult } from "@/lib/errors";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -421,9 +421,7 @@ export function CandidateDetailDialog({
                           {application.appliedLabel}
                         </p>
                       </div>
-                      <Badge variant={status.variant} className={status.className}>
-                        {status.label}
-                      </Badge>
+                      <StatusBadge {...status} />
                     </li>
                   );
                 })}

@@ -7,6 +7,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -225,9 +226,7 @@ export default async function CalibrationSessionPage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
+        <StatusBadge {...status} />
         <Badge variant="outline">Compared by {session.comparison_basis}</Badge>
         <span className="text-sm text-muted-foreground">
           {plural(ordered.length, "review")} in scope · {scored.length} scored ·{" "}
@@ -400,12 +399,7 @@ export default async function CalibrationSessionPage({
                             {assignment?.job_title ?? "—"}
                           </TableCell>
                           <TableCell>
-                            <Badge
-                              variant={reviewStatus.variant}
-                              className={reviewStatus.className}
-                            >
-                              {reviewStatus.label}
-                            </Badge>
+                            <StatusBadge {...reviewStatus} />
                           </TableCell>
                           <TableCell className="text-right whitespace-nowrap tabular-nums">
                             {formatScore(review.calculated_score)}

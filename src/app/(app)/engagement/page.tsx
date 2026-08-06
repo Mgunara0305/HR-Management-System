@@ -8,6 +8,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -290,9 +291,7 @@ export default async function EngagementPage() {
                           {survey.closes_on ? ` to ${formatDate(survey.closes_on)}` : ""}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                         </TableCell>
                         <TableCell className="text-right">
                           <Button asChild variant="outline" size="xs">
@@ -342,9 +341,7 @@ export default async function EngagementPage() {
                         {suggestion.detail}
                       </p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                        <Badge variant={status.variant} className={status.className}>
-                          {status.label}
-                        </Badge>
+                        <StatusBadge {...status} />
                         {suggestion.is_anonymous ? (
                           <Badge variant="secondary">
                             <EyeOff className="size-3" aria-hidden />
@@ -399,9 +396,7 @@ export default async function EngagementPage() {
                 return (
                   <li key={suggestion.id} className="px-3 py-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant={status.variant} className={status.className}>
-                        {status.label}
-                      </Badge>
+                      <StatusBadge {...status} />
                       <span className="text-sm font-medium">{suggestion.title}</span>
                       <span className="text-xs text-muted-foreground">
                         {suggestion.decided_at
@@ -455,9 +450,7 @@ export default async function EngagementPage() {
                       <Badge variant="outline">
                         {typeNameById.get(recognition.recognition_type_id) ?? "Award"}
                       </Badge>
-                      <Badge variant={status.variant} className={status.className}>
-                        {status.label}
-                      </Badge>
+                      <StatusBadge {...status} />
                       {award ? <Badge variant="outline">{award}</Badge> : null}
                       {!recognition.is_public ? (
                         <Badge variant="secondary">

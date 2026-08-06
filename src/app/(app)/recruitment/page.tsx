@@ -6,6 +6,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -237,12 +238,7 @@ export default async function RecruitmentPage() {
                                 : "—"}
                             </TableCell>
                             <TableCell>
-                              <Badge
-                                variant={status.variant}
-                                className={status.className}
-                              >
-                                {status.label}
-                              </Badge>
+                              <StatusBadge {...status} />
                             </TableCell>
                             <TableCell className="text-right tabular-nums">
                               {vacancy.filled_count}/{vacancy.headcount}
@@ -289,12 +285,7 @@ export default async function RecruitmentPage() {
                           <span className="font-medium">
                             {vacancy.reference ?? vacancy.title}
                           </span>
-                          <Badge
-                            variant={status.variant}
-                            className={status.className}
-                          >
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">
                           {vacancy.title} ·{" "}
@@ -357,12 +348,7 @@ export default async function RecruitmentPage() {
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
-                        <Badge
-                          variant={status.variant}
-                          className={status.className}
-                        >
-                          {status.label}
-                        </Badge>
+                        <StatusBadge {...status} />
                         <Button asChild variant="outline" size="xs">
                           <Link href="/recruitment/requests">
                             {canApprove ? "Review" : "View"}
@@ -437,12 +423,7 @@ export default async function RecruitmentPage() {
                               : "Not in a stage"}
                           </TableCell>
                           <TableCell>
-                            <Badge
-                              variant={status.variant}
-                              className={status.className}
-                            >
-                              {status.label}
-                            </Badge>
+                            <StatusBadge {...status} />
                           </TableCell>
                           <TableCell className="text-right tabular-nums">
                             {formatScore(application.screening_score)}

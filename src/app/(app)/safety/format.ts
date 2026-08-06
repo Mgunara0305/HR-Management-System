@@ -14,16 +14,33 @@
  * caveats.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
 
-export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
-
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a style map below.
+ */
+export interface ToneStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
+}
+
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * The raw `status` rides along so the badge can pick a more specific icon for
+ * values like `draft` or `cancelled`, and so a call site cannot pair one
+ * status with another's label.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
 }
 
 export function capitalise(value: string): string {
@@ -136,34 +153,34 @@ export function controlRank(value: string | null | undefined): number {
   return controlLevel(value)?.rank ?? 99;
 }
 
+/**
+ * The hierarchy of control, coloured in the order the hierarchy actually runs.
+ *
+ * The old styling was not monotonic: a moderate control got solid amber and a
+ * weak one got a *lighter* dashed amber, so relying on personal protective
+ * equipment looked less concerning than an engineering control. That is
+ * backwards. Eliminating a hazard is the strong end and PPE is the last resort
+ * — a hazard left to a weak control is the thing an inspector writes up, so it
+ * reads as the most serious of the three.
+ */
 export function controlLevelStyle(value: string | null | undefined): BadgeStyle {
   const level = controlLevel(value);
   if (!level) {
     return {
+      status: "unknown",
       label: "No control level set",
-      variant: "outline",
-      className: "border-dashed border-muted-foreground/60 text-muted-foreground",
-    };
-  }
-  if (level.strength === "strong") {
-    return {
-      label: `${level.rank}. ${level.label}`,
-      variant: "default",
-      className: "bg-emerald-600 text-white dark:bg-emerald-700",
-    };
-  }
-  if (level.strength === "moderate") {
-    return {
-      label: `${level.rank}. ${level.label}`,
-      variant: "secondary",
-      className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
+      tone: "neutral",
     };
   }
   return {
+    status: level.strength,
     label: `${level.rank}. ${level.label}`,
-    variant: "outline",
-    className:
-      "border-dashed border-amber-500/70 text-amber-700 dark:text-amber-300",
+    tone:
+      level.strength === "strong"
+        ? "good"
+        : level.strength === "moderate"
+          ? "warn"
+          : "critical",
   };
 }
 
@@ -206,61 +223,29 @@ export function incidentTypeLabel(value: string): string {
   return INCIDENT_TYPE_LABELS[value] ?? titleise(value);
 }
 
-const SEVERITY_STYLES: Record<string, BadgeStyle> = {
-  near_miss: {
-    label: "Near miss",
-    variant: "secondary",
-    className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-  },
-  minor: { label: "Minor", variant: "outline" },
-  moderate: {
-    label: "Moderate",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  serious: {
-    label: "Serious",
-    variant: "default",
-    className: "bg-orange-600 text-white dark:bg-orange-700",
-  },
-  major: { label: "Major", variant: "destructive" },
-  fatal: {
-    label: "Fatal",
-    variant: "default",
-    className: "bg-destructive text-white dark:bg-destructive/80",
-  },
+const SEVERITY_STYLES: Record<string, ToneStyle> = {
+  near_miss: { label: "Near miss", tone: "info" },
+  minor: { label: "Minor", tone: "neutral" },
+  moderate: { label: "Moderate", tone: "warn" },
+  serious: { label: "Serious", tone: "warn" },
+  major: { label: "Major", tone: "critical" },
+  fatal: { label: "Fatal", tone: "critical" },
 };
 
 export function severityStyle(value: string): BadgeStyle {
-  return SEVERITY_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(SEVERITY_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
-const INCIDENT_STATUS_STYLES: Record<string, BadgeStyle> = {
-  reported: {
-    label: "Reported",
-    variant: "secondary",
-    className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-  },
-  under_investigation: {
-    label: "Under investigation",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  actions_open: {
-    label: "Actions open",
-    variant: "default",
-    className: "bg-orange-600 text-white dark:bg-orange-700",
-  },
-  closed: {
-    label: "Closed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  reopened: { label: "Reopened", variant: "destructive" },
+const INCIDENT_STATUS_STYLES: Record<string, ToneStyle> = {
+  reported: { label: "Reported", tone: "warn" },
+  under_investigation: { label: "Under investigation", tone: "warn" },
+  actions_open: { label: "Actions open", tone: "warn" },
+  closed: { label: "Closed", tone: "good" },
+  reopened: { label: "Reopened", tone: "critical" },
 };
 
 export function incidentStatusStyle(value: string): BadgeStyle {
-  return INCIDENT_STATUS_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(INCIDENT_STATUS_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
 /** Statuses that mean the incident is still live work. */
@@ -334,43 +319,27 @@ export const PRIORITY_OPTIONS = [
   { value: "critical", label: "Critical" },
 ] as const;
 
-const ACTION_STATUS_STYLES: Record<string, BadgeStyle> = {
-  open: {
-    label: "Open",
-    variant: "secondary",
-    className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-  },
-  in_progress: {
-    label: "In progress",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  completed: {
-    label: "Completed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  overdue: { label: "Overdue", variant: "destructive" },
-  cancelled: { label: "Cancelled", variant: "outline" },
+const ACTION_STATUS_STYLES: Record<string, ToneStyle> = {
+  open: { label: "Open", tone: "warn" },
+  in_progress: { label: "In progress", tone: "warn" },
+  completed: { label: "Completed", tone: "good" },
+  overdue: { label: "Overdue", tone: "critical" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function actionStatusStyle(value: string): BadgeStyle {
-  return ACTION_STATUS_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(ACTION_STATUS_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
-const PRIORITY_STYLES: Record<string, BadgeStyle> = {
-  low: { label: "Low", variant: "outline" },
-  medium: { label: "Medium", variant: "outline" },
-  high: {
-    label: "High",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  critical: { label: "Critical", variant: "destructive" },
+const PRIORITY_STYLES: Record<string, ToneStyle> = {
+  low: { label: "Low", tone: "neutral" },
+  medium: { label: "Medium", tone: "info" },
+  high: { label: "High", tone: "warn" },
+  critical: { label: "Critical", tone: "critical" },
 };
 
 export function priorityStyle(value: string): BadgeStyle {
-  return PRIORITY_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(PRIORITY_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
 /** The statuses the closure guard counts as outstanding. */
@@ -396,23 +365,15 @@ export const INSPECTION_TYPE_OPTIONS = [
   { value: "other", label: "Other" },
 ] as const;
 
-const INSPECTION_STATUS_STYLES: Record<string, BadgeStyle> = {
-  scheduled: {
-    label: "Scheduled",
-    variant: "secondary",
-    className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-  },
-  completed: {
-    label: "Completed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  overdue: { label: "Overdue", variant: "destructive" },
-  cancelled: { label: "Cancelled", variant: "outline" },
+const INSPECTION_STATUS_STYLES: Record<string, ToneStyle> = {
+  scheduled: { label: "Scheduled", tone: "info" },
+  completed: { label: "Completed", tone: "good" },
+  overdue: { label: "Overdue", tone: "critical" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function inspectionStatusStyle(value: string): BadgeStyle {
-  return INSPECTION_STATUS_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(INSPECTION_STATUS_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
 export const RISK_RATING_OPTIONS = [
@@ -422,23 +383,15 @@ export const RISK_RATING_OPTIONS = [
   { value: "critical", label: "Critical" },
 ] as const;
 
-const RISK_RATING_STYLES: Record<string, BadgeStyle> = {
-  low: { label: "Low", variant: "outline" },
-  medium: {
-    label: "Medium",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  high: {
-    label: "High",
-    variant: "default",
-    className: "bg-orange-600 text-white dark:bg-orange-700",
-  },
-  critical: { label: "Critical", variant: "destructive" },
+const RISK_RATING_STYLES: Record<string, ToneStyle> = {
+  low: { label: "Low", tone: "neutral" },
+  medium: { label: "Medium", tone: "info" },
+  high: { label: "High", tone: "warn" },
+  critical: { label: "Critical", tone: "critical" },
 };
 
 export function riskRatingStyle(value: string): BadgeStyle {
-  return RISK_RATING_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(RISK_RATING_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
 export function riskRatingRank(value: string): number {
@@ -451,24 +404,16 @@ export function riskRatingRank(value: string): number {
 // PPE
 // ---------------------------------------------------------------------------
 
-const PPE_STATUS_STYLES: Record<string, BadgeStyle> = {
-  issued: {
-    label: "Issued",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  replaced: { label: "Replaced", variant: "outline" },
-  returned: { label: "Returned", variant: "outline" },
-  lost: {
-    label: "Lost",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  damaged: { label: "Damaged", variant: "destructive" },
+const PPE_STATUS_STYLES: Record<string, ToneStyle> = {
+  issued: { label: "Issued", tone: "good" },
+  replaced: { label: "Replaced", tone: "info" },
+  returned: { label: "Returned", tone: "neutral" },
+  lost: { label: "Lost", tone: "warn" },
+  damaged: { label: "Damaged", tone: "warn" },
 };
 
 export function ppeStatusStyle(value: string): BadgeStyle {
-  return PPE_STATUS_STYLES[value] ?? { label: titleise(value), variant: "outline" };
+  return { status: value, ...(PPE_STATUS_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) };
 }
 
 export const PPE_RETURN_REASONS = [
@@ -499,32 +444,16 @@ export const RETURN_TO_WORK_STATUS_OPTIONS = [
   { value: "closed", label: "Closed" },
 ] as const;
 
-const RETURN_TO_WORK_STATUS_STYLES: Record<string, BadgeStyle> = {
-  planned: {
-    label: "Planned",
-    variant: "secondary",
-    className: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200",
-  },
-  phased: {
-    label: "Phased return",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  full_duties: {
-    label: "Full duties",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  ongoing_adjustments: {
-    label: "Ongoing adjustments",
-    variant: "secondary",
-    className: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  closed: { label: "Closed", variant: "outline" },
+const RETURN_TO_WORK_STATUS_STYLES: Record<string, ToneStyle> = {
+  planned: { label: "Planned", tone: "info" },
+  phased: { label: "Phased return", tone: "info" },
+  full_duties: { label: "Full duties", tone: "good" },
+  ongoing_adjustments: { label: "Ongoing adjustments", tone: "info" },
+  closed: { label: "Closed", tone: "neutral" },
 };
 
 export function returnToWorkStatusStyle(value: string): BadgeStyle {
   return (
-    RETURN_TO_WORK_STATUS_STYLES[value] ?? { label: titleise(value), variant: "outline" }
+    { status: value, ...(RETURN_TO_WORK_STATUS_STYLES[value] ?? { label: titleise(value), tone: "neutral" }) }
   );
 }

@@ -24,9 +24,34 @@ export { formatDate, formatDateTime, humanise };
  * label stays here too — "Escalated to appeal" is this domain's wording for
  * `escalated`, and the generic humaniser cannot know that.
  */
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a domain's style map.
+ */
+export interface ToneStyle {
   label: string;
   tone: StatusTone;
+}
+
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * The raw `status` rides along so the badge can still choose a more specific
+ * icon for values like `draft` or `cancelled`, and so a call site cannot pair
+ * one status with another's label.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * Tones are chosen per map rather than by the shared `toneOf`, which keys on
+ * the word alone. That is not good enough here — `not_upheld` clears an
+ * employee in discipline and rejects a complaint in grievances, and `upheld`
+ * flips inside a single module: a finding upheld is critical, an appeal upheld
+ * is a good outcome for the same person.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
 }
 
 export function capitalise(value: string): string {
@@ -43,11 +68,14 @@ export function todayIso(): string {
 }
 
 function styleFor(
-  map: Record<string, BadgeStyle>,
+  map: Record<string, ToneStyle>,
   value: string | null | undefined,
 ): BadgeStyle {
-  if (!value) return { label: "—", tone: "neutral" };
-  return map[value] ?? { label: capitalise(humanise(value)), tone: "neutral" };
+  if (!value) return { status: "unknown", label: "—", tone: "neutral" };
+  const found = map[value];
+  return found
+    ? { status: value, ...found }
+    : { status: value, label: capitalise(humanise(value)), tone: "neutral" };
 }
 
 export const GRIEVANCE_CATEGORY_OPTIONS = [
@@ -77,7 +105,7 @@ export function categoryLabel(value: string | null | undefined): string {
  * gets a judgement colour; appeal is the one that carries a deadline and an
  * escalation, so it reads as warning.
  */
-const STAGE_STYLES: Record<string, BadgeStyle> = {
+const STAGE_STYLES: Record<string, ToneStyle> = {
   informal: { label: "Informal", tone: "neutral" },
   formal: { label: "Formal", tone: "info" },
   appeal: { label: "Appeal", tone: "warn" },
@@ -96,7 +124,7 @@ export function stageStyle(value: string | null | undefined): BadgeStyle {
  * finding went against it — that is the procedure working, not a failure, and
  * a red cross beside a person's complaint would read as a rebuke.
  */
-const STATUS_STYLES: Record<string, BadgeStyle> = {
+const STATUS_STYLES: Record<string, ToneStyle> = {
   open: { label: "Open", tone: "warn" },
   acknowledged: { label: "Acknowledged", tone: "warn" },
   under_investigation: { label: "Under investigation", tone: "warn" },
@@ -112,7 +140,7 @@ export function statusStyle(value: string | null | undefined): BadgeStyle {
   return styleFor(STATUS_STYLES, value);
 }
 
-const ACTION_STATUS_STYLES: Record<string, BadgeStyle> = {
+const ACTION_STATUS_STYLES: Record<string, ToneStyle> = {
   open: { label: "Open", tone: "warn" },
   in_progress: { label: "In progress", tone: "warn" },
   completed: { label: "Completed", tone: "good" },

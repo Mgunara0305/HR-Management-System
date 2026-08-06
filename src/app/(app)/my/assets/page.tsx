@@ -4,6 +4,7 @@ import { AlertTriangle, PackageCheck } from "lucide-react";
 import { getAccessContext } from "@/lib/permissions";
 import { getServerSupabase } from "@/lib/database/server";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Card,
   CardContent,
@@ -353,12 +354,7 @@ export default async function MyAssetsPage() {
                               : "—"}
                           </TableCell>
                           <TableCell>
-                            <Badge
-                              variant={outcome.variant}
-                              className={outcome.className}
-                            >
-                              {outcome.label}
-                            </Badge>
+                            <StatusBadge {...outcome} />
                           </TableCell>
                         </TableRow>
                       );

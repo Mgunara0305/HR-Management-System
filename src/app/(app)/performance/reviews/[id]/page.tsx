@@ -7,6 +7,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -318,12 +319,8 @@ export default async function PerformanceReviewPage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
-        <Badge variant={cycleStatus.variant} className={cycleStatus.className}>
-          Cycle: {cycleStatus.label}
-        </Badge>
+        <StatusBadge {...status} />
+        <StatusBadge {...cycleStatus} label={`Cycle: ${cycleStatus.label}`} />
         {employee?.employee_number ? (
           <Badge variant="outline">{employee.employee_number}</Badge>
         ) : null}
@@ -488,12 +485,7 @@ export default async function PerformanceReviewPage({
                             </p>
                           </div>
                           <div className="flex shrink-0 flex-wrap items-center gap-2">
-                            <Badge
-                              variant={goalStatus.variant}
-                              className={goalStatus.className}
-                            >
-                              {goalStatus.label}
-                            </Badge>
+                            <StatusBadge {...goalStatus} />
                             {canRate && !finalised ? (
                               <>
                                 {goal.status === "draft" ? (

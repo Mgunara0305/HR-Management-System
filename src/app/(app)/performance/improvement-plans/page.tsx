@@ -6,7 +6,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -237,9 +237,7 @@ export default async function ImprovementPlansPage() {
                       {plan.reference ?? "—"}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={status.variant} className={status.className}>
-                        {status.label}
-                      </Badge>
+                      <StatusBadge {...status} />
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
                       {formatDate(plan.start_date)} – {formatDate(plan.end_date)}

@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -125,12 +126,10 @@ export default async function LetterTemplatePage({
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {approved ? (
-          <Badge
-            variant={versionStatusStyle("approved").variant}
-            className={versionStatusStyle("approved").className}
-          >
-            Version {approved.version_number} in use
-          </Badge>
+          <StatusBadge
+            {...versionStatusStyle("approved")}
+            label={`Version ${approved.version_number} in use`}
+          />
         ) : (
           <Badge variant="outline">No approved version — cannot be used</Badge>
         )}
@@ -217,12 +216,7 @@ export default async function LetterTemplatePage({
                           </p>
                         </div>
                         <div className="flex shrink-0 flex-wrap items-center gap-2">
-                          <Badge
-                            variant={status.variant}
-                            className={status.className}
-                          >
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                           {version.status === "draft" ? (
                             <>
                               <VersionEditorDialog

@@ -7,6 +7,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -261,9 +262,7 @@ export default async function PpePage() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                           {type?.requires_fit_test ? (
                             <span className="block text-xs text-muted-foreground">
                               {issue.fit_tested_on
@@ -393,9 +392,7 @@ export default async function PpePage() {
                           {issue.condition_on_return ?? "—"}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                         </TableCell>
                       </TableRow>
                     );

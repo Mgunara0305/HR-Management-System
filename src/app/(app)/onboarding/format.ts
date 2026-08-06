@@ -6,6 +6,7 @@
  * waived), and a probation moves active → confirmed, extended or failed.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import {
   formatDate,
   formatDateTime,
@@ -49,121 +50,83 @@ export function relativeDays(value: string | null | undefined): string {
   return `${plural(-days, "day")} ago`;
 }
 
-export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
-
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a style map below.
+ */
+export interface ToneStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
 }
 
-const TASK_STATUS_STYLES: Record<string, BadgeStyle> = {
-  pending: { label: "Pending", variant: "outline" },
-  blocked: {
-    label: "Blocked",
-    variant: "secondary",
-    className:
-      "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  in_progress: {
-    label: "In progress",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  completed: {
-    label: "Completed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  waived: { label: "Waived", variant: "secondary" },
-  overdue: { label: "Overdue", variant: "destructive" },
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * The raw `status` rides along so the badge can pick a more specific icon for
+ * values like `draft` or `cancelled`, and so a call site cannot pair one
+ * status with another's label.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
+}
+
+const TASK_STATUS_STYLES: Record<string, ToneStyle> = {
+  pending: { label: "Pending", tone: "neutral" },
+  blocked: { label: "Blocked", tone: "critical" },
+  in_progress: { label: "In progress", tone: "warn" },
+  completed: { label: "Completed", tone: "good" },
+  waived: { label: "Waived", tone: "neutral" },
+  overdue: { label: "Overdue", tone: "warn" },
 };
 
 export function taskStatusStyle(status: string): BadgeStyle {
   return (
-    TASK_STATUS_STYLES[status] ?? {
-      label: capitalise(humanise(status)),
-      variant: "outline",
-    }
+    { status: status, ...(TASK_STATUS_STYLES[status] ?? { label: capitalise(humanise(status)), tone: "neutral" }) }
   );
 }
 
-const PLAN_STATUS_STYLES: Record<string, BadgeStyle> = {
-  not_started: { label: "Not started", variant: "outline" },
-  in_progress: {
-    label: "In progress",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  completed: {
-    label: "Completed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  cancelled: { label: "Cancelled", variant: "destructive" },
+const PLAN_STATUS_STYLES: Record<string, ToneStyle> = {
+  not_started: { label: "Not started", tone: "neutral" },
+  in_progress: { label: "In progress", tone: "warn" },
+  completed: { label: "Completed", tone: "good" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function planStatusStyle(status: string): BadgeStyle {
   return (
-    PLAN_STATUS_STYLES[status] ?? {
-      label: capitalise(humanise(status)),
-      variant: "outline",
-    }
+    { status: status, ...(PLAN_STATUS_STYLES[status] ?? { label: capitalise(humanise(status)), tone: "neutral" }) }
   );
 }
 
-const PROBATION_STATUS_STYLES: Record<string, BadgeStyle> = {
-  active: {
-    label: "Active",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  extended: {
-    label: "Extended",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  confirmed: {
-    label: "Confirmed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  failed: { label: "Failed", variant: "destructive" },
-  cancelled: { label: "Cancelled", variant: "outline" },
+const PROBATION_STATUS_STYLES: Record<string, ToneStyle> = {
+  active: { label: "Active", tone: "info" },
+  extended: { label: "Extended", tone: "warn" },
+  confirmed: { label: "Confirmed", tone: "good" },
+  failed: { label: "Failed", tone: "critical" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function probationStatusStyle(status: string): BadgeStyle {
   return (
-    PROBATION_STATUS_STYLES[status] ?? {
-      label: capitalise(humanise(status)),
-      variant: "outline",
-    }
+    { status: status, ...(PROBATION_STATUS_STYLES[status] ?? { label: capitalise(humanise(status)), tone: "neutral" }) }
   );
 }
 
-const OBJECTIVE_STATUS_STYLES: Record<string, BadgeStyle> = {
-  open: { label: "Not assessed", variant: "outline" },
-  met: {
-    label: "Met",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  partially_met: {
-    label: "Partially met",
-    variant: "secondary",
-    className:
-      "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  not_met: { label: "Not met", variant: "destructive" },
-  withdrawn: { label: "Withdrawn", variant: "outline" },
+const OBJECTIVE_STATUS_STYLES: Record<string, ToneStyle> = {
+  open: { label: "Not assessed", tone: "neutral" },
+  met: { label: "Met", tone: "good" },
+  partially_met: { label: "Partially met", tone: "warn" },
+  not_met: { label: "Not met", tone: "critical" },
+  withdrawn: { label: "Withdrawn", tone: "neutral" },
 };
 
 export function objectiveStatusStyle(status: string): BadgeStyle {
   return (
-    OBJECTIVE_STATUS_STYLES[status] ?? {
-      label: capitalise(humanise(status)),
-      variant: "outline",
-    }
+    { status: status, ...(OBJECTIVE_STATUS_STYLES[status] ?? { label: capitalise(humanise(status)), tone: "neutral" }) }
   );
 }
 

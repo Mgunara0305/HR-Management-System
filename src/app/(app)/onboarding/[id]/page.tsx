@@ -8,6 +8,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -170,9 +171,7 @@ export default async function OnboardingPlanPage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
+        <StatusBadge {...status} />
         <Badge variant="outline">
           {settled.length}/{taskRows.length} tasks done ({percent}%)
         </Badge>
@@ -252,9 +251,15 @@ export default async function OnboardingPlanPage({
                           {task.code ?? String(task.task_order)}
                         </span>
                         <span className="font-medium">{task.title}</span>
-                        <Badge variant={style.variant} className={style.className}>
-                          {isOverdue && !isSettled ? "Overdue" : style.label}
-                        </Badge>
+                        {/* An overdue task shows as overdue rather than as
+                            whatever it was last set to — that is the thing the
+                            reader has to act on, and the shared mapping gives
+                            it a warning triangle instead of the tone's clock. */}
+                        {isOverdue && !isSettled ? (
+                          <StatusBadge status="overdue" />
+                        ) : (
+                          <StatusBadge {...style} />
+                        )}
                         {task.requires_evidence ? (
                           <Badge variant="outline">
                             <Paperclip className="size-3" aria-hidden />

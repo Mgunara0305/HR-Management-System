@@ -7,6 +7,7 @@
  * this module.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
@@ -71,55 +72,60 @@ export function capitalise(value: string): string {
 
 export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
 
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a domain's style map.
+ */
+export interface ToneStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
+}
+
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * The raw `status` rides along so the badge can still choose a more specific
+ * icon for values like `draft` or `cancelled`, and so a call site cannot pair
+ * one status with another's label.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * Tones are chosen per map rather than by the shared `toneOf`, which keys on
+ * the word alone. That is not good enough here — `not_upheld` clears an
+ * employee in discipline and rejects a complaint in grievances, and `upheld`
+ * flips inside a single module: a finding upheld is critical, an appeal upheld
+ * is a good outcome for the same person.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
 }
 
 function styleFor(
-  map: Record<string, BadgeStyle>,
+  map: Record<string, ToneStyle>,
   value: string | null | undefined,
 ): BadgeStyle {
-  if (!value) return { label: "—", variant: "outline" };
-  return (
-    map[value] ?? { label: capitalise(humanise(value)), variant: "outline" }
-  );
+  if (!value) return { status: "unknown", label: "—", tone: "neutral" };
+  const found = map[value];
+  return found
+    ? { status: value, ...found }
+    : { status: value, label: capitalise(humanise(value)), tone: "neutral" };
 }
 
 // ---------------------------------------------------------------------------
 // Cycles
 // ---------------------------------------------------------------------------
 
-const CYCLE_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  goal_setting: {
-    label: "Goal setting",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  self_assessment: {
-    label: "Self-assessment",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  manager_review: {
-    label: "Manager review",
-    variant: "default",
-    className: "bg-indigo-600 text-white dark:bg-indigo-700",
-  },
-  calibration: {
-    label: "Calibration",
-    variant: "default",
-    className: "bg-violet-600 text-white dark:bg-violet-700",
-  },
-  finalised: {
-    label: "Finalised",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  closed: { label: "Closed", variant: "secondary" },
-  cancelled: { label: "Cancelled", variant: "destructive" },
+const CYCLE_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  goal_setting: { label: "Goal setting", tone: "info" },
+  self_assessment: { label: "Self-assessment", tone: "info" },
+  manager_review: { label: "Manager review", tone: "info" },
+  calibration: { label: "Calibration", tone: "info" },
+  finalised: { label: "Finalised", tone: "good" },
+  closed: { label: "Closed", tone: "neutral" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function cycleStatusStyle(status: string | null | undefined): BadgeStyle {
@@ -172,43 +178,16 @@ export function cycleCanBeCancelled(status: string): boolean {
 // Reviews
 // ---------------------------------------------------------------------------
 
-const REVIEW_STATUS_STYLES: Record<string, BadgeStyle> = {
-  not_started: { label: "Not started", variant: "outline" },
-  self_assessment: {
-    label: "Self-assessment",
-    variant: "secondary",
-  },
-  manager_review: {
-    label: "Manager review",
-    variant: "default",
-    className: "bg-indigo-600 text-white dark:bg-indigo-700",
-  },
-  awaiting_calibration: {
-    label: "Awaiting calibration",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  calibrated: {
-    label: "Calibrated",
-    variant: "default",
-    className: "bg-violet-600 text-white dark:bg-violet-700",
-  },
-  shared: {
-    label: "Shared",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  acknowledged: {
-    label: "Acknowledged",
-    variant: "default",
-    className: "bg-teal-600 text-white dark:bg-teal-700",
-  },
-  finalised: {
-    label: "Finalised",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  cancelled: { label: "Cancelled", variant: "destructive" },
+const REVIEW_STATUS_STYLES: Record<string, ToneStyle> = {
+  not_started: { label: "Not started", tone: "neutral" },
+  self_assessment: { label: "Self-assessment", tone: "warn" },
+  manager_review: { label: "Manager review", tone: "warn" },
+  awaiting_calibration: { label: "Awaiting calibration", tone: "warn" },
+  calibrated: { label: "Calibrated", tone: "info" },
+  shared: { label: "Shared", tone: "info" },
+  acknowledged: { label: "Acknowledged", tone: "info" },
+  finalised: { label: "Finalised", tone: "good" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function reviewStatusStyle(status: string | null | undefined): BadgeStyle {
@@ -237,27 +216,15 @@ export function reviewIsSharedWithEmployee(status: string): boolean {
 // Goals
 // ---------------------------------------------------------------------------
 
-const GOAL_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  agreed: {
-    label: "Agreed",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  in_progress: { label: "In progress", variant: "secondary" },
-  achieved: {
-    label: "Achieved",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  partially_achieved: {
-    label: "Partially achieved",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  not_achieved: { label: "Not achieved", variant: "destructive" },
-  withdrawn: { label: "Withdrawn", variant: "outline" },
-  carried_forward: { label: "Carried forward", variant: "secondary" },
+const GOAL_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  agreed: { label: "Agreed", tone: "info" },
+  in_progress: { label: "In progress", tone: "warn" },
+  achieved: { label: "Achieved", tone: "good" },
+  partially_achieved: { label: "Partially achieved", tone: "warn" },
+  not_achieved: { label: "Not achieved", tone: "critical" },
+  withdrawn: { label: "Withdrawn", tone: "neutral" },
+  carried_forward: { label: "Carried forward", tone: "neutral" },
 };
 
 export function goalStatusStyle(status: string | null | undefined): BadgeStyle {
@@ -304,19 +271,11 @@ export const EVIDENCE_TYPE_OPTIONS = [
 // Calibration
 // ---------------------------------------------------------------------------
 
-const CALIBRATION_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  in_progress: {
-    label: "In progress",
-    variant: "default",
-    className: "bg-violet-600 text-white dark:bg-violet-700",
-  },
-  completed: {
-    label: "Completed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  cancelled: { label: "Cancelled", variant: "destructive" },
+const CALIBRATION_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  in_progress: { label: "In progress", tone: "warn" },
+  completed: { label: "Completed", tone: "good" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function calibrationStatusStyle(
@@ -348,48 +307,25 @@ export const CALIBRATION_REASON_MIN = 10;
 // Improvement plans
 // ---------------------------------------------------------------------------
 
-const PLAN_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  active: {
-    label: "Active",
-    variant: "default",
-    className: "bg-indigo-600 text-white dark:bg-indigo-700",
-  },
-  extended: {
-    label: "Extended",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  completed_successful: {
-    label: "Completed — successful",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  completed_unsuccessful: {
-    label: "Completed — unsuccessful",
-    variant: "destructive",
-  },
-  cancelled: { label: "Cancelled", variant: "secondary" },
+const PLAN_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  active: { label: "Active", tone: "warn" },
+  extended: { label: "Extended", tone: "warn" },
+  completed_successful: { label: "Completed — successful", tone: "good" },
+  completed_unsuccessful: { label: "Completed — unsuccessful", tone: "critical" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function planStatusStyle(status: string | null | undefined): BadgeStyle {
   return styleFor(PLAN_STATUS_STYLES, status);
 }
 
-const OBJECTIVE_STATUS_STYLES: Record<string, BadgeStyle> = {
-  open: { label: "Not yet assessed", variant: "outline" },
-  met: {
-    label: "Met",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  partially_met: {
-    label: "Partially met",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  not_met: { label: "Not met", variant: "destructive" },
-  withdrawn: { label: "Withdrawn", variant: "secondary" },
+const OBJECTIVE_STATUS_STYLES: Record<string, ToneStyle> = {
+  open: { label: "Not yet assessed", tone: "neutral" },
+  met: { label: "Met", tone: "good" },
+  partially_met: { label: "Partially met", tone: "warn" },
+  not_met: { label: "Not met", tone: "critical" },
+  withdrawn: { label: "Withdrawn", tone: "neutral" },
 };
 
 export function objectiveStatusStyle(

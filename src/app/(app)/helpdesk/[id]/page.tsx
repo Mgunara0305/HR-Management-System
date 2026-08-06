@@ -9,6 +9,7 @@ import { getServerSupabase } from "@/lib/database/server";
 import type { Tables } from "@/lib/database/database.types";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -21,6 +22,8 @@ import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   DIRECTION_STYLES,
   directionStyle,
+  laneInk,
+  laneStyle,
   formatDateTime,
   isRateable,
   priorityStyle,
@@ -68,10 +71,18 @@ function MessageCard({
   return (
     <li
       className={`rounded-lg border p-3 ${style.className}`}
+      style={laneStyle(style.tone)}
       aria-label={internal ? "Internal note, not visible to the employee" : style.label}
     >
       <div className="mb-1.5 flex flex-wrap items-center gap-2">
-        <Badge variant={style.badge.variant} className={style.badge.className}>
+        <Badge
+          variant="secondary"
+          className="gap-1 border-transparent"
+          style={{
+            background: `var(--status-${style.badge.tone})`,
+            color: "#fff",
+          }}
+        >
           {internal ? (
             <EyeOff className="size-3" aria-hidden />
           ) : message.direction === "to_employee" ? (
@@ -85,11 +96,8 @@ function MessageCard({
       </div>
       <p className="text-sm whitespace-pre-wrap">{message.body}</p>
       <p
-        className={
-          internal
-            ? "mt-2 text-xs font-medium text-amber-800 dark:text-amber-300"
-            : "mt-2 text-xs text-muted-foreground"
-        }
+        className={internal ? "mt-2 text-xs font-medium" : "mt-2 text-xs text-muted-foreground"}
+        style={internal ? laneInk(style.tone) : undefined}
       >
         {style.audience}
       </p>
@@ -105,7 +113,11 @@ function ThreadLegend() {
       {order.map((direction) => {
         const style = DIRECTION_STYLES[direction];
         return (
-          <li key={direction} className={`rounded-md border p-2 ${style.className}`}>
+          <li
+            key={direction}
+            className={`rounded-md border p-2 ${style.className}`}
+            style={laneStyle(style.tone)}
+          >
             <p className="text-xs font-medium">{style.label}</p>
             <p className="text-xs text-muted-foreground">{style.audience}</p>
           </li>
@@ -225,12 +237,8 @@ export default async function HelpdeskTicketPage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
-        <Badge variant={priority.variant} className={priority.className}>
-          {priority.label}
-        </Badge>
+        <StatusBadge {...status} />
+        <StatusBadge {...priority} />
         {ticket.is_confidential ? (
           <Badge variant="outline">
             <Lock className="size-3" aria-hidden />

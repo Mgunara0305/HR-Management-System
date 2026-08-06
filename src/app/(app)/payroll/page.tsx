@@ -5,7 +5,7 @@ import { requirePermission } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -172,12 +172,7 @@ export default async function PayrollPage() {
                         {runTypeLabel(run.run_type)}
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant={status.variant}
-                          className={status.className}
-                        >
-                          {status.label}
-                        </Badge>
+                        <StatusBadge {...status} />
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {run.version}
@@ -226,9 +221,7 @@ export default async function PayrollPage() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-medium">{run.reference}</span>
-                    <Badge variant={status.variant} className={status.className}>
-                      {status.label}
-                    </Badge>
+                    <StatusBadge {...status} />
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {period ? `${period.name} (${period.code})` : "Period —"} ·{" "}

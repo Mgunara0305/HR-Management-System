@@ -14,9 +14,34 @@ export { formatDate, formatDateTime, humanise };
  * `@/domains/grievances/format` — the fixed palette classes this replaced
  * ignored the theme and had never been contrast-checked.
  */
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a domain's style map.
+ */
+export interface ToneStyle {
   label: string;
   tone: StatusTone;
+}
+
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * The raw `status` rides along so the badge can still choose a more specific
+ * icon for values like `draft` or `cancelled`, and so a call site cannot pair
+ * one status with another's label.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * Tones are chosen per map rather than by the shared `toneOf`, which keys on
+ * the word alone. That is not good enough here — `not_upheld` clears an
+ * employee in discipline and rejects a complaint in grievances, and `upheld`
+ * flips inside a single module: a finding upheld is critical, an appeal upheld
+ * is a good outcome for the same person.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
 }
 
 export function capitalise(value: string): string {
@@ -32,11 +57,14 @@ export function todayIso(): string {
 }
 
 function styleFor(
-  map: Record<string, BadgeStyle>,
+  map: Record<string, ToneStyle>,
   value: string | null | undefined,
 ): BadgeStyle {
-  if (!value) return { label: "—", tone: "neutral" };
-  return map[value] ?? { label: capitalise(humanise(value)), tone: "neutral" };
+  if (!value) return { status: "unknown", label: "—", tone: "neutral" };
+  const found = map[value];
+  return found
+    ? { status: value, ...found }
+    : { status: value, label: capitalise(humanise(value)), tone: "neutral" };
 }
 
 export const REPORT_CATEGORY_OPTIONS = [
@@ -89,7 +117,7 @@ export function channelLabel(value: string | null | undefined): string {
  * the person who raised it, and this register is read by people who must not
  * be discouraged from raising the next one.
  */
-const STATUS_STYLES: Record<string, BadgeStyle> = {
+const STATUS_STYLES: Record<string, ToneStyle> = {
   received: { label: "Received", tone: "warn" },
   triaged: { label: "Triaged", tone: "warn" },
   under_investigation: { label: "Under investigation", tone: "warn" },

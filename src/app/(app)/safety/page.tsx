@@ -7,7 +7,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -305,9 +305,7 @@ export default async function SafetyPage() {
                           {formatDateTime(incident.occurred_at)}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={severity.variant} className={severity.className}>
-                            {severity.label}
-                          </Badge>
+                          <StatusBadge {...severity} />
                         </TableCell>
                         <TableCell className="text-muted-foreground">
                           {incident.is_anonymous_report ? (
@@ -324,9 +322,7 @@ export default async function SafetyPage() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                         </TableCell>
                         <TableCell className="text-right">
                           <Button asChild variant="outline" size="xs">
@@ -384,9 +380,7 @@ export default async function SafetyPage() {
                             <span className="font-medium">{action.action}</span>
                           </TableCell>
                           <TableCell>
-                            <Badge variant={control.variant} className={control.className}>
-                              {control.label}
-                            </Badge>
+                            <StatusBadge {...control} />
                           </TableCell>
                           <TableCell>
                             {action.owner_employee_id ? (
@@ -408,14 +402,10 @@ export default async function SafetyPage() {
                             ) : null}
                           </TableCell>
                           <TableCell>
-                            <Badge variant={priority.variant} className={priority.className}>
-                              {priority.label}
-                            </Badge>
+                            <StatusBadge {...priority} />
                           </TableCell>
                           <TableCell>
-                            <Badge variant={status.variant} className={status.className}>
-                              {status.label}
-                            </Badge>
+                            <StatusBadge {...status} />
                           </TableCell>
                           <TableCell className="text-right">
                             {action.incident_id ? (
@@ -522,9 +512,7 @@ export default async function SafetyPage() {
                           )}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={status.variant} className={status.className}>
-                            {status.label}
-                          </Badge>
+                          <StatusBadge {...status} />
                         </TableCell>
                       </TableRow>
                     );

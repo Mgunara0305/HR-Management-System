@@ -8,6 +8,7 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -153,9 +154,7 @@ export default async function ProbationPage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
+        <StatusBadge {...status} />
         {probation.extension_count > 0 ? (
           <Badge variant="outline">
             {plural(probation.extension_count, "extension")}
@@ -291,9 +290,7 @@ export default async function ProbationPage({
                       <div className="min-w-0 grow">
                         <p className="flex flex-wrap items-center gap-2 text-sm">
                           <span className="font-medium">{objective.title}</span>
-                          <Badge variant={style.variant} className={style.className}>
-                            {style.label}
-                          </Badge>
+                          <StatusBadge {...style} />
                         </p>
                         {objective.description ? (
                           <p className="mt-0.5 text-sm text-muted-foreground">

@@ -6,6 +6,7 @@
  * application-wide en-GB convention.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
@@ -72,68 +73,57 @@ export function capitalise(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
-
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a style map below.
+ */
+export interface ToneStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
+}
+
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * The raw `status` rides along so the badge can pick a more specific icon for
+ * values like `draft` or `cancelled`, and so a call site cannot pair one
+ * status with another's label.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
 }
 
 /** Run status colours follow the lifecycle: draft → … → paid. */
-const RUN_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  calculated: { label: "Calculated", variant: "secondary" },
-  submitted: {
-    label: "Submitted",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  approved: {
-    label: "Approved",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  locked: {
-    label: "Locked",
-    variant: "default",
-    className: "bg-indigo-600 text-white dark:bg-indigo-700",
-  },
-  paid: {
-    label: "Paid",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  archived: { label: "Archived", variant: "outline" },
-  cancelled: { label: "Cancelled", variant: "destructive" },
+const RUN_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  calculated: { label: "Calculated", tone: "info" },
+  submitted: { label: "Submitted", tone: "warn" },
+  approved: { label: "Approved", tone: "good" },
+  locked: { label: "Locked", tone: "info" },
+  paid: { label: "Paid", tone: "good" },
+  archived: { label: "Archived", tone: "neutral" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function runStatusStyle(status: string): BadgeStyle {
   return (
-    RUN_STATUS_STYLES[status] ?? {
-      label: capitalise(humanise(status)),
-      variant: "outline",
-    }
+    { status: status, ...(RUN_STATUS_STYLES[status] ?? { label: capitalise(humanise(status)), tone: "neutral" }) }
   );
 }
 
-const SEVERITY_STYLES: Record<string, BadgeStyle> = {
-  blocker: { label: "Blocker", variant: "destructive" },
-  warning: {
-    label: "Warning",
-    variant: "secondary",
-    className:
-      "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  },
-  info: { label: "Info", variant: "outline" },
+const SEVERITY_STYLES: Record<string, ToneStyle> = {
+  blocker: { label: "Blocker", tone: "critical" },
+  warning: { label: "Warning", tone: "warn" },
+  info: { label: "Info", tone: "info" },
 };
 
 export function severityStyle(severity: string): BadgeStyle {
   return (
-    SEVERITY_STYLES[severity] ?? {
-      label: capitalise(humanise(severity)),
-      variant: "outline",
-    }
+    { status: severity, ...(SEVERITY_STYLES[severity] ?? { label: capitalise(humanise(severity)), tone: "neutral" }) }
   );
 }
 

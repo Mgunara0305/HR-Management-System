@@ -9,6 +9,7 @@
  * would reject.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
@@ -81,47 +82,58 @@ export function todayIso(): string {
 
 export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
 
-export interface BadgeStyle {
+/**
+ * A label and the tone it reads in, as declared by a domain's style map.
+ */
+export interface ToneStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
+}
+
+/**
+ * A resolved style, ready to spread into `<StatusBadge {...style} />`.
+ *
+ * The raw `status` rides along so the badge can still choose a more specific
+ * icon for values like `draft` or `cancelled`, and so a call site cannot pair
+ * one status with another's label.
+ *
+ * These maps used to carry a shadcn `variant` plus a literal Tailwind class
+ * such as `bg-emerald-600 text-white dark:bg-emerald-700`. Those are fixed
+ * palette values: they ignore the theme, and unlike the reserved `--status-*`
+ * pairs they were never checked for contrast or colour vision deficiency.
+ *
+ * Tones are chosen per map rather than by the shared `toneOf`, which keys on
+ * the word alone. That is not good enough here — `not_upheld` clears an
+ * employee in discipline and rejects a complaint in grievances, and `upheld`
+ * flips inside a single module: a finding upheld is critical, an appeal upheld
+ * is a good outcome for the same person.
+ */
+export interface BadgeStyle extends ToneStyle {
+  status: string;
 }
 
 function styleFor(
-  map: Record<string, BadgeStyle>,
+  map: Record<string, ToneStyle>,
   value: string | null | undefined,
 ): BadgeStyle {
-  if (!value) return { label: "—", variant: "outline" };
-  return map[value] ?? { label: capitalise(humanise(value)), variant: "outline" };
+  if (!value) return { status: "unknown", label: "—", tone: "neutral" };
+  const found = map[value];
+  return found
+    ? { status: value, ...found }
+    : { status: value, label: capitalise(humanise(value)), tone: "neutral" };
 }
 
 // ---------------------------------------------------------------------------
 // Cases
 // ---------------------------------------------------------------------------
 
-const CASE_STATUS_STYLES: Record<string, BadgeStyle> = {
-  initiated: { label: "Initiated", variant: "outline" },
-  in_progress: {
-    label: "In progress",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  clearance_complete: {
-    label: "Clearance complete",
-    variant: "default",
-    className: "bg-indigo-600 text-white dark:bg-indigo-700",
-  },
-  final_pay_pending: {
-    label: "Final pay pending",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  completed: {
-    label: "Completed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  cancelled: { label: "Cancelled", variant: "secondary" },
+const CASE_STATUS_STYLES: Record<string, ToneStyle> = {
+  initiated: { label: "Initiated", tone: "warn" },
+  in_progress: { label: "In progress", tone: "warn" },
+  clearance_complete: { label: "Clearance complete", tone: "info" },
+  final_pay_pending: { label: "Final pay pending", tone: "warn" },
+  completed: { label: "Completed", tone: "good" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function caseStatusStyle(status: string | null | undefined): BadgeStyle {
@@ -185,20 +197,12 @@ export function areaLabel(area: string): string {
   );
 }
 
-const ITEM_STATUS_STYLES: Record<string, BadgeStyle> = {
-  outstanding: { label: "Outstanding", variant: "destructive" },
-  in_progress: {
-    label: "In progress",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  cleared: {
-    label: "Cleared",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  waived: { label: "Waived", variant: "secondary" },
-  not_applicable: { label: "Not applicable", variant: "secondary" },
+const ITEM_STATUS_STYLES: Record<string, ToneStyle> = {
+  outstanding: { label: "Outstanding", tone: "critical" },
+  in_progress: { label: "In progress", tone: "warn" },
+  cleared: { label: "Cleared", tone: "good" },
+  waived: { label: "Waived", tone: "neutral" },
+  not_applicable: { label: "Not applicable", tone: "neutral" },
 };
 
 export function itemStatusStyle(status: string | null | undefined): BadgeStyle {
@@ -271,24 +275,12 @@ export const WAIVER_REASON_MIN = 5;
 // Final settlement
 // ---------------------------------------------------------------------------
 
-const SETTLEMENT_STATUS_STYLES: Record<string, BadgeStyle> = {
-  draft: { label: "Draft", variant: "outline" },
-  calculated: {
-    label: "Calculated",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  approved: {
-    label: "Approved",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  paid: {
-    label: "Paid",
-    variant: "default",
-    className: "bg-indigo-600 text-white dark:bg-indigo-700",
-  },
-  cancelled: { label: "Cancelled", variant: "secondary" },
+const SETTLEMENT_STATUS_STYLES: Record<string, ToneStyle> = {
+  draft: { label: "Draft", tone: "neutral" },
+  calculated: { label: "Calculated", tone: "warn" },
+  approved: { label: "Approved", tone: "warn" },
+  paid: { label: "Paid", tone: "good" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function settlementStatusStyle(
