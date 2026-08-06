@@ -17,15 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { EmptyState, PageHeader } from "@/components/shell/page-header";
+import { DataTable } from "@/components/data/data-table";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const metadata: Metadata = { title: "Audit log" };
 
@@ -58,16 +51,10 @@ function formatJson(value: Json | null): string {
   return value === null ? "—" : JSON.stringify(value, null, 2);
 }
 
-function buildHref(filters: AuditFilters, page: number): string {
-  const params = new URLSearchParams();
-  if (filters.action) params.set("action", filters.action);
-  if (filters.entityType) params.set("entity_type", filters.entityType);
-  if (filters.from) params.set("from", filters.from);
-  if (filters.to) params.set("to", filters.to);
-  if (page > 1) params.set("page", String(page));
-  const query = params.toString();
-  return query ? `/admin/audit?${query}` : "/admin/audit";
-}
+// `buildHref` lived here to keep the filters on the URL while paging. It had
+// to list every filter by name, so a new filter meant remembering to add it or
+// silently losing it on page 2. `buildTableHref` copies whatever is already on
+// the URL instead, which is why DataTable's pager replaced it.
 
 export default async function AuditPage({
   searchParams,
@@ -121,7 +108,6 @@ export default async function AuditPage({
   ]);
 
   const total = count ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const hasFilters = Boolean(
     filters.action || filters.entityType || filters.from || filters.to,
   );
@@ -188,129 +174,127 @@ export default async function AuditPage({
         ) : null}
       </form>
 
-      {!rows || rows.length === 0 ? (
-        <EmptyState
-          title="No audit entries"
-          description={
-            hasFilters
-              ? "Nothing matches the current filters. Adjust or clear them to see more."
-              : "Audit entries will appear here as changes are made."
-          }
-        />
-      ) : (
-        <>
-          <div className="overflow-x-auto rounded-lg border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Time</TableHead>
-                  <TableHead>Action</TableHead>
-                  <TableHead>Entity type</TableHead>
-                  <TableHead>Entity</TableHead>
-                  <TableHead>User</TableHead>
-                  <TableHead>Reason</TableHead>
-                  <TableHead className="w-20 text-right">Details</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {formatTime(row.occurred_at)}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">{row.action}</Badge>
-                    </TableCell>
-                    <TableCell>{row.entity_type}</TableCell>
-                    <TableCell className="font-mono text-xs">
-                      {shortId(row.entity_id)}
-                    </TableCell>
-                    <TableCell className="font-mono text-xs">
-                      {shortId(row.user_id)}
-                    </TableCell>
-                    <TableCell className="max-w-52 truncate text-muted-foreground">
-                      {row.reason ?? "—"}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <Button variant="outline" size="xs">
-                            Details
-                          </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-                          <DialogHeader>
-                            <DialogTitle>{row.action}</DialogTitle>
-                            <DialogDescription>
-                              {formatTime(row.occurred_at)} · {row.entity_type}
-                              {row.entity_id ? ` · ${row.entity_id}` : ""}
-                            </DialogDescription>
-                          </DialogHeader>
-                          <div className="grid gap-4 text-sm">
-                            <div className="grid gap-1">
-                              <span className="font-medium">User</span>
-                              <span className="font-mono text-xs">
-                                {row.user_id ?? "—"}
-                              </span>
-                            </div>
-                            {row.reason ? (
-                              <div className="grid gap-1">
-                                <span className="font-medium">Reason</span>
-                                <span>{row.reason}</span>
-                              </div>
-                            ) : null}
-                            <div className="grid gap-1">
-                              <span className="font-medium">
-                                Previous values
-                              </span>
-                              <pre className="max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs whitespace-pre-wrap">
-                                {formatJson(row.previous_values)}
-                              </pre>
-                            </div>
-                            <div className="grid gap-1">
-                              <span className="font-medium">New values</span>
-                              <pre className="max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs whitespace-pre-wrap">
-                                {formatJson(row.new_values)}
-                              </pre>
-                            </div>
-                          </div>
-                        </DialogContent>
-                      </Dialog>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          <div className="mt-4 flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
-              Showing {(page - 1) * PAGE_SIZE + 1}–
-              {(page - 1) * PAGE_SIZE + rows.length} of {total}
-            </p>
-            <div className="flex gap-2">
-              {page > 1 ? (
-                <Button variant="outline" size="sm" asChild>
-                  <Link href={buildHref(filters, page - 1)}>Previous</Link>
-                </Button>
-              ) : (
-                <Button variant="outline" size="sm" disabled>
-                  Previous
-                </Button>
-              )}
-              {page < totalPages ? (
-                <Button variant="outline" size="sm" asChild>
-                  <Link href={buildHref(filters, page + 1)}>Next</Link>
-                </Button>
-              ) : (
-                <Button variant="outline" size="sm" disabled>
-                  Next
-                </Button>
-              )}
-            </div>
-          </div>
-        </>
-      )}
+      <DataTable
+        columns={[
+          {
+            key: "time",
+            header: "Time",
+            hideLabelInCard: true,
+            cell: (row) => (
+              <span className="whitespace-nowrap text-muted-foreground">
+                {formatTime(row.occurred_at)}
+              </span>
+            ),
+          },
+          {
+            key: "action",
+            header: "Action",
+            cell: (row) => <Badge variant="secondary">{row.action}</Badge>,
+          },
+          {
+            key: "entity_type",
+            header: "Entity type",
+            cell: (row) => row.entity_type,
+          },
+          {
+            key: "entity",
+            header: "Entity",
+            cell: (row) => (
+              <span className="font-mono text-xs">{shortId(row.entity_id)}</span>
+            ),
+          },
+          {
+            key: "user",
+            header: "User",
+            cell: (row) => (
+              <span className="font-mono text-xs">{shortId(row.user_id)}</span>
+            ),
+          },
+          {
+            key: "reason",
+            header: "Reason",
+            hideOnMobile: true,
+            cell: (row) => (
+              <span className="block max-w-52 truncate text-muted-foreground">
+                {row.reason ?? "—"}
+              </span>
+            ),
+          },
+          {
+            key: "details",
+            header: "Details",
+            align: "right",
+            hideLabelInCard: true,
+            cell: (row) => (
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" size="xs">
+                    Details
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>{row.action}</DialogTitle>
+                    <DialogDescription>
+                      {formatTime(row.occurred_at)} · {row.entity_type}
+                      {row.entity_id ? ` · ${row.entity_id}` : ""}
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 text-sm">
+                    <div className="grid gap-1">
+                      <span className="font-medium">User</span>
+                      <span className="font-mono text-xs">
+                        {row.user_id ?? "—"}
+                      </span>
+                    </div>
+                    {row.reason ? (
+                      <div className="grid gap-1">
+                        <span className="font-medium">Reason</span>
+                        <span>{row.reason}</span>
+                      </div>
+                    ) : null}
+                    <div className="grid gap-1">
+                      <span className="font-medium">Previous values</span>
+                      <pre className="max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs whitespace-pre-wrap">
+                        {formatJson(row.previous_values)}
+                      </pre>
+                    </div>
+                    <div className="grid gap-1">
+                      <span className="font-medium">New values</span>
+                      <pre className="max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs whitespace-pre-wrap">
+                        {formatJson(row.new_values)}
+                      </pre>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            ),
+          },
+        ]}
+        rows={rows ?? []}
+        rowKey={(row) => row.id}
+        // Real server-side paging: the query already ranged to this page, and
+        // `total` is the exact count. DataTable's pager copies the filter
+        // params through, so it replaces the hand-built Previous/Next pair
+        // and the "Showing x–y of z" line that had to be kept in step by hand.
+        params={{
+          page,
+          pageSize: PAGE_SIZE,
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={params}
+        pathname="/admin/audit"
+        total={total}
+        caption="Audit entries"
+        emptyTitle="No audit entries"
+        emptyDescription={
+          hasFilters
+            ? "Nothing matches the current filters. Adjust or clear them to see more."
+            : "Audit entries will appear here as changes are made."
+        }
+      />
     </div>
   );
 }

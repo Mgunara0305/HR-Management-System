@@ -7,21 +7,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getDisciplineSupabase } from "@/domains/discipline/schema";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { StatusBadge } from "@/components/ui/status-badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   capitalise,
@@ -158,6 +144,56 @@ export default async function DisciplinaryCasesPage() {
     }`,
   }));
 
+  // The stage label needed counts from five separate arrays, and the old row
+  // body filtered every one of them per case — five full scans a row, so
+  // quadratic in the number of cases. Grouped once here instead.
+  function groupBy<T extends { case_id: string }>(rows: T[]): Map<string, T[]> {
+    const map = new Map<string, T[]>();
+    for (const row of rows) {
+      const list = map.get(row.case_id);
+      if (list) list.push(row);
+      else map.set(row.case_id, [row]);
+    }
+    return map;
+  }
+  const allegationsByCase = groupBy(allegationRows);
+  const investigationsByCase = groupBy(investigationRows);
+  const hearingsByCase = groupBy(hearingRows);
+  const sanctionsByCase = groupBy(sanctionRows);
+  const appealsByCase = groupBy(appealRows);
+
+  const disciplineRows = caseRows.map((record) => {
+    const caseAllegations = allegationsByCase.get(record.id) ?? [];
+    const caseInvestigations = investigationsByCase.get(record.id) ?? [];
+    const caseHearings = hearingsByCase.get(record.id) ?? [];
+    return {
+      record,
+      status: caseStatusStyle(record.status),
+      severity: severityStyle(record.severity),
+      name: nameOf(record.employee_id),
+      stage: caseStageLabel({
+        allegations: caseAllegations.length,
+        allegationsNotified: caseAllegations.filter(
+          (row) => row.notified_at !== null,
+        ).length,
+        investigationsOpen: caseInvestigations.filter(
+          (row) => row.completed_on === null,
+        ).length,
+        investigationsComplete: caseInvestigations.filter(
+          (row) => row.completed_on !== null,
+        ).length,
+        hearingsScheduled: caseHearings.filter(
+          (row) => row.status === "scheduled",
+        ).length,
+        hearingsHeld: caseHearings.filter((row) => row.status === "held").length,
+        sanctions: (sanctionsByCase.get(record.id) ?? []).length,
+        appealsOpen: (appealsByCase.get(record.id) ?? []).filter((row) =>
+          openAppealStatuses.includes(row.status),
+        ).length,
+      }),
+    };
+  });
+
   const openAppealStatuses = ["lodged", "scheduled", "heard"];
 
   return (
@@ -170,112 +206,82 @@ export default async function DisciplinaryCasesPage() {
           />
         ) : null}
       </PageHeader>
+      <p className="mb-4 text-sm text-muted-foreground">
+        A case is visible to the employee it concerns, the investigator, the
+        chair, the HR adviser and holders of discipline permissions. A line
+        manager gets no access through the reporting line, because they may be
+        a party to the case.
+      </p>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Cases</CardTitle>
-          <CardDescription>
-            A case is visible to the employee it concerns, the investigator, the
-            chair, the HR adviser and holders of discipline permissions. A line
-            manager gets no access through the reporting line, because they may
-            be a party to the case.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {caseRows.length === 0 ? (
-            <EmptyState
-              title="No cases"
-              description="There are no disciplinary cases you can see in this company."
-            />
-          ) : (
-            <div className="overflow-x-auto rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Reference</TableHead>
-                    <TableHead>Employee</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Severity</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Stage</TableHead>
-                    <TableHead className="whitespace-nowrap">Reported</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {caseRows.map((record) => {
-                    const status = caseStatusStyle(record.status);
-                    const severity = severityStyle(record.severity);
-                    const caseAllegations = allegationRows.filter(
-                      (row) => row.case_id === record.id,
-                    );
-                    const caseInvestigations = investigationRows.filter(
-                      (row) => row.case_id === record.id,
-                    );
-                    const caseHearings = hearingRows.filter(
-                      (row) => row.case_id === record.id,
-                    );
-                    const stage = caseStageLabel({
-                      allegations: caseAllegations.length,
-                      allegationsNotified: caseAllegations.filter(
-                        (row) => row.notified_at !== null,
-                      ).length,
-                      investigationsOpen: caseInvestigations.filter(
-                        (row) => row.completed_on === null,
-                      ).length,
-                      investigationsComplete: caseInvestigations.filter(
-                        (row) => row.completed_on !== null,
-                      ).length,
-                      hearingsScheduled: caseHearings.filter(
-                        (row) => row.status === "scheduled",
-                      ).length,
-                      hearingsHeld: caseHearings.filter(
-                        (row) => row.status === "held",
-                      ).length,
-                      sanctions: sanctionRows.filter(
-                        (row) => row.case_id === record.id,
-                      ).length,
-                      appealsOpen: appealRows.filter(
-                        (row) =>
-                          row.case_id === record.id &&
-                          openAppealStatuses.includes(row.status),
-                      ).length,
-                    });
-
-                    return (
-                      <TableRow key={record.id}>
-                        <TableCell className="font-medium whitespace-nowrap">
-                          <Link
-                            href={`/relations/discipline/${record.id}`}
-                            className="underline underline-offset-4"
-                          >
-                            {record.reference ?? "Open case"}
-                          </Link>
-                        </TableCell>
-                        <TableCell>{nameOf(record.employee_id)}</TableCell>
-                        <TableCell>
-                          {capitalise(humanise(record.category))}
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge {...severity} />
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge {...status} />
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
-                          {stage}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          {formatDate(record.reported_on)}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <DataTable
+        columns={[
+          {
+            key: "reference",
+            header: "Reference",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <Link
+                href={`/relations/discipline/${r.record.id}`}
+                className="font-medium whitespace-nowrap underline underline-offset-4"
+              >
+                {r.record.reference ?? "Open case"}
+              </Link>
+            ),
+          },
+          {
+            key: "employee",
+            header: "Employee",
+            cell: (r) => r.name,
+          },
+          {
+            key: "category",
+            header: "Category",
+            cell: (r) => capitalise(humanise(r.record.category)),
+          },
+          {
+            key: "severity",
+            header: "Severity",
+            cell: (r) => <StatusBadge {...r.severity} />,
+          },
+          {
+            key: "status",
+            header: "Status",
+            cell: (r) => <StatusBadge {...r.status} />,
+          },
+          {
+            key: "stage",
+            header: "Stage",
+            cell: (r) => (
+              <span className="text-sm text-muted-foreground">{r.stage}</span>
+            ),
+          },
+          {
+            key: "reported",
+            header: "Reported",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {formatDate(r.record.reported_on)}
+              </span>
+            ),
+          },
+        ]}
+        rows={disciplineRows}
+        rowKey={(r) => r.record.id}
+        params={{
+          page: 1,
+          pageSize: Math.max(disciplineRows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/relations/discipline"
+        total={disciplineRows.length}
+        caption="Disciplinary cases"
+        emptyTitle="No cases"
+        emptyDescription="There are no disciplinary cases you can see in this company."
+      />
     </div>
   );
 }
