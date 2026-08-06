@@ -10,21 +10,7 @@ import type { Tables } from "@/lib/database/database.types";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   ASSET_STATUS_ORDER,
@@ -195,6 +181,29 @@ export default async function AssetsPage() {
     return employeeNameById.get(assignment.employee_id) ?? "Someone outside your view";
   };
 
+  // Both badge styles, the live assignment, the holder and the overdue test
+  // resolved once per asset. This also replaces a second mobile-card block
+  // that rendered the same rows by hand — one column list now produces both.
+  //
+  // Declared here rather than beside `sortedAssets`, which is where it wants
+  // to read: `holderFor` is a const arrow function just above, so calling it
+  // earlier is a temporal dead zone error at render, and typecheck does not
+  // catch it.
+  const assetTableRows = sortedAssets.map((asset) => {
+    const assignment = liveByAssetId.get(asset.id);
+    const days = daysUntil(assignment?.expected_return_date);
+    return {
+      asset,
+      assignment,
+      days,
+      late: days !== null && days < 0,
+      status: assetStatusStyle(asset.status),
+      condition: conditionStyle(asset.condition),
+      category: categoryNameById.get(asset.category_id) ?? "Uncategorised",
+      holder: holderFor(asset.id),
+    };
+  });
+
   return (
     <div>
       <PageHeader
@@ -235,181 +244,133 @@ export default async function AssetsPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Register</CardTitle>
-            <CardDescription>
-              {plural(assetRows.length, "asset")} registered,{" "}
-              {plural(liveAssignments.length, "item")} on issue,{" "}
-              {unacknowledged.length === 0
-                ? "all of them confirmed by the person holding them"
-                : `${unacknowledged.length} of those not yet confirmed by the holder`}
-              . An item is available or issued because of its live assignment, never
-              because somebody typed a status.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {sortedAssets.length === 0 ? (
-              <EmptyState
-                title="Nothing registered"
-                description={
-                  canManage
-                    ? "Register the first item to start the asset register. Categories decide whether items of that kind have to come back."
-                    : "No assets have been registered for this company."
-                }
-              />
-            ) : (
-              <>
-                {/* Desktop table */}
-                <div className="hidden overflow-x-auto rounded-lg border md:block">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Tag</TableHead>
-                        <TableHead>Item</TableHead>
-                        <TableHead>Category</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Condition</TableHead>
-                        <TableHead>Held by</TableHead>
-                        <TableHead className="w-20 text-right">Open</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {sortedAssets.map((asset) => {
-                        const status = assetStatusStyle(asset.status);
-                        const condition = conditionStyle(asset.condition);
-                        const assignment = liveByAssetId.get(asset.id);
-                        const days = daysUntil(assignment?.expected_return_date);
-                        const late = days !== null && days < 0;
-                        return (
-                          <TableRow
-                            key={asset.id}
-                            className={late ? "bg-destructive/10" : undefined}
-                          >
-                            <TableCell className="font-mono text-xs">
-                              <Link
-                                href={`/assets/${asset.id}`}
-                                className="underline-offset-4 hover:underline"
-                              >
-                                {asset.asset_tag}
-                              </Link>
-                            </TableCell>
-                            <TableCell className="max-w-xs">
-                              <span className="font-medium">{asset.name}</span>
-                              {asset.serial_number ? (
-                                <span className="block truncate font-mono text-xs text-muted-foreground">
-                                  {asset.serial_number}
-                                </span>
-                              ) : null}
-                            </TableCell>
-                            <TableCell className="text-muted-foreground">
-                              {categoryNameById.get(asset.category_id) ??
-                                "Uncategorised"}
-                            </TableCell>
-                            <TableCell>
-                              <StatusBadge {...status} />
-                            </TableCell>
-                            <TableCell>
-                              <StatusBadge {...condition} />
-                            </TableCell>
-                            <TableCell>
-                              {assignment ? (
-                                <>
-                                  <span>{holderFor(asset.id)}</span>
-                                  <span
-                                    className={
-                                      late
-                                        ? "block text-xs font-medium text-destructive"
-                                        : "block text-xs text-muted-foreground"
-                                    }
-                                  >
-                                    {assignment.expected_return_date === null
-                                      ? "No return date set"
-                                      : late
-                                        ? `Due back ${formatDate(
-                                            assignment.expected_return_date,
-                                          )} — ${plural(Math.abs(days ?? 0), "day")} overdue`
-                                        : `Due back ${formatDate(
-                                            assignment.expected_return_date,
-                                          )}`}
-                                  </span>
-                                  {assignment.acknowledged_at === null ? (
-                                    <span className="block text-xs text-muted-foreground italic">
-                                      Not yet confirmed by the holder
-                                    </span>
-                                  ) : null}
-                                </>
-                              ) : (
-                                <span className="text-muted-foreground">
-                                  Nobody
-                                </span>
-                              )}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <Button asChild variant="outline" size="xs">
-                                <Link href={`/assets/${asset.id}`}>Open</Link>
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
+      <p className="mb-4 text-sm text-muted-foreground">
+        {plural(assetRows.length, "asset")} registered,{" "}
+        {plural(liveAssignments.length, "item")} on issue,{" "}
+        {unacknowledged.length === 0
+          ? "all of them confirmed by the person holding them"
+          : `${unacknowledged.length} of those not yet confirmed by the holder`}
+        . An item is available or issued because of its live assignment, never
+        because somebody typed a status.
+      </p>
 
-                {/* Mobile cards */}
-                <div className="grid gap-3 md:hidden">
-                  {sortedAssets.map((asset) => {
-                    const status = assetStatusStyle(asset.status);
-                    const assignment = liveByAssetId.get(asset.id);
-                    const days = daysUntil(assignment?.expected_return_date);
-                    const late = days !== null && days < 0;
-                    return (
-                      <Link
-                        key={asset.id}
-                        href={`/assets/${asset.id}`}
-                        className={`rounded-lg border p-3 transition-colors hover:bg-muted/40 ${
-                          late ? "border-destructive/40 bg-destructive/5" : ""
-                        }`}
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-medium">{asset.name}</span>
-                          <StatusBadge {...status} />
-                        </div>
-                        <p className="mt-1 font-mono text-xs text-muted-foreground">
-                          {asset.asset_tag}
-                          {" · "}
-                          {categoryNameById.get(asset.category_id) ?? "Uncategorised"}
-                        </p>
-                        <p className="mt-1 text-sm">
-                          {assignment
-                            ? `Held by ${holderFor(asset.id)}`
-                            : "Not held by anybody"}
-                        </p>
-                        {assignment && assignment.expected_return_date !== null ? (
-                          <p
-                            className={
-                              late
-                                ? "mt-1 text-xs font-medium text-destructive"
-                                : "mt-1 text-xs text-muted-foreground"
-                            }
-                          >
-                            Due back {formatDate(assignment.expected_return_date)}
-                            {late
-                              ? ` — ${plural(Math.abs(days ?? 0), "day")} overdue`
-                              : ""}
-                          </p>
-                        ) : null}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      <DataTable
+        columns={[
+          {
+            key: "tag",
+            header: "Tag",
+            cell: (r) => (
+              <Link
+                href={`/assets/${r.asset.id}`}
+                className="font-mono text-xs underline-offset-4 hover:underline"
+              >
+                {r.asset.asset_tag}
+              </Link>
+            ),
+          },
+          {
+            key: "item",
+            header: "Item",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <div className="max-w-xs">
+                <span className="font-medium">{r.asset.name}</span>
+                {r.asset.serial_number ? (
+                  <span className="block truncate font-mono text-xs text-muted-foreground">
+                    {r.asset.serial_number}
+                  </span>
+                ) : null}
+              </div>
+            ),
+          },
+          {
+            key: "category",
+            header: "Category",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="text-muted-foreground">{r.category}</span>
+            ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            cell: (r) => <StatusBadge {...r.status} />,
+          },
+          {
+            key: "condition",
+            header: "Condition",
+            hideOnMobile: true,
+            cell: (r) => <StatusBadge {...r.condition} />,
+          },
+          {
+            key: "held_by",
+            header: "Held by",
+            cell: (r) =>
+              r.assignment ? (
+                <>
+                  <span>{r.holder}</span>
+                  <span
+                    className={
+                      r.late
+                        ? "block text-xs font-medium text-destructive"
+                        : "block text-xs text-muted-foreground"
+                    }
+                  >
+                    {r.assignment.expected_return_date === null
+                      ? "No return date set"
+                      : r.late
+                        ? `Due back ${formatDate(
+                            r.assignment.expected_return_date,
+                          )} — ${plural(Math.abs(r.days ?? 0), "day")} overdue`
+                        : `Due back ${formatDate(
+                            r.assignment.expected_return_date,
+                          )}`}
+                  </span>
+                  {r.assignment.acknowledged_at === null ? (
+                    <span className="block text-xs text-muted-foreground italic">
+                      Not yet confirmed by the holder
+                    </span>
+                  ) : null}
+                </>
+              ) : (
+                <span className="text-muted-foreground">Nobody</span>
+              ),
+          },
+          {
+            key: "open",
+            header: "Open",
+            align: "right",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <Button asChild variant="outline" size="xs">
+                <Link href={`/assets/${r.asset.id}`}>Open</Link>
+              </Button>
+            ),
+          },
+        ]}
+        rows={assetTableRows}
+        rowKey={(r) => r.asset.id}
+        // An overdue item is tinted, and the Held by column says how many days
+        // over in words — the tint is never the only thing carrying it.
+        rowClassName={(r) => (r.late ? "bg-destructive/10" : undefined)}
+        params={{
+          page: 1,
+          pageSize: Math.max(assetTableRows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/assets"
+        total={assetTableRows.length}
+        caption="Asset register"
+        emptyTitle="Nothing registered"
+        emptyDescription={
+          canManage
+            ? "Register the first item to start the asset register. Categories decide whether items of that kind have to come back."
+            : "No assets have been registered for this company."
+        }
+      />
 
       <p className="mt-6 flex items-start gap-2 text-xs text-muted-foreground">
         <PackageSearch className="mt-0.5 size-4 shrink-0" aria-hidden />

@@ -9,21 +9,7 @@ import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   claimQueueRank,
@@ -125,6 +111,17 @@ export default async function ExpensesPage() {
   const claimantName = (employeeId: string): string =>
     employeeNameById.get(employeeId) ?? "Someone outside your view";
 
+  // The badge style, the claimant name and the waiting test resolved once per
+  // claim. This also replaces a second, separately written mobile-card block
+  // that rendered the same rows in a different order with different wording —
+  // DataTable produces both layouts from one column list, so they cannot drift.
+  const claimTableRows = sortedClaims.map((claim) => ({
+    claim,
+    status: claimStatusStyle(claim.status),
+    claimant: claimantName(claim.employee_id),
+    waiting: isReviewable(claim.status),
+  }));
+
   return (
     <div>
       <PageHeader
@@ -170,143 +167,114 @@ export default async function ExpensesPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Claims</CardTitle>
-            <CardDescription>
-              {plural(claimRows.length, "claim")} in this company, {awaiting.length}{" "}
-              of them waiting on a reviewer. Claims
-              waiting are listed first. The claimed and approved figures are kept by
-              the database from the lines; nothing on this page adds them up.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {sortedClaims.length === 0 ? (
-              <EmptyState
-                title="No claims"
-                description="Nobody has raised a travel or expense claim in this company yet."
-              />
-            ) : (
-              <>
-                {/* Desktop table */}
-                <div className="hidden overflow-x-auto rounded-lg border md:block">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Reference</TableHead>
-                        <TableHead>Claimant</TableHead>
-                        <TableHead>Period</TableHead>
-                        <TableHead className="text-right">Claimed</TableHead>
-                        <TableHead className="text-right">Approved</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="w-20 text-right">Open</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {sortedClaims.map((claim) => {
-                        const status = claimStatusStyle(claim.status);
-                        const waiting = isReviewable(claim.status);
-                        return (
-                          <TableRow
-                            key={claim.id}
-                            // Awaiting a reviewer, so the row carries the same
-                            // warn surface its status badge does. A static
-                            // class rather than the tone helper: Tailwind
-                            // cannot build a class name from a runtime value.
-                            className={
-                              waiting ? "bg-[var(--status-warn-surface)]" : undefined
-                            }
-                          >
-                            <TableCell className="font-mono text-xs">
-                              <Link
-                                href={`/expenses/${claim.id}`}
-                                className="underline-offset-4 hover:underline"
-                              >
-                                {claim.reference ?? "No reference"}
-                              </Link>
-                              <span className="block max-w-[16rem] truncate font-sans text-xs text-muted-foreground">
-                                {claim.title}
-                              </span>
-                            </TableCell>
-                            <TableCell>{claimantName(claim.employee_id)}</TableCell>
-                            <TableCell className="whitespace-nowrap text-muted-foreground">
-                              {periodLabel(
-                                claim.claim_period_start,
-                                claim.claim_period_end,
-                              )}
-                            </TableCell>
-                            <TableCell className="text-right whitespace-nowrap tabular-nums">
-                              {formatMoney(claim.total_claimed, claim.currency_code)}
-                            </TableCell>
-                            <TableCell className="text-right whitespace-nowrap tabular-nums">
-                              {claim.status === "draft" ||
-                              claim.status === "submitted" ? (
-                                <span className="text-muted-foreground">
-                                  Not reviewed
-                                </span>
-                              ) : (
-                                formatMoney(claim.total_approved, claim.currency_code)
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              <StatusBadge {...status} />
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <Button asChild variant="outline" size="xs">
-                                <Link href={`/expenses/${claim.id}`}>Open</Link>
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
+      <p className="mb-4 text-sm text-muted-foreground">
+        {plural(claimRows.length, "claim")} in this company, {awaiting.length} of
+        them waiting on a reviewer — those are listed first. The claimed and
+        approved figures are kept by the database from the lines; nothing on
+        this page adds them up.
+      </p>
 
-                {/* Mobile cards */}
-                <div className="grid gap-3 md:hidden">
-                  {sortedClaims.map((claim) => {
-                    const status = claimStatusStyle(claim.status);
-                    return (
-                      <Link
-                        key={claim.id}
-                        href={`/expenses/${claim.id}`}
-                        className="rounded-lg border p-3 transition-colors hover:bg-muted/40"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono text-xs">
-                            {claim.reference ?? "No reference"}
-                          </span>
-                          <StatusBadge {...status} />
-                        </div>
-                        <p className="mt-1 font-medium">{claim.title}</p>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          {claimantName(claim.employee_id)} ·{" "}
-                          {periodLabel(
-                            claim.claim_period_start,
-                            claim.claim_period_end,
-                          )}
-                        </p>
-                        <p className="mt-2 text-sm tabular-nums">
-                          Claimed{" "}
-                          {formatMoney(claim.total_claimed, claim.currency_code)}
-                          {claim.status === "draft" || claim.status === "submitted"
-                            ? " · not reviewed"
-                            : ` · approved ${formatMoney(
-                                claim.total_approved,
-                                claim.currency_code,
-                              )}`}
-                        </p>
-                      </Link>
-                    );
-                  })}
-                </div>
+      <DataTable
+        columns={[
+          {
+            key: "reference",
+            header: "Reference",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <>
+                <Link
+                  href={`/expenses/${r.claim.id}`}
+                  className="font-mono text-xs underline-offset-4 hover:underline"
+                >
+                  {r.claim.reference ?? "No reference"}
+                </Link>
+                <span className="block max-w-[16rem] truncate text-xs text-muted-foreground">
+                  {r.claim.title}
+                </span>
               </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+            ),
+          },
+          {
+            key: "claimant",
+            header: "Claimant",
+            cell: (r) => r.claimant,
+          },
+          {
+            key: "period",
+            header: "Period",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="whitespace-nowrap text-muted-foreground">
+                {periodLabel(
+                  r.claim.claim_period_start,
+                  r.claim.claim_period_end,
+                )}
+              </span>
+            ),
+          },
+          {
+            key: "claimed",
+            header: "Claimed",
+            align: "right",
+            cell: (r) => (
+              <span className="whitespace-nowrap tabular-nums">
+                {formatMoney(r.claim.total_claimed, r.claim.currency_code)}
+              </span>
+            ),
+          },
+          {
+            key: "approved",
+            header: "Approved",
+            align: "right",
+            cell: (r) =>
+              // Nothing is shown as approved before a reviewer has been near
+              // it — a zero here would read as "approved nothing".
+              r.claim.status === "draft" || r.claim.status === "submitted" ? (
+                <span className="text-muted-foreground">Not reviewed</span>
+              ) : (
+                <span className="whitespace-nowrap tabular-nums">
+                  {formatMoney(r.claim.total_approved, r.claim.currency_code)}
+                </span>
+              ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            cell: (r) => <StatusBadge {...r.status} />,
+          },
+          {
+            key: "open",
+            header: "Open",
+            align: "right",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <Button asChild variant="outline" size="xs">
+                <Link href={`/expenses/${r.claim.id}`}>Open</Link>
+              </Button>
+            ),
+          },
+        ]}
+        rows={claimTableRows}
+        rowKey={(r) => r.claim.id}
+        // The tint repeats what the status column already says in words.
+        rowClassName={(r) =>
+          r.waiting ? "bg-[var(--status-warn-surface)]" : undefined
+        }
+        // Already ordered waiting-first by the query, and capped there.
+        params={{
+          page: 1,
+          pageSize: Math.max(claimTableRows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/expenses"
+        total={claimTableRows.length}
+        caption="Expense and travel claims"
+        emptyTitle="No claims"
+        emptyDescription="Nobody has raised a travel or expense claim in this company yet."
+      />
     </div>
   );
 }

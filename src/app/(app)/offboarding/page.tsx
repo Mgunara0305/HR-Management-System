@@ -7,21 +7,8 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { StatusBadge } from "@/components/ui/status-badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Callout } from "@/components/ui/callout";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   caseStatusStyle,
@@ -71,7 +58,9 @@ function ClearanceProgress({
       >
         <div
           className={`h-full rounded-full ${
-            mandatoryOpen > 0 ? "bg-amber-500" : "bg-emerald-600"
+            mandatoryOpen > 0
+              ? "bg-[var(--status-warn)]"
+              : "bg-[var(--status-good)]"
           }`}
           style={{ width: `${percent}%` }}
         />
@@ -187,6 +176,38 @@ export default async function OffboardingPage() {
     (item) => item.is_mandatory && isOpenItem(item.status),
   ).length;
 
+  // The clearance counts, the settlement and both badge styles resolved once
+  // per case. The old markup did this inside the row body, which a column list
+  // has no equivalent of — done per cell they would run six times a row, and
+  // two of them filter the whole item set.
+  const itemsByCase = new Map<string, typeof itemRows>();
+  for (const item of itemRows) {
+    const list = itemsByCase.get(item.offboarding_id);
+    if (list) list.push(item);
+    else itemsByCase.set(item.offboarding_id, [item]);
+  }
+  const settlementByCase = new Map(
+    settlementRows.map((row) => [row.offboarding_id, row]),
+  );
+
+  const offboardingRows = caseRows.map((record) => {
+    const caseItems = itemsByCase.get(record.id) ?? [];
+    const settlement = settlementByCase.get(record.id);
+    return {
+      record,
+      status: caseStatusStyle(record.status),
+      name: nameOf(record.employee_id),
+      cleared: caseItems.filter((item) => !isOpenItem(item.status)).length,
+      total: caseItems.length,
+      mandatoryOpen: caseItems.filter(
+        (item) => item.is_mandatory && isOpenItem(item.status),
+      ).length,
+      settlementStatus: settlement
+        ? settlementStatusStyle(settlement.status)
+        : null,
+    };
+  });
+
   return (
     <div>
       <PageHeader title="Offboarding" description={DESCRIPTION}>
@@ -198,113 +219,114 @@ export default async function OffboardingPage() {
         ) : null}
       </PageHeader>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Cases</CardTitle>
-          <CardDescription>
-            {caseRows.length === 0
-              ? "A case is visible to the employee it concerns and to holders of offboarding permissions."
-              : `${plural(liveCases.length, "case")} still open. ${
-                  totalMandatoryOpen === 0
-                    ? "Nothing mandatory is outstanding across them."
-                    : `${plural(totalMandatoryOpen, "mandatory clearance item")} outstanding across them — final pay cannot be approved on a case while any of its own remain open.`
-                }`}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {caseRows.length === 0 ? (
-            <EmptyState
-              title="No offboarding cases"
-              description={
-                canManage
-                  ? "Nobody is being offboarded in this company. Initiate a case when someone gives notice."
-                  : "There are no offboarding cases you can see in this company."
-              }
-            />
-          ) : (
-            <div className="overflow-x-auto rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Employee</TableHead>
-                    <TableHead>Reason</TableHead>
-                    <TableHead className="whitespace-nowrap">
-                      Last working day
-                    </TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Clearance</TableHead>
-                    <TableHead>Final pay</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {caseRows.map((record) => {
-                    const status = caseStatusStyle(record.status);
-                    const caseItems = itemRows.filter(
-                      (item) => item.offboarding_id === record.id,
-                    );
-                    const settled = caseItems.filter(
-                      (item) => !isOpenItem(item.status),
-                    ).length;
-                    const mandatoryOpen = caseItems.filter(
-                      (item) => item.is_mandatory && isOpenItem(item.status),
-                    ).length;
-                    const settlement = settlementRows.find(
-                      (row) => row.offboarding_id === record.id,
-                    );
-                    const settlementStatus = settlement
-                      ? settlementStatusStyle(settlement.status)
-                      : null;
 
-                    return (
-                      <TableRow key={record.id}>
-                        <TableCell className="font-medium">
-                          <Link
-                            href={`/offboarding/${record.id}`}
-                            className="underline underline-offset-4"
-                          >
-                            {nameOf(record.employee_id)}
-                          </Link>
-                          {record.reference ? (
-                            <span className="block text-xs font-normal text-muted-foreground">
-                              {record.reference}
-                            </span>
-                          ) : null}
-                        </TableCell>
-                        <TableCell>{reasonLabel(record.reason)}</TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          {formatDate(record.last_working_day)}
-                          <span className="block text-xs text-muted-foreground">
-                            terminates {formatDate(record.termination_date)}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge {...status} />
-                        </TableCell>
-                        <TableCell>
-                          <ClearanceProgress
-                            cleared={settled}
-                            total={caseItems.length}
-                            mandatoryOpen={mandatoryOpen}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          {settlementStatus ? (
-                            <StatusBadge {...settlementStatus} />
-                          ) : (
-                            <span className="text-sm text-muted-foreground">
-                              Not calculated
-                            </span>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      {/* The Card this replaced had a description that recomputed the same
+          summary. The outstanding-clearance half of it is a thing somebody has
+          to act on, so it reads as one rather than as prose in a header. */}
+      {totalMandatoryOpen > 0 ? (
+        <Callout className="mb-4">
+          {plural(liveCases.length, "case")} still open, with{" "}
+          {plural(totalMandatoryOpen, "mandatory clearance item")} outstanding
+          across them. Final pay cannot be approved on a case while any of its
+          own remain open.
+        </Callout>
+      ) : caseRows.length > 0 ? (
+        <p className="mb-4 text-sm text-muted-foreground">
+          {plural(liveCases.length, "case")} still open. Nothing mandatory is
+          outstanding across them.
+        </p>
+      ) : null}
+
+      <DataTable
+        columns={[
+          {
+            key: "employee",
+            header: "Employee",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <>
+                <Link
+                  href={`/offboarding/${r.record.id}`}
+                  className="font-medium underline underline-offset-4"
+                >
+                  {r.name}
+                </Link>
+                {r.record.reference ? (
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {r.record.reference}
+                  </span>
+                ) : null}
+              </>
+            ),
+          },
+          {
+            key: "reason",
+            header: "Reason",
+            cell: (r) => reasonLabel(r.record.reason),
+          },
+          {
+            key: "last_day",
+            header: "Last working day",
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {formatDate(r.record.last_working_day)}
+                <span className="block text-xs text-muted-foreground">
+                  terminates {formatDate(r.record.termination_date)}
+                </span>
+              </span>
+            ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            cell: (r) => <StatusBadge {...r.status} />,
+          },
+          {
+            key: "clearance",
+            header: "Clearance",
+            cell: (r) => (
+              <ClearanceProgress
+                cleared={r.cleared}
+                total={r.total}
+                mandatoryOpen={r.mandatoryOpen}
+              />
+            ),
+          },
+          {
+            key: "final_pay",
+            header: "Final pay",
+            cell: (r) =>
+              r.settlementStatus ? (
+                <StatusBadge {...r.settlementStatus} />
+              ) : (
+                <span className="text-sm text-muted-foreground">
+                  Not calculated
+                </span>
+              ),
+          },
+        ]}
+        rows={offboardingRows}
+        rowKey={(r) => r.record.id}
+        // One company's leavers, already ordered by the query and few enough
+        // that this has never needed paging.
+        params={{
+          page: 1,
+          pageSize: Math.max(offboardingRows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/offboarding"
+        total={offboardingRows.length}
+        caption="Offboarding cases"
+        emptyTitle="No offboarding cases"
+        emptyDescription={
+          canManage
+            ? "Nobody is being offboarded in this company. Initiate a case when someone gives notice."
+            : "There are no offboarding cases you can see in this company."
+        }
+      />
     </div>
   );
 }

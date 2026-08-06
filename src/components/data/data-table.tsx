@@ -63,6 +63,7 @@ export function DataTable<T>({
   emptyDescription = "No records match the current filters.",
   emptyAction,
   rowHref,
+  rowClassName,
   paramPrefix,
 }: {
   columns: Column<T>[];
@@ -91,6 +92,16 @@ export function DataTable<T>({
    * affordance on mobile as well.
    */
   rowHref?: (row: T) => string;
+  /**
+   * Emphasis for a row that needs it — a claim waiting on a reviewer, a
+   * competency that has lapsed. Applied to the card as well as the table row,
+   * so the emphasis does not vanish on a phone.
+   *
+   * Colour only ever repeats something already written in the row. A tinted
+   * row whose status column does not also say why would be invisible to
+   * anybody who cannot see the tint.
+   */
+  rowClassName?: (row: T) => string | undefined;
   /** Namespaces this table's search parameters, so two tables can share a route. */
   paramPrefix?: string;
 }) {
@@ -147,7 +158,10 @@ export function DataTable<T>({
           </TableHeader>
           <TableBody>
             {rows.map((row) => (
-              <TableRow key={rowKey(row)} className="hover:bg-muted/40">
+              <TableRow
+                key={rowKey(row)}
+                className={cn("hover:bg-muted/40", rowClassName?.(row))}
+              >
                 {columns.map((c) => (
                   <TableCell
                     key={c.key}
@@ -188,7 +202,10 @@ export function DataTable<T>({
           return (
             <li
               key={rowKey(row)}
-              className="rounded-xl border bg-card p-3 shadow-sm"
+              className={cn(
+                "rounded-xl border bg-card p-3 shadow-sm",
+                rowClassName?.(row),
+              )}
             >
               {href ? (
                 <Link href={href} className="block">
