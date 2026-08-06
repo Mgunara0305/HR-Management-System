@@ -1,5 +1,6 @@
 "use client";
 
+import { Callout } from "@/components/ui/callout";
 import { useActionState, useState } from "react";
 import { AlertTriangle, EyeOff, Lightbulb, Send, UserCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -58,14 +59,11 @@ function failureMessage(state: ActionResult | undefined) {
  */
 function IdentifyWarning() {
   return (
-    <p className="mt-1 flex items-start gap-1.5 rounded-md border border-amber-300 bg-amber-50/70 px-2.5 py-1.5 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-      <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-      <span>
-        What you write here could identify you even though the survey records no
-        name — describing your own situation is often enough. Say as much or as
-        little as you are comfortable with.
-      </span>
-    </p>
+    <Callout size="sm" className="mt-1">
+      What you write here could identify you even though the survey records no
+      name — describing your own situation is often enough. Say as much or as
+      little as you are comfortable with.
+    </Callout>
   );
 }
 
@@ -174,36 +172,29 @@ export function SurveyResponseForm({ survey }: { survey: SurveyView }) {
       <FormError message={failureMessage(state)} />
       <input type="hidden" name="survey_id" value={survey.id} />
 
-      <div
-        className={
-          survey.isAnonymous
-            ? "flex items-start gap-2 rounded-md border border-emerald-300 bg-emerald-50/70 px-3 py-2 text-sm dark:border-emerald-900 dark:bg-emerald-950/40"
-            : "flex items-start gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm"
-        }
+      {/* Anonymity reads as good news; being named is a fact, not a warning.
+          Colouring the named case amber would discourage honest answers to a
+          survey that is perfectly legitimate. */}
+      <Callout
+        tone={survey.isAnonymous ? "good" : "neutral"}
+        icon={survey.isAnonymous ? EyeOff : UserCheck}
       >
         {survey.isAnonymous ? (
-          <EyeOff className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <>
+            <strong>This response cannot be traced back to you.</strong> No
+            record of who answered is stored — the database will not accept
+            one. Nobody, including HR and whoever set the survey up, can find
+            out how you answered. Results are only ever reported for groups big
+            enough that no individual can be picked out of them.
+          </>
         ) : (
-          <UserCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <>
+            <strong>This survey records who answered.</strong> Your response is
+            stored against your employee record, and whoever runs engagement can
+            see it is yours.
+          </>
         )}
-        <span>
-          {survey.isAnonymous ? (
-            <>
-              <strong>This response cannot be traced back to you.</strong> No
-              record of who answered is stored — the database will not accept
-              one. Nobody, including HR and whoever set the survey up, can find
-              out how you answered. Results are only ever reported for groups
-              big enough that no individual can be picked out of them.
-            </>
-          ) : (
-            <>
-              <strong>This survey records who answered.</strong> Your response is
-              stored against your employee record, and whoever runs engagement
-              can see it is yours.
-            </>
-          )}
-        </span>
-      </div>
+      </Callout>
 
       <ol className="grid gap-4">
         {survey.questions.map((question) => (

@@ -1,6 +1,6 @@
+import { Callout } from "@/components/ui/callout";
 import { Fragment } from "react";
 import type { Metadata } from "next";
-import { TriangleAlert } from "lucide-react";
 
 import { requirePermission } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
@@ -266,21 +266,18 @@ export default async function PayrollConfigurationPage() {
         description={`Groups, periods, pay elements, statutory rules, and exchange rates for ${activeCompany.name}.`}
       />
 
-      <div
-        role="alert"
-        className="mb-6 flex items-start gap-3 rounded-lg border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
-      >
-        <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-        <div>
-          <p className="font-medium">Development placeholder rates</p>
-          <p className="mt-0.5">
-            Statutory rates in this environment are development placeholders.
-            Obtain authorised current rates, enter them as new effective-dated
-            versions with a source reference, and complete the Zimbabwe
-            configuration checklist before running a real payroll.
-          </p>
-        </div>
-      </div>
+      {/* One of the payroll commissioning guards. It stays critical rather
+          than warn: running a real payroll off placeholder statutory rates is
+          not a thing to nudge somebody about. */}
+      <Callout tone="critical" size="lg" className="mb-6">
+        <p className="font-medium">Development placeholder rates</p>
+        <p className="mt-0.5">
+          Statutory rates in this environment are development placeholders.
+          Obtain authorised current rates, enter them as new effective-dated
+          versions with a source reference, and complete the Zimbabwe
+          configuration checklist before running a real payroll.
+        </p>
+      </Callout>
 
       <div className="grid gap-6">
         {/* (a) Payroll groups */}

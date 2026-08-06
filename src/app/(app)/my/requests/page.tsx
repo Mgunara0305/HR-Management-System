@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Callout } from "@/components/ui/callout";
 
 import { getAccessContext } from "@/lib/permissions";
 import { getActiveCompany } from "@/lib/company-context";
@@ -196,10 +197,10 @@ export default async function MyRequestsPage() {
         </div>
 
         {ticket.resolution ? (
-          <div className="mt-3 rounded-md border border-emerald-300 bg-emerald-50/70 p-3 dark:border-emerald-900 dark:bg-emerald-950/40">
+          <Callout tone="good" className="mt-3">
             <p className="text-xs font-medium">What was done</p>
             <p className="mt-1 text-sm whitespace-pre-wrap">{ticket.resolution}</p>
-          </div>
+          </Callout>
         ) : null}
 
         <div className="mt-3 grid gap-3">

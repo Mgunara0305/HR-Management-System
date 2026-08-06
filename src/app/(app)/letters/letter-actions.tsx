@@ -1,5 +1,6 @@
 "use client";
 
+import { Callout } from "@/components/ui/callout";
 import { useActionState, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FileSignature } from "lucide-react";
@@ -142,19 +143,18 @@ export function GenerateLetterDialog({
             <FieldErrors errors={field("template_version_id")} />
           </div>
 
+          {/* A caution when you may disclose pay, a refusal when you may
+              not — the tone follows the permission. */}
           {selected?.disclosesCompensation ? (
-            <p
-              className={
-                canReadCompensation
-                  ? "rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-                  : "rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
-              }
+            <Callout
+              size="sm"
+              tone={canReadCompensation ? "warn" : "critical"}
             >
               This template states the employee&rsquo;s pay.{" "}
               {canReadCompensation
                 ? "Generating it discloses their salary to whoever the letter is addressed to."
                 : "The database will refuse it: disclosing pay needs the compensation permission, which you do not hold."}
-            </p>
+            </Callout>
           ) : null}
 
           {selected?.requiresApproval ? (

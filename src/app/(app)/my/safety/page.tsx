@@ -66,7 +66,7 @@ export default async function MySafetyPage() {
   const { data: employeeId } = await supabase.rpc("current_employee_id");
 
   const reportCallout = (
-    <Card className="mb-6 border-sky-300 bg-sky-50 dark:border-sky-900 dark:bg-sky-950">
+    <Card className="mb-6 border-[var(--status-info)]/30 bg-[var(--status-info-surface)]">
       <CardHeader>
         <CardTitle>Seen something unsafe?</CardTitle>
         <CardDescription>

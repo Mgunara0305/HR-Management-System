@@ -1,5 +1,6 @@
+import { Callout } from "@/components/ui/callout";
 import type { Metadata } from "next";
-import { AlertTriangle, PackageCheck } from "lucide-react";
+import { PackageCheck } from "lucide-react";
 
 import { getAccessContext } from "@/lib/permissions";
 import { getServerSupabase } from "@/lib/database/server";
@@ -121,7 +122,7 @@ export default async function MyAssetsPage() {
       <PageHeader title="My assets" description={DESCRIPTION} />
 
       {toConfirm.length > 0 ? (
-        <Card className="mb-6 border-sky-300 bg-sky-50 dark:border-sky-900 dark:bg-sky-950">
+        <Card className="mb-6 border-[var(--status-info)]/30 bg-[var(--status-info-surface)]">
           <CardHeader>
             <CardTitle>
               {plural(toConfirm.length, "item")} waiting for you to confirm
@@ -139,17 +140,11 @@ export default async function MyAssetsPage() {
       ) : null}
 
       {overdue.length > 0 ? (
-        <div
-          role="alert"
-          className="mb-4 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-        >
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
-            {plural(overdue.length, "item")} passed the date it was due back. If you
-            still need it, ask for the date to be extended rather than leaving the
-            register wrong.
-          </span>
-        </div>
+        <Callout className="mb-4">
+          {plural(overdue.length, "item")} passed the date it was due back. If
+          you still need it, ask for the date to be extended rather than leaving
+          the register wrong.
+        </Callout>
       ) : null}
 
       <div className="grid gap-6">

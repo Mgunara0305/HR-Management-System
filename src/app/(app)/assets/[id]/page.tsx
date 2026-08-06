@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, BadgeCheck } from "lucide-react";
@@ -567,11 +568,11 @@ export default async function AssetDetailPage({
             ) : (
               <div className="grid gap-3">
                 {undecidedIncidents.length > 0 ? (
-                  <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                  <Callout>
                     {plural(undecidedIncidents.length, "incident")} awaiting a
                     decision about cost. Until then, nobody has been asked to pay
                     anything.
-                  </p>
+                  </Callout>
                 ) : null}
                 {incidentRows.map((incident) => {
                   const type = incidentTypeStyle(incident.incident_type);

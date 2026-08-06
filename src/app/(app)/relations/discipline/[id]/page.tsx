@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -481,14 +482,11 @@ export default async function DisciplinaryCasePage({
             ) : (
               <div className="grid gap-3">
                 {unnotified.length > 0 && canWriteRecords ? (
-                  <p
-                    role="alert"
-                    className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-                  >
+                  <Callout>
                     {plural(unnotified.length, "allegation")} have not been put
                     to the employee. No hearing on this case can be marked held
                     until they have been — the database refuses it.
-                  </p>
+                  </Callout>
                 ) : null}
 
                 <ul className="divide-y rounded-lg border">
@@ -846,7 +844,7 @@ export default async function DisciplinaryCasePage({
                       ) : null}
 
                       {hearing.proceeded_in_absence ? (
-                        <div className="mt-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                        <Callout className="mt-2">
                           <p className="font-medium">
                             This hearing went ahead in the employee&rsquo;s
                             absence.
@@ -856,7 +854,7 @@ export default async function DisciplinaryCasePage({
                               {hearing.absence_justification}
                             </p>
                           ) : null}
-                        </div>
+                        </Callout>
                       ) : null}
 
                       {hearing.adjourned_reason ? (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, ChevronRight } from "lucide-react";
@@ -351,16 +352,14 @@ export default async function PayrollRunPage({
         </Button>
       </PageHeader>
 
+      {/* A payroll commissioning blocker. It was amber; it is now critical and
+          keeps its heavier border. Figures computed from uncommissioned
+          statutory rates must not be paid or submitted anywhere, and that is
+          not a caution. */}
       {disclaimer ? (
-        <div
-          role="alert"
-          className="mb-4 rounded-lg border-2 border-amber-500/60 bg-amber-500/10 p-4"
-        >
-          <p className="flex items-center gap-2 font-semibold tracking-tight text-amber-800 dark:text-amber-400">
-            <AlertTriangle className="size-5 shrink-0" aria-hidden />
-            {disclaimer}
-          </p>
-          <p className="mt-2 text-sm text-amber-900/80 dark:text-amber-300/80">
+        <Callout tone="critical" size="lg" className="mb-4 border-2">
+          <p className="font-semibold tracking-tight">{disclaimer}</p>
+          <p className="mt-2 text-sm opacity-90">
             Every figure below was calculated from rates that have not been
             commissioned. They may not be paid, published to employees, or
             submitted to any authority.
@@ -374,7 +373,7 @@ export default async function PayrollRunPage({
               </>
             ) : null}
           </p>
-        </div>
+        </Callout>
       ) : null}
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -496,10 +495,10 @@ export default async function PayrollRunPage({
             ) : (
               <div className="grid gap-3">
                 {reconciled ? (
-                  <p className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                  <Callout tone="good">
                     All {reconciliationRows.length} checks pass — control totals
                     agree with the detail.
-                  </p>
+                  </Callout>
                 ) : (
                   <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                     {

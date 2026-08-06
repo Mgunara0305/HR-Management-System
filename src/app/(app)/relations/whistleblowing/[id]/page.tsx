@@ -351,7 +351,7 @@ export default async function WhistleblowingReportPage({
                         key={message.id}
                         className={`rounded-lg border p-3 ${
                           fromReporter
-                            ? "border-sky-300 bg-sky-50 dark:border-sky-900 dark:bg-sky-950"
+                            ? "border-[var(--status-info)]/30 bg-[var(--status-info-surface)]"
                             : "bg-background"
                         }`}
                       >

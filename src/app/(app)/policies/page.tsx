@@ -1,3 +1,4 @@
+import { Callout } from "@/components/ui/callout";
 import type { Metadata } from "next";
 
 import { requirePermission } from "@/lib/permissions";
@@ -391,11 +392,11 @@ export default async function PoliciesPage() {
                       </div>
 
                       {drafts.length > 0 ? (
-                        <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                        <Callout>
                           {plural(drafts.length, "draft")} not yet published. A
                           draft binds nobody and is not visible outside the
                           policy team.
-                        </p>
+                        </Callout>
                       ) : null}
 
                       <div className="overflow-x-auto rounded-lg border">

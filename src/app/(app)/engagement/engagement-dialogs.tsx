@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { Callout } from "@/components/ui/callout";
 import { Award, ClipboardList, Gift, Plus, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -990,7 +991,7 @@ export function GiveRecognitionDialog({
             ) : null}
 
             {carriesPayment ? (
-              <div className="grid gap-2 rounded-md border border-amber-300 bg-amber-50/70 p-3 dark:border-amber-900 dark:bg-amber-950/40">
+              <Callout className="[&>div]:grid [&>div]:gap-2">
                 <p className="text-sm">
                   This award carries a payment.
                   {chosen?.requiresApproval
@@ -1010,7 +1011,7 @@ export function GiveRecognitionDialog({
                     </Label>
                   </div>
                 ) : null}
-              </div>
+              </Callout>
             ) : null}
 
             <div className="flex items-start gap-2">

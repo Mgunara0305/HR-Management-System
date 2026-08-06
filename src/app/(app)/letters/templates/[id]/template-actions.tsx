@@ -1,5 +1,6 @@
 "use client";
 
+import { Callout } from "@/components/ui/callout";
 import { useActionState, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Settings } from "lucide-react";
@@ -410,11 +411,10 @@ export function VersionEditorDialog({
             </div>
           </div>
 
+          {/* `live`: this is a client editor, and the warning appears as the
+              author types an undeclared placeholder. */}
           {undeclared.length > 0 ? (
-            <p
-              role="alert"
-              className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-            >
+            <Callout live>
               {undeclared.length === 1
                 ? "This placeholder is"
                 : "These placeholders are"}{" "}
@@ -423,7 +423,7 @@ export function VersionEditorDialog({
               <span className="font-mono">
                 {undeclared.map((name) => `{{${name}}}`).join(" ")}
               </span>
-            </p>
+            </Callout>
           ) : null}
 
           <div className="grid gap-2">

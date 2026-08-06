@@ -1,5 +1,6 @@
 "use client";
 
+import { Callout } from "@/components/ui/callout";
 import { useActionState, useState } from "react";
 import { Copy, KeyRound } from "lucide-react";
 import { toast } from "sonner";
@@ -227,28 +228,28 @@ export function ReportConcernForm({ companyId }: { companyId: string }) {
   if (receipt) {
     return (
       <div className="grid gap-4">
-        <div className="rounded-lg border-2 border-amber-400 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950">
-          <div className="flex items-start gap-2">
-            <KeyRound
-              className="mt-0.5 size-5 shrink-0 text-amber-800 dark:text-amber-200"
-              aria-hidden
-            />
-            <div className="min-w-0">
-              <h3 className="text-base font-semibold text-amber-900 dark:text-amber-100">
-                Write these down before you leave this page
-              </h3>
-              <p className="mt-1 text-sm text-amber-900 dark:text-amber-100">
-                Your report has been recorded. Because it is anonymous, nothing
-                connects it to you — not your name, not your account. These two
-                lines are the only way to check on it or to read a reply. They
-                are shown once and cannot be recovered by anyone, including the
-                people handling the report.
-              </p>
-            </div>
-          </div>
+        {/* Shown once and unrecoverable, so it keeps the heavier border it
+            had. `live`: it appears the moment the report is submitted. */}
+        <Callout
+          tone="warn"
+          size="lg"
+          icon={KeyRound}
+          live
+          className="border-2"
+        >
+          <h3 className="text-base font-semibold">
+            Write these down before you leave this page
+          </h3>
+          <p className="mt-1 text-sm">
+            Your report has been recorded. Because it is anonymous, nothing
+            connects it to you — not your name, not your account. These two
+            lines are the only way to check on it or to read a reply. They are
+            shown once and cannot be recovered by anyone, including the people
+            handling the report.
+          </p>
 
           <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-md border border-amber-300 bg-background p-3 dark:border-amber-800">
+            <div className="rounded-md border border-[var(--status-warn)]/40 bg-background p-3">
               <dt className="text-xs text-muted-foreground">Reference</dt>
               <dd className="mt-1 flex items-center gap-2">
                 <span className="font-mono text-lg font-semibold break-all">
@@ -264,7 +265,7 @@ export function ReportConcernForm({ companyId }: { companyId: string }) {
                 </Button>
               </dd>
             </div>
-            <div className="rounded-md border border-amber-300 bg-background p-3 dark:border-amber-800">
+            <div className="rounded-md border border-[var(--status-warn)]/40 bg-background p-3">
               <dt className="text-xs text-muted-foreground">Access code</dt>
               <dd className="mt-1 flex items-center gap-2">
                 <span className="font-mono text-lg font-semibold break-all">
@@ -282,7 +283,7 @@ export function ReportConcernForm({ companyId }: { companyId: string }) {
             </div>
           </dl>
 
-          <label className="mt-4 flex items-start gap-2 text-sm text-amber-900 dark:text-amber-100">
+          <label className="mt-4 flex items-start gap-2 text-sm">
             <input
               type="checkbox"
               checked={saved}
@@ -294,7 +295,7 @@ export function ReportConcernForm({ companyId }: { companyId: string }) {
               outside this system.
             </span>
           </label>
-        </div>
+        </Callout>
 
         <div>
           <Button
@@ -557,7 +558,7 @@ export function FollowUpForm() {
                     className={`rounded-md border p-3 ${
                       message.direction === "to_reporter"
                         ? "bg-background"
-                        : "border-sky-300 bg-sky-50 dark:border-sky-900 dark:bg-sky-950"
+                        : "border-[var(--status-info)]/30 bg-[var(--status-info-surface)]"
                     }`}
                   >
                     <p className="text-xs font-medium text-muted-foreground">

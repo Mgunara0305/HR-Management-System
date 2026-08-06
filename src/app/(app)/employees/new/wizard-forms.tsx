@@ -1,9 +1,10 @@
 "use client";
 
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useState, useTransition } from "react";
-import { AlertTriangle, Check, Trash2 } from "lucide-react";
+import { Check, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import type { ActionResult } from "@/lib/errors";
@@ -105,7 +106,7 @@ export function WizardStepper({
               className={cn(
                 "flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px]",
                 active && "border-primary",
-                done && "border-emerald-500 bg-emerald-500 text-white",
+                done && "border-[var(--status-good)] bg-[var(--status-good)] text-white",
               )}
             >
               {done ? <Check className="size-3" aria-hidden /> : n}
@@ -257,9 +258,8 @@ export function StepPersonalForm({
           </div>
 
           {duplicates && duplicates.length > 0 ? (
-            <div className="rounded-md border border-amber-400/60 bg-amber-50 p-4 dark:bg-amber-950/40">
-              <p className="flex items-center gap-2 text-sm font-medium">
-                <AlertTriangle className="size-4 text-amber-600" aria-hidden />
+            <Callout size="lg" live>
+              <p className="text-sm font-medium">
                 Possible duplicates — review before continuing
               </p>
               <ul className="mt-2 grid gap-1 text-sm">
@@ -284,7 +284,7 @@ export function StepPersonalForm({
                   <Link href={`/employees/new?draft=${savedId}&step=2`}>Continue anyway</Link>
                 </Button>
               ) : null}
-            </div>
+            </Callout>
           ) : null}
 
           <div>

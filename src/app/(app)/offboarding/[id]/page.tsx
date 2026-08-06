@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
@@ -393,13 +394,13 @@ export default async function OffboardingCasePage({
                 evidence rather than a typed checklist.
               </p>
             ) : mandatoryOpen.length === 0 ? (
-              <p className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+              <Callout tone="good">
                 Nothing mandatory is outstanding. Final pay can be approved and
                 the case can be closed.
                 {openItems.length > 0
                   ? ` ${plural(openItems.length, "optional item")} still open.`
                   : ""}
-              </p>
+              </Callout>
             ) : (
               <div className="grid gap-3">
                 <div

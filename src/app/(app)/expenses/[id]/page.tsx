@@ -1,7 +1,8 @@
+import { Callout } from "@/components/ui/callout";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, CopyCheck, Paperclip } from "lucide-react";
+import { CopyCheck, Paperclip } from "lucide-react";
 
 import { requirePermission } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
@@ -73,8 +74,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
 /** The duplicate warning, in the same words wherever it appears. */
 function DuplicateNotice({ target }: { target: DuplicateTarget | null }) {
   return (
-    <p className="mt-1 flex items-start gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-      <CopyCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+    <Callout size="sm" icon={CopyCheck} className="mt-1">
       <span>
         {target === null ? (
           <>
@@ -94,7 +94,7 @@ function DuplicateNotice({ target }: { target: DuplicateTarget | null }) {
           </>
         )}
       </span>
-    </p>
+    </Callout>
   );
 }
 
@@ -299,31 +299,19 @@ export default async function ExpenseClaimPage({
       </div>
 
       {reviewable && unreviewed.length > 0 ? (
-        <div
-          role="note"
-          className="mb-4 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-        >
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
-            {plural(unreviewed.length, "line")} still without a decision. The
-            database refuses to approve a claim while any line is unreviewed, so
-            each one below needs an amount before this claim can go anywhere.
-          </span>
-        </div>
+        <Callout className="mb-4">
+          {plural(unreviewed.length, "line")} still without a decision. The
+          database refuses to approve a claim while any line is unreviewed, so
+          each one below needs an amount before this claim can go anywhere.
+        </Callout>
       ) : null}
 
       {reviewable && missingReceipts.length > 0 ? (
-        <div
-          role="note"
-          className="mb-4 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-        >
-          <Paperclip className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
-            {plural(missingReceipts.length, "line")} above its category&rsquo;s
-            receipt threshold with nothing attached. Approval will be refused until
-            the receipt is there.
-          </span>
-        </div>
+        <Callout className="mb-4" icon={Paperclip}>
+          {plural(missingReceipts.length, "line")} above its category&rsquo;s
+          receipt threshold with nothing attached. Approval will be refused
+          until the receipt is there.
+        </Callout>
       ) : null}
 
       <div className="grid gap-6">
@@ -535,7 +523,7 @@ export default async function ExpenseClaimPage({
                         key={line.id}
                         className={`rounded-lg border p-3 ${
                           line.is_duplicate_suspected
-                            ? "border-amber-300 dark:border-amber-900"
+                            ? "border-[var(--status-warn)]"
                             : ""
                         }`}
                       >

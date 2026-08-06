@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { Callout } from "@/components/ui/callout";
 import { useRouter } from "next/navigation";
 import { CalendarPlus, Play, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -413,14 +414,14 @@ export function ClosePlanDialog({
 
         <div className="grid gap-4">
           {openObjectives > 0 || checkinCount === 0 ? (
-            <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            <Callout>
               {openObjectives > 0
                 ? `${openObjectives} objective(s) have not been assessed. `
                 : ""}
               {checkinCount === 0 ? "No check-in has been recorded. " : ""}
               The database will refuse a successful or unsuccessful close until
               both are dealt with.
-            </p>
+            </Callout>
           ) : null}
 
           <div className="grid gap-2">

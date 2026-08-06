@@ -24,10 +24,11 @@ function formatTime(iso: string): string {
   });
 }
 
+/** A border accent only — the priority is also stated in words on the row. */
 const PRIORITY_STYLES: Record<NotificationRow["priority"], string> = {
   low: "",
   normal: "",
-  high: "border-amber-400/60",
+  high: "border-[var(--status-warn)]/60",
   urgent: "border-destructive/60",
 };
 

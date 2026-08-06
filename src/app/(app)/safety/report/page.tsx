@@ -1,5 +1,5 @@
+import { Callout } from "@/components/ui/callout";
 import type { Metadata } from "next";
-import { AlertTriangle } from "lucide-react";
 
 import { requirePermission } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
@@ -41,17 +41,16 @@ export default async function ReportSafetyConcernPage() {
     <div className="mx-auto max-w-3xl">
       <PageHeader title="Report a safety concern" description={DESCRIPTION} />
 
-      <div className="mb-6 flex items-start gap-3 rounded-lg border border-sky-300 bg-sky-50 px-4 py-3 text-sm dark:border-sky-900 dark:bg-sky-950">
-        <AlertTriangle className="mt-0.5 size-5 shrink-0 text-sky-700 dark:text-sky-300" aria-hidden />
-        <div>
-          <p className="font-medium">Near misses are wanted here.</p>
-          <p className="mt-0.5 text-muted-foreground">
-            A near miss is a warning that cost nothing. Reporting one is how a
-            business finds out about a hazard before it hurts somebody, and a
-            workplace that reports plenty of them is a safer one, not a worse one.
-          </p>
-        </div>
-      </div>
+      {/* Informational, not a warning. Encouraging somebody to report a near
+          miss must not look like a telling-off. */}
+      <Callout tone="info" size="lg" className="mb-6">
+        <p className="font-medium">Near misses are wanted here.</p>
+        <p className="mt-0.5 opacity-90">
+          A near miss is a warning that cost nothing. Reporting one is how a
+          business finds out about a hazard before it hurts somebody, and a
+          workplace that reports plenty of them is a safer one, not a worse one.
+        </p>
+      </Callout>
 
       <Card>
         <CardContent className="pt-6">

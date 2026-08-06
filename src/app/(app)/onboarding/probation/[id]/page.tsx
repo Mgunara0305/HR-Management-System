@@ -1,7 +1,8 @@
+import { Callout } from "@/components/ui/callout";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, Info } from "lucide-react";
+import { Info } from "lucide-react";
 
 import { requirePermission } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
@@ -175,16 +176,10 @@ export default async function ProbationPage({
       </div>
 
       {endingSoon ? (
-        <div
-          role="alert"
-          className="mb-4 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-        >
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
-            This probation ends {relativeDays(probation.end_date)} and still
-            needs a decision.
-          </span>
-        </div>
+        <Callout className="mb-4">
+          This probation ends {relativeDays(probation.end_date)} and still needs
+          a decision.
+        </Callout>
       ) : null}
 
       <div className="grid gap-6">

@@ -87,7 +87,7 @@ export function ImportStepper({
               className={cn(
                 "flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px]",
                 active && "border-primary",
-                done && "border-emerald-500 bg-emerald-500 text-white",
+                done && "border-[var(--status-good)] bg-[var(--status-good)] text-white",
               )}
             >
               {done ? <Check className="size-3" aria-hidden /> : n}

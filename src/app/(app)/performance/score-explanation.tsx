@@ -1,4 +1,5 @@
 import { AlertTriangle, Info } from "lucide-react";
+import { Callout } from "@/components/ui/callout";
 
 import { getServerSupabase } from "@/lib/database/server";
 import { Badge } from "@/components/ui/badge";
@@ -121,15 +122,12 @@ export async function ScoreExplanation({
       ) : null}
 
       {unevidenced.length > 0 ? (
-        <div className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>
-            {plural(unevidenced.length, "component")} carry no recorded evidence.
-            This cycle asks for at least{" "}
-            {plural(minEvidenceItems, "evidence item")} behind a top rating, and
-            the database refuses to finalise a top rating without it.
-          </span>
-        </div>
+        <Callout icon={Info}>
+          {plural(unevidenced.length, "component")} carry no recorded evidence.
+          This cycle asks for at least{" "}
+          {plural(minEvidenceItems, "evidence item")} behind a top rating, and
+          the database refuses to finalise a top rating without it.
+        </Callout>
       ) : null}
 
       <div className="overflow-x-auto rounded-lg border">
@@ -272,11 +270,11 @@ export function ScoreComparison({
       </dl>
 
       {adjusted ? (
-        <div className="rounded-md border border-violet-300 bg-violet-50 px-3 py-2 text-sm text-violet-900 dark:border-violet-900 dark:bg-violet-950 dark:text-violet-200">
+        <Callout tone="info">
           A calibration panel moved this score from {formatScore(calculatedScore)}{" "}
           to {formatScore(calibratedScore)}. Both figures are kept: the reasons
           given are recorded below.
-        </div>
+        </Callout>
       ) : null}
 
       {adjusted && adjustments.length === 0 ? (

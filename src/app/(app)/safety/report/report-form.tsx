@@ -1,5 +1,6 @@
 "use client";
 
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { EyeOff, Send, ShieldAlert } from "lucide-react";
@@ -69,14 +70,11 @@ export function ReportForm({
   if (success) {
     return (
       <div className="grid gap-4">
-        <div
-          role="status"
-          className="rounded-lg border border-emerald-300 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950"
-        >
-          <h2 className="text-base font-semibold text-emerald-900 dark:text-emerald-100">
+        <Callout tone="good" size="lg" live>
+          <h2 className="text-base font-semibold">
             Thank you — this has been recorded.
           </h2>
-          <p className="mt-2 text-sm text-emerald-900/90 dark:text-emerald-100/90">
+          <p className="mt-2 text-sm opacity-90">
             {success.reference
               ? `It is on the safety register as ${success.reference}.`
               : "It is on the safety register."}{" "}
@@ -84,7 +82,7 @@ export function ReportForm({
               ? "Nothing identifying you was stored: no name, no account, and no audit entry naming you."
               : "The safety team will pick it up from here. Nobody is looking for someone to blame."}
           </p>
-        </div>
+        </Callout>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setFormKey((key) => key + 1)} asChild={false}>
             Report something else

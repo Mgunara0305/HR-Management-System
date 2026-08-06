@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { Callout } from "@/components/ui/callout";
 import { useRouter } from "next/navigation";
 import { ListChecks, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -768,10 +769,10 @@ export function ExitInterviewDialog({
               </span>
             </label>
             {share ? (
-              <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+              <Callout size="sm">
                 The line manager will be able to read every answer above,
                 including the feedback on management.
-              </p>
+              </Callout>
             ) : null}
           </div>
 

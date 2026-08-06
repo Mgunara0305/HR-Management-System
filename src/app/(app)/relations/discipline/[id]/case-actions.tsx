@@ -1,5 +1,6 @@
 "use client";
 
+import { Callout } from "@/components/ui/callout";
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -686,12 +687,9 @@ export function RecordFindingDialog({
           <input type="hidden" name="allegation_id" value={allegationId} />
 
           {!notified ? (
-            <p
-              role="alert"
-              className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-            >
+            <Callout>
               This allegation has not been recorded as put to the employee.
-            </p>
+            </Callout>
           ) : null}
 
           <div className="grid gap-2">
@@ -1167,14 +1165,11 @@ export function ScheduleHearingDialog({
           <input type="hidden" name="case_id" value={caseId} />
 
           {unnotifiedAllegations > 0 ? (
-            <p
-              role="alert"
-              className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-            >
+            <Callout>
               {plural(unnotifiedAllegations, "allegation")} on this case have not
               been put to the employee. The hearing can be scheduled, but the
               database will refuse to mark it held until they have been.
-            </p>
+            </Callout>
           ) : null}
 
           <DateTimeField
@@ -1397,10 +1392,7 @@ export function RecordHearingOutcomeDialog({
           <input type="hidden" name="hearing_id" value={hearingId} />
 
           {unnotifiedAllegations > 0 || !hasNotice ? (
-            <div
-              role="alert"
-              className="grid gap-1 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-            >
+            <Callout className="[&>div]:grid [&>div]:gap-1">
               {unnotifiedAllegations > 0 ? (
                 <p>
                   {plural(unnotifiedAllegations, "allegation")} have not been put
@@ -1414,7 +1406,7 @@ export function RecordHearingOutcomeDialog({
                   before marking the hearing held.
                 </p>
               ) : null}
-            </div>
+            </Callout>
           ) : null}
 
           <div className="grid gap-2">

@@ -1,5 +1,5 @@
+import { Callout } from "@/components/ui/callout";
 import { notFound } from "next/navigation";
-import { AlertTriangle } from "lucide-react";
 
 import { getAccessContext } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
@@ -134,15 +134,10 @@ export default async function EmployeeFamilyPage({
         </CardHeader>
         <CardContent className="grid gap-4">
           {showPercentageWarning ? (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-md border border-amber-400/60 bg-amber-50 px-3 py-2 text-sm dark:bg-amber-950/40"
-            >
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
-              <span>
-                Beneficiary percentages total {totalPct}% — they should sum to 100%.
-              </span>
-            </div>
+            <Callout>
+              Beneficiary percentages total {totalPct}% — they should sum to
+              100%.
+            </Callout>
           ) : null}
 
           {(beneficiaries ?? []).length === 0 ? (

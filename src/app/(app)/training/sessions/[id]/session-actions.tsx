@@ -1,7 +1,8 @@
 "use client";
 
+import { Callout } from "@/components/ui/callout";
 import { useState, useTransition } from "react";
-import { Plus, TriangleAlert } from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -134,19 +135,13 @@ export function NominateDialog({
         </div>
 
         {fullMessage ? (
-          <div
-            role="alert"
-            className="flex items-start gap-2 rounded-md border border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
-          >
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <div>
-              <p>{fullMessage}</p>
-              <p className="mt-1 text-xs">
-                Add this employee to the waitlist and confirm them if a place is
-                released.
-              </p>
-            </div>
-          </div>
+          <Callout live>
+            <p>{fullMessage}</p>
+            <p className="mt-1 text-xs">
+              Add this employee to the waitlist and confirm them if a place is
+              released.
+            </p>
+          </Callout>
         ) : null}
 
         <DialogFooter>

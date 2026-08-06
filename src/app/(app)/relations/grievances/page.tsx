@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 
 import { requirePermission } from "@/lib/permissions";
@@ -150,11 +151,11 @@ export default async function GrievancesPage() {
       ) : null}
 
       {unacknowledged.length > 0 ? (
-        <p className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+        <Callout className="mb-4">
           {plural(unacknowledged.length, "grievance")} still to be acknowledged.
           Acknowledging one tells the employee it has been received and sets the
           date they can expect an answer by.
-        </p>
+        </Callout>
       ) : null}
 
 

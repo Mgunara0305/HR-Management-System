@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Callout } from "@/components/ui/callout";
 import { Check, UserCog, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -94,10 +95,10 @@ export function CompleteTaskDialog({
 
         <div className="grid gap-4">
           {waitingOn ? (
-            <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            <Callout>
               This task waits on “{waitingOn}”. Until that one is completed or
               waived, the database will refuse this completion.
-            </p>
+            </Callout>
           ) : null}
 
           {requiresEvidence ? (
@@ -208,11 +209,11 @@ export function WaiveTaskDialog({
         </DialogHeader>
         <div className="grid gap-3">
           {isMandatory ? (
-            <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            <Callout>
               This task is marked mandatory on the template. Waiving it counts
               towards the plan being finished, so the reason below is the only
               record of why it was skipped.
-            </p>
+            </Callout>
           ) : null}
           <div className="grid gap-2">
             <Label htmlFor={`waive-${taskId}`}>

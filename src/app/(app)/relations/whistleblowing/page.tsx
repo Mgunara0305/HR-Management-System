@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Callout } from "@/components/ui/callout";
 import Link from "next/link";
 import { EyeOff } from "lucide-react";
 
@@ -125,10 +126,10 @@ export default async function WhistleblowingPage() {
       ) : null}
 
       {checksDue.length > 0 ? (
-        <p className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+        <Callout className="mb-4">
           {plural(checksDue.length, "retaliation check")} due. Retaliation against
           someone who spoke up is the main risk this scheme carries.
-        </p>
+        </Callout>
       ) : null}
 
 

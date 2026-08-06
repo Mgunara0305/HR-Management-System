@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Callout } from "@/components/ui/callout";
 import { useRouter } from "next/navigation";
 import { Calculator, CheckCircle2, Lock, Send } from "lucide-react";
 import { toast } from "sonner";
@@ -298,10 +299,10 @@ export function RatingsEditor({
   return (
     <div className="grid gap-4">
       {locked ? (
-        <p className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+        <Callout tone="good">
           This review is finalised. Its ratings and scores are frozen — the
           database refuses any change to them.
-        </p>
+        </Callout>
       ) : null}
 
       <section className="grid gap-2">

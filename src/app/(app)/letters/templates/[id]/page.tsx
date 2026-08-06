@@ -1,3 +1,4 @@
+import { Callout } from "@/components/ui/callout";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -290,10 +291,7 @@ export default async function LetterTemplatePage({
                       ) : null}
 
                       {undeclared.length > 0 ? (
-                        <p
-                          role="alert"
-                          className="mt-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-                        >
+                        <Callout size="sm" className="mt-2">
                           {undeclared.length === 1
                             ? "This placeholder is"
                             : "These placeholders are"}{" "}
@@ -305,7 +303,7 @@ export default async function LetterTemplatePage({
                           <span className="font-mono">
                             {undeclared.map((name) => `{{${name}}}`).join(" ")}
                           </span>
-                        </p>
+                        </Callout>
                       ) : null}
 
                       {version.notes ? (
