@@ -149,6 +149,11 @@ const STATUS_ICON: Record<string, LucideIcon> = {
   withdrawn: Ban,
   overdue: AlertTriangle,
   breached: AlertTriangle,
+  // Critical, but not a rejection. A confirmed allegation or an upheld
+  // grievance is a finding that something was wrong and needs acting on; the
+  // tone's default cross would read as "dismissed", which is the opposite.
+  substantiated: AlertTriangle,
+  upheld: AlertTriangle,
 };
 
 export function toneOf(status: string): StatusTone {

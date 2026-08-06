@@ -8,15 +8,9 @@ import { getWhistleblowingSupabase } from "@/domains/whistleblowing/database";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { EmptyState, PageHeader } from "@/components/shell/page-header";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { DataTable } from "@/components/data/data-table";
+import { PageHeader } from "@/components/shell/page-header";
 import {
   categoryLabel,
   channelLabel,
@@ -74,6 +68,30 @@ export default async function WhistleblowingPage() {
     (row) => row.retaliation_check_due !== null && row.retaliation_check_due <= today,
   );
 
+  // Company name, both employee lookups, the badge style and the check-due
+  // comparison resolved once per row rather than inside the cells.
+  //
+  // The reporter line is only built for a named report. An anonymous one holds
+  // no reporter id at all, so there is nothing to look up and nothing that
+  // could accidentally be rendered.
+  const reportRows = rows.map((row) => ({
+    row,
+    status: reportStatusStyle(row.status),
+    company: row.company_id
+      ? (companyById.get(row.company_id) ?? "Another company")
+      : "Group level",
+    reporter: row.is_anonymous
+      ? null
+      : row.reporter_employee_id
+        ? (nameById.get(row.reporter_employee_id) ?? "Not visible to you")
+        : (row.reporter_contact ?? "Contact not recorded"),
+    assignedTo: row.assigned_to_employee_id
+      ? (nameById.get(row.assigned_to_employee_id) ?? "Not visible to you")
+      : "Not assigned",
+    checkDue:
+      row.retaliation_check_due !== null && row.retaliation_check_due <= today,
+  }));
+
   return (
     <div>
       <PageHeader
@@ -113,122 +131,159 @@ export default async function WhistleblowingPage() {
         </p>
       ) : null}
 
-      {rows.length === 0 ? (
-        <EmptyState
-          title="No reports"
-          description="No whistleblowing report has been received. Employees raise one from their own Raise a concern page, anonymously or in their own name."
-        />
-      ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Reference</TableHead>
-                <TableHead>Reporter</TableHead>
-                <TableHead>Concern</TableHead>
-                <TableHead>Received</TableHead>
-                <TableHead>Channel</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Assigned to</TableHead>
-                <TableHead>Retaliation check</TableHead>
-                <TableHead className="w-20 text-right" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((row) => {
-                const status = reportStatusStyle(row.status);
-                const checkDue =
-                  row.retaliation_check_due !== null &&
-                  row.retaliation_check_due <= today;
-                return (
-                  <TableRow key={row.id}>
-                    <TableCell className="font-mono text-xs">
-                      <Link
-                        href={`/relations/whistleblowing/${row.id}`}
-                        className="underline-offset-4 hover:underline"
-                      >
-                        {row.reference}
-                      </Link>
-                      <span className="block text-xs text-muted-foreground">
-                        {row.company_id
-                          ? (companyById.get(row.company_id) ?? "Another company")
-                          : "Group level"}
+
+      <DataTable
+        columns={[
+          {
+            key: "reference",
+            header: "Reference",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <>
+                <Link
+                  href={`/relations/whistleblowing/${r.row.id}`}
+                  className="font-mono text-xs underline-offset-4 hover:underline"
+                >
+                  {r.row.reference}
+                </Link>
+                <span className="block text-xs text-muted-foreground">
+                  {r.company}
+                </span>
+              </>
+            ),
+          },
+          {
+            // Anonymous and Named stay plain badges. They describe how the
+            // report arrived, not what state it is in, and giving them status
+            // tones would put a second coloured pill beside the real status.
+            key: "reporter",
+            header: "Reporter",
+            cell: (r) =>
+              r.row.is_anonymous ? (
+                <>
+                  <Badge variant="secondary" className="gap-1">
+                    <EyeOff className="size-3" aria-hidden />
+                    Anonymous
+                  </Badge>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    Not identifiable
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Badge variant="outline">Named</Badge>
+                  <span className="mt-1 block text-xs">{r.reporter}</span>
+                </>
+              ),
+          },
+          {
+            key: "concern",
+            header: "Concern",
+            cell: (r) => (
+              <div className="max-w-[20rem]">
+                <span className="block truncate">{r.row.summary}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {categoryLabel(r.row.category)}
+                </span>
+              </div>
+            ),
+          },
+          {
+            key: "received",
+            header: "Received",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {formatDate(r.row.received_on)}
+              </span>
+            ),
+          },
+          {
+            key: "channel",
+            header: "Channel",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="whitespace-nowrap text-muted-foreground">
+                {channelLabel(r.row.channel)}
+              </span>
+            ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            cell: (r) => (
+              <StatusBadge
+                status={r.row.status}
+                label={r.status.label}
+                tone={r.status.tone}
+              />
+            ),
+          },
+          {
+            key: "assigned",
+            header: "Assigned to",
+            cell: (r) => (
+              <span className="text-muted-foreground">{r.assignedTo}</span>
+            ),
+          },
+          {
+            // Retaliation against a reporter is the one thing on this page that
+            // is always critical, whatever the report's own status came to.
+            key: "retaliation",
+            header: "Retaliation check",
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {r.row.retaliation_reported ? (
+                  <StatusBadge
+                    status="retaliation_found"
+                    label="Retaliation found"
+                    tone="critical"
+                  />
+                ) : r.row.retaliation_check_due ? (
+                  <>
+                    {formatDate(r.row.retaliation_check_due)}
+                    {r.checkDue ? (
+                      <span className="block text-xs font-medium text-destructive">
+                        Due
                       </span>
-                    </TableCell>
-                    <TableCell>
-                      {row.is_anonymous ? (
-                        <>
-                          <Badge variant="secondary" className="gap-1">
-                            <EyeOff className="size-3" aria-hidden />
-                            Anonymous
-                          </Badge>
-                          <span className="mt-1 block text-xs text-muted-foreground">
-                            Not identifiable
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <Badge variant="outline">Named</Badge>
-                          <span className="mt-1 block text-xs">
-                            {row.reporter_employee_id
-                              ? (nameById.get(row.reporter_employee_id) ??
-                                "Not visible to you")
-                              : (row.reporter_contact ?? "Contact not recorded")}
-                          </span>
-                        </>
-                      )}
-                    </TableCell>
-                    <TableCell className="max-w-[20rem]">
-                      <span className="block truncate">{row.summary}</span>
-                      <span className="block text-xs text-muted-foreground">
-                        {categoryLabel(row.category)}
-                      </span>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {formatDate(row.received_on)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {channelLabel(row.channel)}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={status.variant} className={status.className}>
-                        {status.label}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {row.assigned_to_employee_id
-                        ? (nameById.get(row.assigned_to_employee_id) ??
-                          "Not visible to you")
-                        : "Not assigned"}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {row.retaliation_reported ? (
-                        <Badge variant="destructive">Retaliation found</Badge>
-                      ) : row.retaliation_check_due ? (
-                        <>
-                          {formatDate(row.retaliation_check_due)}
-                          {checkDue ? (
-                            <span className="block text-xs font-medium text-destructive">
-                              Due
-                            </span>
-                          ) : null}
-                        </>
-                      ) : (
-                        <span className="text-muted-foreground">Not scheduled</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button asChild variant="outline" size="xs">
-                        <Link href={`/relations/whistleblowing/${row.id}`}>Open</Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+                    ) : null}
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">Not scheduled</span>
+                )}
+              </span>
+            ),
+          },
+          {
+            key: "open",
+            header: "",
+            align: "right",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <Button asChild variant="outline" size="xs">
+                <Link href={`/relations/whistleblowing/${r.row.id}`}>Open</Link>
+              </Button>
+            ),
+          },
+        ]}
+        rows={reportRows}
+        rowKey={(r) => r.row.id}
+        // The register for one company, already ordered by the query. Reports
+        // are rare enough that this has never needed paging.
+        params={{
+          page: 1,
+          pageSize: Math.max(reportRows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/relations/whistleblowing"
+        total={reportRows.length}
+        caption="Whistleblowing reports"
+        emptyTitle="No reports"
+        emptyDescription="No whistleblowing report has been received. Employees raise one from their own Raise a concern page, anonymously or in their own name."
+      />
     </div>
   );
 }

@@ -21,7 +21,7 @@ import {
   type AnonymousSubmissionReceipt,
 } from "@/domains/whistleblowing/format";
 import type { ActionResult } from "@/lib/errors";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -518,9 +518,11 @@ export function FollowUpForm() {
         <div className="grid gap-3 rounded-lg border p-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-sm font-semibold">{view.reference}</span>
-            <Badge variant={status.variant} className={status.className}>
-              {status.label}
-            </Badge>
+            <StatusBadge
+              status={view.status}
+              label={status.label}
+              tone={status.tone}
+            />
             <span className="text-sm text-muted-foreground">
               {categoryLabel(view.category)} · received {formatDate(view.received_on)}
             </span>

@@ -8,6 +8,7 @@ import { getGrievancesSupabase } from "@/domains/grievances/database";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Card,
   CardContent,
@@ -148,12 +149,16 @@ export default async function GrievanceDetailPage({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Badge variant={stage.variant} className={stage.className}>
-          {stage.label}
-        </Badge>
-        <Badge variant={status.variant} className={status.className}>
-          {status.label}
-        </Badge>
+        <StatusBadge
+          status={grievance.stage}
+          label={stage.label}
+          tone={stage.tone}
+        />
+        <StatusBadge
+          status={grievance.status}
+          label={status.label}
+          tone={status.tone}
+        />
         {grievance.is_confidential ? (
           <Badge variant="outline">Confidential</Badge>
         ) : null}
@@ -392,12 +397,11 @@ export default async function GrievanceDetailPage({
                             {actionOverdue ? (
                               <Badge variant="destructive">Overdue</Badge>
                             ) : null}
-                            <Badge
-                              variant={actionStatus.variant}
-                              className={actionStatus.className}
-                            >
-                              {actionStatus.label}
-                            </Badge>
+                            <StatusBadge
+                              status={action.status}
+                              label={actionStatus.label}
+                              tone={actionStatus.tone}
+                            />
                             {action.status !== "completed" &&
                             action.status !== "cancelled" ? (
                               <CompleteActionDialog

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getAccessContext } from "@/lib/permissions";
 import { getActiveCompany } from "@/lib/company-context";
 import { getGrievancesSupabase } from "@/domains/grievances/database";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Card,
   CardContent,
@@ -165,12 +165,16 @@ export default async function ConcernsPage() {
                         <span className="font-mono text-xs text-muted-foreground">
                           {grievance.reference ?? "No reference"}
                         </span>
-                        <Badge variant={stage.variant} className={stage.className}>
-                          {stage.label}
-                        </Badge>
-                        <Badge variant={status.variant} className={status.className}>
-                          {status.label}
-                        </Badge>
+                        <StatusBadge
+                          status={grievance.stage}
+                          label={stage.label}
+                          tone={stage.tone}
+                        />
+                        <StatusBadge
+                          status={grievance.status}
+                          label={status.label}
+                          tone={status.tone}
+                        />
                         <span className="text-xs text-muted-foreground">
                           {categoryLabel(grievance.category)} · raised{" "}
                           {formatDate(grievance.raised_on)}

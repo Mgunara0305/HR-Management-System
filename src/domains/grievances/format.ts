@@ -3,16 +3,30 @@
  * imported by client components as well as pages.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
 
-export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
-
+/**
+ * A status and the tone it should read in.
+ *
+ * This used to carry a shadcn `variant` plus a literal Tailwind class such as
+ * `bg-emerald-600 text-white dark:bg-emerald-700`. Two problems with that.
+ * Those colours are fixed palette values, so they ignored the theme entirely —
+ * the navy reskin landed on the shell and slid straight off these badges. And
+ * they were never checked for contrast or colour-vision deficiency, unlike the
+ * reserved `--status-*` pairs.
+ *
+ * The tone is chosen here rather than by `toneOf` because the shared map keys
+ * on the word alone, and these words are domain-specific: `open` means an
+ * unworked grievance here and an unresolved objective in performance. The
+ * label stays here too — "Escalated to appeal" is this domain's wording for
+ * `escalated`, and the generic humaniser cannot know that.
+ */
 export interface BadgeStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
 }
 
 export function capitalise(value: string): string {
@@ -32,8 +46,8 @@ function styleFor(
   map: Record<string, BadgeStyle>,
   value: string | null | undefined,
 ): BadgeStyle {
-  if (!value) return { label: "—", variant: "outline" };
-  return map[value] ?? { label: capitalise(humanise(value)), variant: "outline" };
+  if (!value) return { label: "—", tone: "neutral" };
+  return map[value] ?? { label: capitalise(humanise(value)), tone: "neutral" };
 }
 
 export const GRIEVANCE_CATEGORY_OPTIONS = [
@@ -57,55 +71,41 @@ export function categoryLabel(value: string | null | undefined): string {
   );
 }
 
+/**
+ * Stage is where the grievance has got to in the procedure, not a verdict on
+ * it. Informal and formal are both perfectly normal places to be, so neither
+ * gets a judgement colour; appeal is the one that carries a deadline and an
+ * escalation, so it reads as warning.
+ */
 const STAGE_STYLES: Record<string, BadgeStyle> = {
-  informal: { label: "Informal", variant: "outline" },
-  formal: {
-    label: "Formal",
-    variant: "default",
-    className: "bg-indigo-600 text-white dark:bg-indigo-700",
-  },
-  appeal: {
-    label: "Appeal",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  closed: { label: "Closed", variant: "secondary" },
+  informal: { label: "Informal", tone: "neutral" },
+  formal: { label: "Formal", tone: "info" },
+  appeal: { label: "Appeal", tone: "warn" },
+  closed: { label: "Closed", tone: "neutral" },
 };
 
 export function stageStyle(value: string | null | undefined): BadgeStyle {
   return styleFor(STAGE_STYLES, value);
 }
 
+/**
+ * Everything still live reads as warning, because a grievance sitting open is
+ * work somebody owes an employee and the list exists to surface exactly that.
+ *
+ * `not_upheld` is deliberately not critical. The grievance was heard and the
+ * finding went against it — that is the procedure working, not a failure, and
+ * a red cross beside a person's complaint would read as a rebuke.
+ */
 const STATUS_STYLES: Record<string, BadgeStyle> = {
-  open: {
-    label: "Open",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  acknowledged: { label: "Acknowledged", variant: "secondary" },
-  under_investigation: {
-    label: "Under investigation",
-    variant: "default",
-    className: "bg-indigo-600 text-white dark:bg-indigo-700",
-  },
-  meeting_held: {
-    label: "Meeting held",
-    variant: "default",
-    className: "bg-violet-600 text-white dark:bg-violet-700",
-  },
-  resolved: {
-    label: "Resolved",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  not_upheld: { label: "Not upheld", variant: "secondary" },
-  withdrawn: { label: "Withdrawn", variant: "outline" },
-  escalated: {
-    label: "Escalated to appeal",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  closed: { label: "Closed", variant: "secondary" },
+  open: { label: "Open", tone: "warn" },
+  acknowledged: { label: "Acknowledged", tone: "warn" },
+  under_investigation: { label: "Under investigation", tone: "warn" },
+  meeting_held: { label: "Meeting held", tone: "warn" },
+  resolved: { label: "Resolved", tone: "good" },
+  not_upheld: { label: "Not upheld", tone: "neutral" },
+  withdrawn: { label: "Withdrawn", tone: "neutral" },
+  escalated: { label: "Escalated to appeal", tone: "warn" },
+  closed: { label: "Closed", tone: "neutral" },
 };
 
 export function statusStyle(value: string | null | undefined): BadgeStyle {
@@ -113,14 +113,10 @@ export function statusStyle(value: string | null | undefined): BadgeStyle {
 }
 
 const ACTION_STATUS_STYLES: Record<string, BadgeStyle> = {
-  open: { label: "Open", variant: "outline" },
-  in_progress: { label: "In progress", variant: "secondary" },
-  completed: {
-    label: "Completed",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  cancelled: { label: "Cancelled", variant: "secondary" },
+  open: { label: "Open", tone: "warn" },
+  in_progress: { label: "In progress", tone: "warn" },
+  completed: { label: "Completed", tone: "good" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function actionStatusStyle(value: string | null | undefined): BadgeStyle {

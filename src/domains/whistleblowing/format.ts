@@ -4,16 +4,19 @@
  * reach the database.
  */
 
+import type { StatusTone } from "@/components/ui/status-badge";
 import { formatDate, formatDateTime, humanise } from "@/domains/employees/format";
 
 export { formatDate, formatDateTime, humanise };
 
-export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
-
+/**
+ * A status and the tone it reads in. See the note on the same interface in
+ * `@/domains/grievances/format` — the fixed palette classes this replaced
+ * ignored the theme and had never been contrast-checked.
+ */
 export interface BadgeStyle {
   label: string;
-  variant: BadgeVariant;
-  className?: string;
+  tone: StatusTone;
 }
 
 export function capitalise(value: string): string {
@@ -32,8 +35,8 @@ function styleFor(
   map: Record<string, BadgeStyle>,
   value: string | null | undefined,
 ): BadgeStyle {
-  if (!value) return { label: "—", variant: "outline" };
-  return map[value] ?? { label: capitalise(humanise(value)), variant: "outline" };
+  if (!value) return { label: "—", tone: "neutral" };
+  return map[value] ?? { label: capitalise(humanise(value)), tone: "neutral" };
 }
 
 export const REPORT_CATEGORY_OPTIONS = [
@@ -74,30 +77,26 @@ export function channelLabel(value: string | null | undefined): string {
   );
 }
 
+/**
+ * `substantiated` was green here, which is the wrong way round. Green with a
+ * tick says "this went well"; a substantiated report means the wrongdoing was
+ * real and confirmed, and it is the gravest state on this list for whoever has
+ * to act on it. It reads critical, with a warning triangle rather than the
+ * tone's default cross — a cross would say the report was rejected.
+ *
+ * `unsubstantiated` stays neutral rather than going green or red. The
+ * allegation was not proven; that is neither a success nor a finding against
+ * the person who raised it, and this register is read by people who must not
+ * be discouraged from raising the next one.
+ */
 const STATUS_STYLES: Record<string, BadgeStyle> = {
-  received: {
-    label: "Received",
-    variant: "default",
-    className: "bg-sky-600 text-white dark:bg-sky-700",
-  },
-  triaged: { label: "Triaged", variant: "secondary" },
-  under_investigation: {
-    label: "Under investigation",
-    variant: "default",
-    className: "bg-indigo-600 text-white dark:bg-indigo-700",
-  },
-  substantiated: {
-    label: "Substantiated",
-    variant: "default",
-    className: "bg-emerald-600 text-white dark:bg-emerald-700",
-  },
-  unsubstantiated: { label: "Unsubstantiated", variant: "secondary" },
-  referred: {
-    label: "Referred on",
-    variant: "default",
-    className: "bg-amber-500 text-white dark:bg-amber-600",
-  },
-  closed: { label: "Closed", variant: "secondary" },
+  received: { label: "Received", tone: "warn" },
+  triaged: { label: "Triaged", tone: "warn" },
+  under_investigation: { label: "Under investigation", tone: "warn" },
+  substantiated: { label: "Substantiated", tone: "critical" },
+  unsubstantiated: { label: "Unsubstantiated", tone: "neutral" },
+  referred: { label: "Referred on", tone: "info" },
+  closed: { label: "Closed", tone: "neutral" },
 };
 
 export function reportStatusStyle(value: string | null | undefined): BadgeStyle {

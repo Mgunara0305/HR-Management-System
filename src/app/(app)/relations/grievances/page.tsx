@@ -6,16 +6,9 @@ import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
 import { getGrievancesSupabase } from "@/domains/grievances/database";
 import { employeeDisplayName } from "@/domains/employees/queries";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   categoryLabel,
@@ -99,6 +92,29 @@ export default async function GrievancesPage() {
   );
   const unassigned = live.filter((row) => row.handler_employee_id === null);
 
+  // Two name lookups, a number lookup, the action count and both badge styles
+  // resolved once per row. In a column list each of these would otherwise run
+  // inside a cell, and so once per column per render.
+  //
+  // "Not visible to you" rather than a blank: a handler can see a grievance
+  // whose participants are outside their employee visibility, and an empty
+  // cell would read as missing data rather than as a boundary working.
+  const grievanceRows = rows.map((row) => ({
+    row,
+    stage: stageStyle(row.stage),
+    status: statusStyle(row.status),
+    raisedBy: nameById.get(row.raised_by_employee_id) ?? "Not visible to you",
+    raisedByNumber: numberById.get(row.raised_by_employee_id) ?? "—",
+    handler: row.handler_employee_id
+      ? (nameById.get(row.handler_employee_id) ?? "Not visible to you")
+      : "Not assigned",
+    openActions: openActionsById.get(row.id) ?? 0,
+    isOverdue:
+      isLiveStatus(row.status) &&
+      row.target_resolution_date !== null &&
+      row.target_resolution_date < today,
+  }));
+
   return (
     <div>
       <PageHeader
@@ -141,101 +157,140 @@ export default async function GrievancesPage() {
         </p>
       ) : null}
 
-      {rows.length === 0 ? (
-        <EmptyState
-          title="No grievances"
-          description="Nothing has been raised at this company. Employees raise a grievance from their own Raise a concern page."
-        />
-      ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Reference</TableHead>
-                <TableHead>Raised by</TableHead>
-                <TableHead>About</TableHead>
-                <TableHead>Stage</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Raised</TableHead>
-                <TableHead>Target date</TableHead>
-                <TableHead>Handler</TableHead>
-                <TableHead className="text-right">Open actions</TableHead>
-                <TableHead className="w-20 text-right" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((row) => {
-                const stage = stageStyle(row.stage);
-                const status = statusStyle(row.status);
-                const isOverdue =
-                  isLiveStatus(row.status) &&
-                  row.target_resolution_date !== null &&
-                  row.target_resolution_date < today;
-                return (
-                  <TableRow key={row.id}>
-                    <TableCell className="font-mono text-xs">
-                      <Link
-                        href={`/relations/grievances/${row.id}`}
-                        className="underline-offset-4 hover:underline"
-                      >
-                        {row.reference ?? "No reference"}
-                      </Link>
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-medium">
-                        {nameById.get(row.raised_by_employee_id) ?? "Not visible to you"}
-                      </span>
-                      <span className="block font-mono text-xs text-muted-foreground">
-                        {numberById.get(row.raised_by_employee_id) ?? "—"}
-                      </span>
-                    </TableCell>
-                    <TableCell className="max-w-[18rem]">
-                      <span className="block truncate">{row.summary}</span>
-                      <span className="block text-xs text-muted-foreground">
-                        {categoryLabel(row.category)}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={stage.variant} className={stage.className}>
-                        {stage.label}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={status.variant} className={status.className}>
-                        {status.label}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {formatDate(row.raised_on)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {formatDate(row.target_resolution_date)}
-                      {isOverdue ? (
-                        <span className="block text-xs font-medium text-destructive">
-                          Passed
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {row.handler_employee_id
-                        ? (nameById.get(row.handler_employee_id) ?? "Not visible to you")
-                        : "Not assigned"}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {openActionsById.get(row.id) ?? 0}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button asChild variant="outline" size="xs">
-                        <Link href={`/relations/grievances/${row.id}`}>Open</Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+
+      <DataTable
+        columns={[
+          {
+            key: "reference",
+            header: "Reference",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <Link
+                href={`/relations/grievances/${r.row.id}`}
+                className="font-mono text-xs underline-offset-4 hover:underline"
+              >
+                {r.row.reference ?? "No reference"}
+              </Link>
+            ),
+          },
+          {
+            key: "raised_by",
+            header: "Raised by",
+            cell: (r) => (
+              <>
+                <span className="font-medium">{r.raisedBy}</span>
+                <span className="block font-mono text-xs text-muted-foreground">
+                  {r.raisedByNumber}
+                </span>
+              </>
+            ),
+          },
+          {
+            key: "about",
+            header: "About",
+            cell: (r) => (
+              <div className="max-w-[18rem]">
+                <span className="block truncate">{r.row.summary}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {categoryLabel(r.row.category)}
+                </span>
+              </div>
+            ),
+          },
+          {
+            // Stage is not a status — informal, formal and appeal are places in
+            // the procedure, not verdicts — but it is a small closed vocabulary
+            // shown as a pill, so it uses the same component with the domain's
+            // own tones rather than a second badge style beside it.
+            key: "stage",
+            header: "Stage",
+            cell: (r) => (
+              <StatusBadge
+                status={r.row.stage}
+                label={r.stage.label}
+                tone={r.stage.tone}
+              />
+            ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            cell: (r) => (
+              <StatusBadge
+                status={r.row.status}
+                label={r.status.label}
+                tone={r.status.tone}
+              />
+            ),
+          },
+          {
+            key: "raised",
+            header: "Raised",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {formatDate(r.row.raised_on)}
+              </span>
+            ),
+          },
+          {
+            key: "target",
+            header: "Target date",
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {formatDate(r.row.target_resolution_date)}
+                {r.isOverdue ? (
+                  <span className="block text-xs font-medium text-destructive">
+                    Passed
+                  </span>
+                ) : null}
+              </span>
+            ),
+          },
+          {
+            key: "handler",
+            header: "Handler",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="text-muted-foreground">{r.handler}</span>
+            ),
+          },
+          {
+            key: "open_actions",
+            header: "Open actions",
+            align: "right",
+            cell: (r) => <span className="tabular-nums">{r.openActions}</span>,
+          },
+          {
+            key: "open",
+            header: "",
+            align: "right",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <Button asChild variant="outline" size="xs">
+                <Link href={`/relations/grievances/${r.row.id}`}>Open</Link>
+              </Button>
+            ),
+          },
+        ]}
+        rows={grievanceRows}
+        rowKey={(r) => r.row.id}
+        // Scoped to one company and to grievances a handler may see, which
+        // keeps this list short; the query is already ordered and unpaged.
+        params={{
+          page: 1,
+          pageSize: Math.max(grievanceRows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/relations/grievances"
+        total={grievanceRows.length}
+        caption="Grievances raised at this company"
+        emptyTitle="No grievances"
+        emptyDescription="Nothing has been raised at this company. Employees raise a grievance from their own Raise a concern page."
+      />
     </div>
   );
 }
