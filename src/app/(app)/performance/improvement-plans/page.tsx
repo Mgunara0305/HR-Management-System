@@ -8,14 +8,7 @@ import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   formatDate,
@@ -163,6 +156,25 @@ export default async function ImprovementPlansPage() {
   );
   const overdue = active.filter((plan) => plan.end_date < todayIso());
 
+  // Both name lookups, both counts, the badge style and the overdue test
+  // resolved once per plan. `todayIso()` in particular was being called inside
+  // the row body, so it ran once per plan and could in principle straddle
+  // midnight partway down the list.
+  const today = todayIso();
+  const planTableRows = planRows.map((plan) => ({
+    plan,
+    status: planStatusStyle(plan.status),
+    counts: objectiveCounts.get(plan.id) ?? { total: 0, open: 0 },
+    checkins: checkinCounts.get(plan.id) ?? 0,
+    employeeName: nameById.get(plan.employee_id) ?? "Not visible to you",
+    employeeNumber: numberById.get(plan.employee_id) ?? "—",
+    managerName: plan.manager_employee_id
+      ? (nameById.get(plan.manager_employee_id) ?? "Not visible to you")
+      : "—",
+    isOverdue:
+      ["active", "extended"].includes(plan.status) && plan.end_date < today,
+  }));
+
   return (
     <div>
       <PageHeader
@@ -189,95 +201,121 @@ export default async function ImprovementPlansPage() {
         </p>
       ) : null}
 
-      {planRows.length === 0 ? (
-        <EmptyState
-          title="No improvement plans"
-          description={
-            canManage
-              ? "Start a plan when a performance concern needs a formal, supported response with objectives and check-ins."
-              : "No improvement plan is visible to you."
-          }
-        />
-      ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Employee</TableHead>
-                <TableHead>Reference</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Period</TableHead>
-                <TableHead className="text-right">Objectives</TableHead>
-                <TableHead className="text-right">Check-ins</TableHead>
-                <TableHead>Manager</TableHead>
-                <TableHead className="w-20 text-right">Open</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {planRows.map((plan) => {
-                const status = planStatusStyle(plan.status);
-                const counts = objectiveCounts.get(plan.id) ?? { total: 0, open: 0 };
-                const isOverdue =
-                  ["active", "extended"].includes(plan.status) &&
-                  plan.end_date < todayIso();
-                return (
-                  <TableRow key={plan.id}>
-                    <TableCell>
-                      <Link
-                        href={`/performance/improvement-plans/${plan.id}`}
-                        className="font-medium underline-offset-4 hover:underline"
-                      >
-                        {nameById.get(plan.employee_id) ?? "Not visible to you"}
-                      </Link>
-                      <span className="block font-mono text-xs text-muted-foreground">
-                        {numberById.get(plan.employee_id) ?? "—"}
-                      </span>
-                    </TableCell>
-                    <TableCell className="font-mono text-xs">
-                      {plan.reference ?? "—"}
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge {...status} />
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {formatDate(plan.start_date)} – {formatDate(plan.end_date)}
-                      {isOverdue ? (
-                        <span className="block text-xs font-medium text-destructive">
-                          End date passed
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {counts.total - counts.open}/{counts.total}
-                      {counts.open > 0 ? (
-                        <span className="block text-xs text-muted-foreground">
-                          {counts.open} unassessed
-                        </span>
-                      ) : null}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {checkinCounts.get(plan.id) ?? 0}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {plan.manager_employee_id
-                        ? (nameById.get(plan.manager_employee_id) ??
-                          "Not visible to you")
-                        : "—"}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button asChild variant="outline" size="xs">
-                        <Link href={`/performance/improvement-plans/${plan.id}`}>
-                          Open
-                        </Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <DataTable
+        columns={[
+          {
+            key: "employee",
+            header: "Employee",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <>
+                <Link
+                  href={`/performance/improvement-plans/${r.plan.id}`}
+                  className="font-medium underline-offset-4 hover:underline"
+                >
+                  {r.employeeName}
+                </Link>
+                <span className="block font-mono text-xs text-muted-foreground">
+                  {r.employeeNumber}
+                </span>
+              </>
+            ),
+          },
+          {
+            key: "reference",
+            header: "Reference",
+            cell: (r) => (
+              <span className="font-mono text-xs">{r.plan.reference ?? "—"}</span>
+            ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            cell: (r) => <StatusBadge {...r.status} />,
+          },
+          {
+            key: "period",
+            header: "Period",
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {formatDate(r.plan.start_date)} – {formatDate(r.plan.end_date)}
+                {r.isOverdue ? (
+                  <span className="block text-xs font-medium text-destructive">
+                    End date passed
+                  </span>
+                ) : null}
+              </span>
+            ),
+          },
+          {
+            key: "objectives",
+            header: "Objectives",
+            align: "right",
+            cell: (r) => (
+              <span className="tabular-nums">
+                {r.counts.total - r.counts.open}/{r.counts.total}
+                {r.counts.open > 0 ? (
+                  <span className="block text-xs text-muted-foreground">
+                    {r.counts.open} unassessed
+                  </span>
+                ) : null}
+              </span>
+            ),
+          },
+          {
+            key: "checkins",
+            header: "Check-ins",
+            align: "right",
+            hideOnMobile: true,
+            cell: (r) => <span className="tabular-nums">{r.checkins}</span>,
+          },
+          {
+            key: "manager",
+            header: "Manager",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="text-muted-foreground">{r.managerName}</span>
+            ),
+          },
+          {
+            key: "open",
+            header: "Open",
+            align: "right",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <Button asChild variant="outline" size="xs">
+                <Link href={`/performance/improvement-plans/${r.plan.id}`}>
+                  Open
+                </Link>
+              </Button>
+            ),
+          },
+        ]}
+        rows={planTableRows}
+        rowKey={(r) => r.plan.id}
+        // A plan past its end date is tinted, and the Period column says "End
+        // date passed" in words beside it.
+        rowClassName={(r) =>
+          r.isOverdue ? "bg-[var(--status-warn-surface)]" : undefined
+        }
+        params={{
+          page: 1,
+          pageSize: Math.max(planTableRows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/performance/improvement-plans"
+        total={planTableRows.length}
+        caption="Performance improvement plans"
+        emptyTitle="No improvement plans"
+        emptyDescription={
+          canManage
+            ? "Start a plan when a performance concern needs a formal, supported response with objectives and check-ins."
+            : "No improvement plan is visible to you."
+        }
+      />
     </div>
   );
 }

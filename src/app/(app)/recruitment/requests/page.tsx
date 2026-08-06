@@ -7,14 +7,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   capitalise,
@@ -135,17 +128,6 @@ export default async function WorkforceRequestsPage() {
     label: `${row.code} — ${row.name}`,
   }));
 
-  /** Headcount already committed to live vacancies on a request. */
-  const usedHeadcount = (requestId: string) =>
-    vacancyRows
-      .filter(
-        (vacancy) =>
-          vacancy.workforce_request_id === requestId &&
-          vacancy.status !== "cancelled" &&
-          vacancy.status !== "closed",
-      )
-      .reduce((total, vacancy) => total + vacancy.headcount, 0);
-
   const budgetLabel = (request: (typeof requestRows)[number]) =>
     request.is_budgeted
       ? [
@@ -161,6 +143,61 @@ export default async function WorkforceRequestsPage() {
   const awaitingDecision = requestRows.filter(
     (request) => request.status === "submitted",
   ).length;
+
+  // `usedHeadcount` scanned every vacancy per request, and the desktop table
+  // did it again for the linked-vacancy list — three passes a row, twice over
+  // once the mobile block repeated the lot. Grouped once here.
+  const vacanciesByRequest = new Map<string, typeof vacancyRows>();
+  for (const vacancy of vacancyRows) {
+    if (!vacancy.workforce_request_id) continue;
+    const list = vacanciesByRequest.get(vacancy.workforce_request_id);
+    if (list) list.push(vacancy);
+    else vacanciesByRequest.set(vacancy.workforce_request_id, [vacancy]);
+  }
+
+  const workforceRows = requestRows.map((request) => {
+    const linked = vacanciesByRequest.get(request.id) ?? [];
+    const used = linked
+      .filter(
+        (vacancy) =>
+          vacancy.status !== "cancelled" && vacancy.status !== "closed",
+      )
+      .reduce((total, vacancy) => total + vacancy.headcount, 0);
+    const departmentName = request.department_id
+      ? (departmentNameById.get(request.department_id) ?? null)
+      : null;
+    return {
+      request,
+      linked,
+      used,
+      remaining: request.headcount - used,
+      departmentName,
+      status: requestStatusStyle(request.status),
+      requesterName:
+        actorNameById.get(request.requested_by ?? "") ?? "Unknown requester",
+      approverName:
+        actorNameById.get(request.decided_by ?? "") ?? "Unknown approver",
+      // The decision dialog needs a dozen fields, and both layouts used to
+      // build this object separately. Built once, passed to whichever renders.
+      decision: {
+        id: request.id,
+        reference: request.reference,
+        jobTitle: request.job_title,
+        headcount: request.headcount,
+        departmentName,
+        employmentType: capitalise(humanise(request.employment_type)),
+        requestType: capitalise(humanise(request.request_type)),
+        justification: request.justification,
+        requiredBy: formatDate(request.required_by),
+        budgetLabel: budgetLabel(request),
+        requestedBy:
+          actorNameById.get(request.requested_by ?? "") ?? "Unknown requester",
+        submittedLabel: request.submitted_at
+          ? `submitted ${formatDateTime(request.submitted_at)}`
+          : "not yet submitted",
+      },
+    };
+  });
 
   return (
     <div>
@@ -191,258 +228,151 @@ export default async function WorkforceRequestsPage() {
         </p>
       ) : null}
 
-      {requestRows.length === 0 ? (
-        <EmptyState
-          title="No workforce requests"
-          description={
-            canManage
-              ? "Raise a request to have headcount approved. Nothing can be advertised until a request is approved by someone other than the person who raised it."
-              : "No headcount has been requested for this company yet."
-          }
-        />
-      ) : (
-        <>
-          {/* Desktop table */}
-          <div className="hidden overflow-x-auto rounded-lg border md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Reference</TableHead>
-                  <TableHead>Job title</TableHead>
-                  <TableHead>Department</TableHead>
-                  <TableHead className="text-right">Headcount</TableHead>
-                  <TableHead className="text-right">Allocated</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Required by</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Decision</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {requestRows.map((request) => {
-                  const status = requestStatusStyle(request.status);
-                  const used = usedHeadcount(request.id);
-                  const remaining = request.headcount - used;
-                  const linked = vacancyRows.filter(
-                    (vacancy) => vacancy.workforce_request_id === request.id,
-                  );
-                  return (
-                    <TableRow key={request.id}>
-                      <TableCell className="font-medium">
-                        {request.reference ?? "—"}
-                        <span className="block text-xs text-muted-foreground">
-                          {actorNameById.get(request.requested_by ?? "") ??
-                            "Unknown requester"}
-                        </span>
-                      </TableCell>
-                      <TableCell>{request.job_title}</TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {request.department_id
-                          ? (departmentNameById.get(request.department_id) ?? "—")
-                          : "—"}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {request.headcount}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {used}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {capitalise(humanise(request.employment_type))}
-                        <span className="block text-xs text-muted-foreground">
-                          {capitalise(humanise(request.request_type))}
-                        </span>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {formatDate(request.required_by)}
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge {...status} />
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {request.decided_at ? (
-                          <>
-                            {formatDateTime(request.decided_at)}
-                            <span className="block text-xs">
-                              {actorNameById.get(request.decided_by ?? "") ??
-                                "Unknown approver"}
-                            </span>
-                          </>
-                        ) : (
-                          "—"
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap justify-end gap-1">
-                          {linked.map((vacancy) => (
-                            <Button
-                              key={vacancy.id}
-                              asChild
-                              variant="ghost"
-                              size="xs"
-                            >
-                              <Link
-                                href={`/recruitment/vacancies/${vacancy.id}`}
-                              >
-                                {vacancy.reference ?? vacancy.title}
-                              </Link>
-                            </Button>
-                          ))}
-                          {canManage && request.status === "draft" ? (
-                            <SubmitRequestButton requestId={request.id} />
-                          ) : null}
-                          {canApprove && request.status === "submitted" ? (
-                            <DecideRequestDialog
-                              request={{
-                                id: request.id,
-                                reference: request.reference,
-                                jobTitle: request.job_title,
-                                headcount: request.headcount,
-                                departmentName: request.department_id
-                                  ? (departmentNameById.get(
-                                      request.department_id,
-                                    ) ?? null)
-                                  : null,
-                                employmentType: capitalise(
-                                  humanise(request.employment_type),
-                                ),
-                                requestType: capitalise(
-                                  humanise(request.request_type),
-                                ),
-                                justification: request.justification,
-                                requiredBy: formatDate(request.required_by),
-                                budgetLabel: budgetLabel(request),
-                                requestedBy:
-                                  actorNameById.get(request.requested_by ?? "") ??
-                                  "Unknown requester",
-                                submittedLabel: request.submitted_at
-                                  ? `submitted ${formatDateTime(request.submitted_at)}`
-                                  : "not yet submitted",
-                              }}
-                            />
-                          ) : null}
-                          {canManage &&
-                          request.status === "approved" &&
-                          remaining > 0 ? (
-                            <OpenVacancyDialog
-                              draft={{
-                                requestId: request.id,
-                                companyId: request.company_id,
-                                reference: request.reference,
-                                jobTitle: request.job_title,
-                                remainingHeadcount: remaining,
-                                employmentType: request.employment_type,
-                                departmentId: request.department_id,
-                                branchId: request.branch_id,
-                                positionId: request.position_id,
-                                gradeId: request.grade_id,
-                              }}
-                            />
-                          ) : null}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Mobile cards */}
-          <div className="grid gap-3 md:hidden">
-            {requestRows.map((request) => {
-              const status = requestStatusStyle(request.status);
-              const used = usedHeadcount(request.id);
-              const remaining = request.headcount - used;
-              return (
-                <div key={request.id} className="rounded-lg border p-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium">
-                      {request.reference ?? request.job_title}
-                    </span>
-                    <StatusBadge {...status} />
-                  </div>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {request.job_title} · {plural(request.headcount, "post")} ·{" "}
-                    {used} allocated
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {capitalise(humanise(request.employment_type))} ·{" "}
-                    {capitalise(humanise(request.request_type))} · required{" "}
-                    {formatDate(request.required_by)} · {budgetLabel(request)}
-                  </p>
-                  <p className="mt-2 text-sm">{request.justification}</p>
-                  {request.decision_note ? (
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      Decision: {request.decision_note}
-                    </p>
-                  ) : null}
-                  <div className="mt-3 flex flex-wrap gap-1">
-                    {canManage && request.status === "draft" ? (
-                      <SubmitRequestButton requestId={request.id} />
-                    ) : null}
-                    {canApprove && request.status === "submitted" ? (
-                      <DecideRequestDialog
-                        request={{
-                          id: request.id,
-                          reference: request.reference,
-                          jobTitle: request.job_title,
-                          headcount: request.headcount,
-                          departmentName: request.department_id
-                            ? (departmentNameById.get(request.department_id) ??
-                              null)
-                            : null,
-                          employmentType: capitalise(
-                            humanise(request.employment_type),
-                          ),
-                          requestType: capitalise(humanise(request.request_type)),
-                          justification: request.justification,
-                          requiredBy: formatDate(request.required_by),
-                          budgetLabel: budgetLabel(request),
-                          requestedBy:
-                            actorNameById.get(request.requested_by ?? "") ??
-                            "Unknown requester",
-                          submittedLabel: request.submitted_at
-                            ? `submitted ${formatDateTime(request.submitted_at)}`
-                            : "not yet submitted",
-                        }}
-                      />
-                    ) : null}
-                    {canManage && request.status === "approved" && remaining > 0 ? (
-                      <OpenVacancyDialog
-                        draft={{
-                          requestId: request.id,
-                          companyId: request.company_id,
-                          reference: request.reference,
-                          jobTitle: request.job_title,
-                          remainingHeadcount: remaining,
-                          employmentType: request.employment_type,
-                          departmentId: request.department_id,
-                          branchId: request.branch_id,
-                          positionId: request.position_id,
-                          gradeId: request.grade_id,
-                        }}
-                      />
-                    ) : null}
-                    {vacancyRows
-                      .filter(
-                        (vacancy) => vacancy.workforce_request_id === request.id,
-                      )
-                      .map((vacancy) => (
-                        <Button key={vacancy.id} asChild variant="ghost" size="xs">
-                          <Link href={`/recruitment/vacancies/${vacancy.id}`}>
-                            {vacancy.reference ?? vacancy.title}
-                          </Link>
-                        </Button>
-                      ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </>
-      )}
+      <DataTable
+        columns={[
+          {
+            key: "reference",
+            header: "Reference",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <>
+                <span className="font-medium">{r.request.reference ?? "—"}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {r.requesterName}
+                </span>
+              </>
+            ),
+          },
+          {
+            key: "job_title",
+            header: "Job title",
+            cell: (r) => r.request.job_title,
+          },
+          {
+            key: "department",
+            header: "Department",
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {r.departmentName ?? "—"}
+              </span>
+            ),
+          },
+          {
+            key: "headcount",
+            header: "Headcount",
+            align: "right",
+            cell: (r) => (
+              <span className="tabular-nums">{r.request.headcount}</span>
+            ),
+          },
+          {
+            key: "allocated",
+            header: "Allocated",
+            align: "right",
+            cell: (r) => <span className="tabular-nums">{r.used}</span>,
+          },
+          {
+            key: "type",
+            header: "Type",
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {capitalise(humanise(r.request.employment_type))}
+                <span className="block text-xs text-muted-foreground">
+                  {capitalise(humanise(r.request.request_type))}
+                </span>
+              </span>
+            ),
+          },
+          {
+            key: "required_by",
+            header: "Required by",
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {formatDate(r.request.required_by)}
+              </span>
+            ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            cell: (r) => <StatusBadge {...r.status} />,
+          },
+          {
+            key: "decision",
+            header: "Decision",
+            hideOnMobile: true,
+            cell: (r) =>
+              r.request.decided_at ? (
+                <span className="whitespace-nowrap text-muted-foreground">
+                  {formatDateTime(r.request.decided_at)}
+                  <span className="block text-xs">{r.approverName}</span>
+                </span>
+              ) : (
+                <span className="text-muted-foreground">—</span>
+              ),
+          },
+          {
+            key: "actions",
+            header: "Actions",
+            align: "right",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <div className="flex flex-wrap justify-end gap-1">
+                {r.linked.map((vacancy) => (
+                  <Button key={vacancy.id} asChild variant="ghost" size="xs">
+                    <Link href={`/recruitment/vacancies/${vacancy.id}`}>
+                      {vacancy.reference ?? vacancy.title}
+                    </Link>
+                  </Button>
+                ))}
+                {canManage && r.request.status === "draft" ? (
+                  <SubmitRequestButton requestId={r.request.id} />
+                ) : null}
+                {canApprove && r.request.status === "submitted" ? (
+                  <DecideRequestDialog request={r.decision} />
+                ) : null}
+                {canManage &&
+                r.request.status === "approved" &&
+                r.remaining > 0 ? (
+                  <OpenVacancyDialog
+                    draft={{
+                      requestId: r.request.id,
+                      companyId: r.request.company_id,
+                      reference: r.request.reference,
+                      jobTitle: r.request.job_title,
+                      remainingHeadcount: r.remaining,
+                      employmentType: r.request.employment_type,
+                      departmentId: r.request.department_id,
+                      branchId: r.request.branch_id,
+                      positionId: r.request.position_id,
+                      gradeId: r.request.grade_id,
+                    }}
+                  />
+                ) : null}
+              </div>
+            ),
+          },
+        ]}
+        rows={workforceRows}
+        rowKey={(r) => r.request.id}
+        params={{
+          page: 1,
+          pageSize: Math.max(workforceRows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/recruitment/requests"
+        total={workforceRows.length}
+        caption="Workforce requests"
+        emptyTitle="No workforce requests"
+        emptyDescription={
+          canManage
+            ? "Raise a request when a team needs headcount. A vacancy can only be opened against an approved request."
+            : "No headcount has been requested for this company yet."
+        }
+      />
     </div>
   );
 }
