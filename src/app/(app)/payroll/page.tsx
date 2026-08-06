@@ -7,14 +7,7 @@ import { getActiveCompany } from "@/lib/company-context";
 import { getServerSupabase } from "@/lib/database/server";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   formatDate,
@@ -77,6 +70,16 @@ export default async function PayrollPage() {
   const groupById = new Map(groupRows.map((group) => [group.id, group]));
   const periodById = new Map(periodRows.map((period) => [period.id, period]));
 
+  // Period, group and the badge style resolved once per run. This also
+  // replaces a hand-written mobile-card block that showed a different subset
+  // of the columns in a different order — one column list produces both now.
+  const payrollRows = runRows.map((run) => ({
+    run,
+    period: periodById.get(run.period_id),
+    group: groupById.get(run.payroll_group_id),
+    status: runStatusStyle(run.status),
+  }));
+
   const groupOptions: GroupOption[] = groupRows
     .filter((group) => !group.is_archived)
     .map((group) => ({
@@ -110,155 +113,155 @@ export default async function PayrollPage() {
         ) : null}
       </PageHeader>
 
-      {runRows.length === 0 ? (
-        <EmptyState
-          title="No payroll runs"
-          description={
-            canProcess
-              ? "Start a run for an open period. A run stays in draft until you calculate it, and results become immutable once it is locked."
-              : "No payroll runs exist for this company yet."
-          }
-        />
-      ) : (
-        <>
-          {/* Desktop table */}
-          <div className="hidden overflow-x-auto rounded-lg border md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Reference</TableHead>
-                  <TableHead>Period</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Ver.</TableHead>
-                  <TableHead className="text-right">Employees</TableHead>
-                  <TableHead className="text-right">Gross</TableHead>
-                  <TableHead className="text-right">Net</TableHead>
-                  <TableHead>Calculated</TableHead>
-                  <TableHead>Approved</TableHead>
-                  <TableHead>Locked</TableHead>
-                  <TableHead className="w-20 text-right">Open</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {runRows.map((run) => {
-                  const period = periodById.get(run.period_id);
-                  const group = groupById.get(run.payroll_group_id);
-                  const status = runStatusStyle(run.status);
-                  return (
-                    <TableRow key={run.id}>
-                      <TableCell className="font-medium">
-                        <Link
-                          href={`/payroll/${run.id}`}
-                          className="underline-offset-4 hover:underline"
-                        >
-                          {run.reference}
-                        </Link>
-                        {group ? (
-                          <span className="block text-xs text-muted-foreground">
-                            {group.name}
-                          </span>
-                        ) : null}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {period ? period.name : "—"}
-                        {period ? (
-                          <span className="block font-mono text-xs text-muted-foreground">
-                            {period.code}
-                          </span>
-                        ) : null}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {runTypeLabel(run.run_type)}
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge {...status} />
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {run.version}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {run.employee_count}
-                      </TableCell>
-                      <TableCell className="text-right whitespace-nowrap tabular-nums">
-                        {formatMoney(run.total_gross, run.currency_code)}
-                      </TableCell>
-                      <TableCell className="text-right whitespace-nowrap tabular-nums">
-                        {formatMoney(run.total_net, run.currency_code)}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {formatDateTime(run.calculated_at)}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {formatDateTime(run.approved_at)}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {formatDateTime(run.locked_at)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button asChild variant="outline" size="xs">
-                          <Link href={`/payroll/${run.id}`}>Open</Link>
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Mobile cards */}
-          <div className="grid gap-3 md:hidden">
-            {runRows.map((run) => {
-              const period = periodById.get(run.period_id);
-              const group = groupById.get(run.payroll_group_id);
-              const status = runStatusStyle(run.status);
-              return (
+      <DataTable
+        columns={[
+          {
+            key: "reference",
+            header: "Reference",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <>
                 <Link
-                  key={run.id}
-                  href={`/payroll/${run.id}`}
-                  className="rounded-lg border p-3 transition-colors hover:bg-muted/40"
+                  href={`/payroll/${r.run.id}`}
+                  className="font-medium underline-offset-4 hover:underline"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium">{run.reference}</span>
-                    <StatusBadge {...status} />
-                  </div>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {period ? `${period.name} (${period.code})` : "Period —"} ·{" "}
-                    {runTypeLabel(run.run_type)} · v{run.version}
-                    {group ? ` · ${group.name}` : ""}
-                  </p>
-                  <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
-                    <div>
-                      <dt className="text-xs text-muted-foreground">
-                        Employees
-                      </dt>
-                      <dd className="tabular-nums">{run.employee_count}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-muted-foreground">Gross</dt>
-                      <dd className="tabular-nums">
-                        {formatMoney(run.total_gross, run.currency_code)}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-muted-foreground">Net</dt>
-                      <dd className="tabular-nums">
-                        {formatMoney(run.total_net, run.currency_code)}
-                      </dd>
-                    </div>
-                  </dl>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Calculated {formatDateTime(run.calculated_at)} · Approved{" "}
-                    {formatDateTime(run.approved_at)} · Locked{" "}
-                    {formatDateTime(run.locked_at)}
-                  </p>
+                  {r.run.reference}
                 </Link>
-              );
-            })}
-          </div>
-        </>
-      )}
+                {r.group ? (
+                  <span className="block text-xs text-muted-foreground">
+                    {r.group.name}
+                  </span>
+                ) : null}
+              </>
+            ),
+          },
+          {
+            key: "period",
+            header: "Period",
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {r.period ? r.period.name : "—"}
+                {r.period ? (
+                  <span className="block font-mono text-xs text-muted-foreground">
+                    {r.period.code}
+                  </span>
+                ) : null}
+              </span>
+            ),
+          },
+          {
+            key: "type",
+            header: "Type",
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {runTypeLabel(r.run.run_type)}
+              </span>
+            ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            cell: (r) => <StatusBadge {...r.status} />,
+          },
+          {
+            key: "version",
+            header: "Ver.",
+            align: "right",
+            cell: (r) => <span className="tabular-nums">{r.run.version}</span>,
+          },
+          {
+            key: "employees",
+            header: "Employees",
+            align: "right",
+            cell: (r) => (
+              <span className="tabular-nums">{r.run.employee_count}</span>
+            ),
+          },
+          {
+            key: "gross",
+            header: "Gross",
+            align: "right",
+            cell: (r) => (
+              <span className="whitespace-nowrap tabular-nums">
+                {formatMoney(r.run.total_gross, r.run.currency_code)}
+              </span>
+            ),
+          },
+          {
+            key: "net",
+            header: "Net",
+            align: "right",
+            cell: (r) => (
+              <span className="whitespace-nowrap tabular-nums">
+                {formatMoney(r.run.total_net, r.run.currency_code)}
+              </span>
+            ),
+          },
+          // The three lifecycle stamps are the widest part of this table and
+          // the least often read. They stay in the card layout, which lists
+          // them down the page rather than across it.
+          {
+            key: "calculated",
+            header: "Calculated",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="whitespace-nowrap text-muted-foreground">
+                {formatDateTime(r.run.calculated_at)}
+              </span>
+            ),
+          },
+          {
+            key: "approved",
+            header: "Approved",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="whitespace-nowrap text-muted-foreground">
+                {formatDateTime(r.run.approved_at)}
+              </span>
+            ),
+          },
+          {
+            key: "locked",
+            header: "Locked",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="whitespace-nowrap text-muted-foreground">
+                {formatDateTime(r.run.locked_at)}
+              </span>
+            ),
+          },
+          {
+            key: "open",
+            header: "Open",
+            align: "right",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <Button asChild variant="outline" size="xs">
+                <Link href={`/payroll/${r.run.id}`}>Open</Link>
+              </Button>
+            ),
+          },
+        ]}
+        rows={payrollRows}
+        rowKey={(r) => r.run.id}
+        params={{
+          page: 1,
+          pageSize: Math.max(payrollRows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/payroll"
+        total={payrollRows.length}
+        caption="Payroll runs"
+        emptyTitle="No payroll runs"
+        emptyDescription={
+          canProcess
+            ? "Start a run for an open period. A run stays in draft until you calculate it, and results become immutable once it is locked."
+            : "No payroll runs exist for this company yet."
+        }
+      />
     </div>
   );
 }

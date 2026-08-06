@@ -12,16 +12,11 @@ import {
   humanise,
 } from "@/domains/employees/format";
 import type { Json } from "@/lib/database/types";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  StatusBadge,
+  type StatusTone,
+} from "@/components/ui/status-badge";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   ChangeRequestReviewDialog,
@@ -47,15 +42,17 @@ const TAB_STATUSES: Record<TabKey, string[] | null> = {
   all: null,
 };
 
-const STATUS_BADGES: Record<
-  string,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  pending: "secondary",
-  approved: "default",
-  applied: "default",
-  rejected: "destructive",
-  cancelled: "outline",
+/**
+ * `pending` is work owed to whoever raised it, and this queue exists to
+ * surface exactly that. `approved` is not the end either — the change has
+ * been agreed but not yet written to the record, which `applied` is.
+ */
+const STATUS_TONES: Record<string, StatusTone> = {
+  pending: "warn",
+  approved: "info",
+  applied: "good",
+  rejected: "critical",
+  cancelled: "neutral",
 };
 
 function capitalise(value: string): string {
@@ -105,7 +102,6 @@ export default async function ChangeRequestsPage({
 
   const rows = requests ?? [];
   const total = count ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   // Batch lookups for the page rows only: employees, then requester profiles.
   const employeeIds = [...new Set(rows.map((r) => r.employee_id))];
@@ -158,6 +154,16 @@ export default async function ChangeRequestsPage({
     });
   const viewById = new Map(views.map((v) => [v.id, v]));
 
+  // Paired up once. The old row body looked each view up mid-render and bailed
+  // with `return null` when it was missing, which silently dropped the row and
+  // left the count above disagreeing with what was on screen. `views` is built
+  // from `rows`, so a miss is impossible — filtering here says so explicitly
+  // rather than hiding it in the markup.
+  const requestRows = rows.flatMap((request) => {
+    const view = viewById.get(request.id);
+    return view ? [{ request, view }] : [];
+  });
+
   const qs = (overrides: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
     for (const [k, v] of Object.entries({ ...params, ...overrides })) {
@@ -202,154 +208,109 @@ export default async function ChangeRequestsPage({
           {total} request{total === 1 ? "" : "s"}
         </span>
       </div>
-
-      {rows.length === 0 ? (
-        <EmptyState title="No change requests" description={emptyDescription} />
-      ) : (
-        <>
-          {/* Desktop table */}
-          <div className="hidden overflow-x-auto rounded-lg border md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Employee</TableHead>
-                  <TableHead>Request</TableHead>
-                  <TableHead>Requested by</TableHead>
-                  <TableHead>Effective</TableHead>
-                  <TableHead>Reason</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="w-20 text-right">Review</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => {
-                  const view = viewById.get(r.id);
-                  if (!view) return null;
-                  return (
-                    <TableRow key={r.id}>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {view.createdAtLabel}
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        <Link
-                          href={`/employees/${r.employee_id}`}
-                          className="hover:underline"
-                        >
-                          {view.employeeName}
-                        </Link>
-                      </TableCell>
-                      <TableCell>{view.requestTypeLabel}</TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {view.requesterName}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {view.effectiveDateLabel}
-                      </TableCell>
-                      <TableCell className="max-w-48 truncate text-muted-foreground">
-                        {r.reason ?? "—"}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={STATUS_BADGES[r.status] ?? "secondary"}>
-                          {humanise(r.status)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <ChangeRequestReviewDialog
-                          request={{
-                            ...view,
-                            currentValues: toRecord(r.current_values),
-                            requestedValues: toRecord(r.requested_values),
-                          }}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Mobile cards */}
-          <div className="grid gap-2 md:hidden">
-            {rows.map((r) => {
-              const view = viewById.get(r.id);
-              if (!view) return null;
-              return (
-                <div key={r.id} className="rounded-lg border p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <Link
-                      href={`/employees/${r.employee_id}`}
-                      className="font-medium hover:underline"
-                    >
-                      {view.employeeName}
-                    </Link>
-                    <Badge variant={STATUS_BADGES[r.status] ?? "secondary"}>
-                      {humanise(r.status)}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {view.requestTypeLabel} · raised {view.createdAtLabel} by{" "}
-                    {view.requesterName}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    Effective {view.effectiveDateLabel}
-                    {r.reason ? ` · ${r.reason}` : ""}
-                  </p>
-                  <div className="mt-3">
-                    <ChangeRequestReviewDialog
-                      request={{
-                        ...view,
-                        currentValues: toRecord(r.current_values),
-                        requestedValues: toRecord(r.requested_values),
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-4 flex items-center justify-between text-sm">
-            <p className="text-muted-foreground">
-              Showing {(page - 1) * PAGE_SIZE + 1}–
-              {(page - 1) * PAGE_SIZE + rows.length} of {total}
-            </p>
-            <div className="flex gap-2">
-              {page > 1 ? (
-                <Button variant="outline" size="sm" asChild>
-                  <Link
-                    href={`/employees/change-requests${qs({
-                      page: String(page - 1),
-                    })}`}
-                  >
-                    Previous
-                  </Link>
-                </Button>
-              ) : (
-                <Button variant="outline" size="sm" disabled>
-                  Previous
-                </Button>
-              )}
-              {page < totalPages ? (
-                <Button variant="outline" size="sm" asChild>
-                  <Link
-                    href={`/employees/change-requests${qs({
-                      page: String(page + 1),
-                    })}`}
-                  >
-                    Next
-                  </Link>
-                </Button>
-              ) : (
-                <Button variant="outline" size="sm" disabled>
-                  Next
-                </Button>
-              )}
-            </div>
-          </div>
-        </>
-      )}
+      <DataTable
+        columns={[
+          {
+            key: "created",
+            header: "Created",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="whitespace-nowrap text-muted-foreground">
+                {r.view.createdAtLabel}
+              </span>
+            ),
+          },
+          {
+            key: "employee",
+            header: "Employee",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <Link
+                href={`/employees/${r.request.employee_id}`}
+                className="font-medium hover:underline"
+              >
+                {r.view.employeeName}
+              </Link>
+            ),
+          },
+          {
+            key: "request",
+            header: "Request",
+            cell: (r) => r.view.requestTypeLabel,
+          },
+          {
+            key: "requested_by",
+            header: "Requested by",
+            cell: (r) => (
+              <span className="text-muted-foreground">
+                {r.view.requesterName}
+              </span>
+            ),
+          },
+          {
+            key: "effective",
+            header: "Effective",
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {r.view.effectiveDateLabel}
+              </span>
+            ),
+          },
+          {
+            key: "reason",
+            header: "Reason",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="block max-w-48 truncate text-muted-foreground">
+                {r.request.reason ?? "—"}
+              </span>
+            ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            cell: (r) => (
+              <StatusBadge
+                status={r.request.status}
+                tone={STATUS_TONES[r.request.status] ?? "neutral"}
+              />
+            ),
+          },
+          {
+            key: "review",
+            header: "Review",
+            align: "right",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <ChangeRequestReviewDialog
+                request={{
+                  ...r.view,
+                  currentValues: toRecord(r.request.current_values),
+                  requestedValues: toRecord(r.request.requested_values),
+                }}
+              />
+            ),
+          },
+        ]}
+        rows={requestRows}
+        rowKey={(r) => r.request.id}
+        // Server-side paging, and the filter chips above put their own
+        // parameters on the URL — `buildTableHref` carries whatever is there
+        // through, which is what the local `qs()` helper was doing by hand.
+        params={{
+          page,
+          pageSize: PAGE_SIZE,
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={params}
+        pathname="/employees/change-requests"
+        total={total}
+        caption="Employee change requests"
+        emptyTitle="No change requests"
+        emptyDescription={emptyDescription}
+      />
     </div>
   );
 }

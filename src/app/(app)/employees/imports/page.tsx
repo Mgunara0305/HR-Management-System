@@ -12,31 +12,32 @@ import {
   readTotals,
   resumeStepForJob,
 } from "@/domains/imports/templates";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  StatusBadge,
+  type StatusTone,
+} from "@/components/ui/status-badge";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import { CancelJobButton, DownloadErrorsButton } from "./job-actions";
 
 export const metadata: Metadata = { title: "Employee imports" };
 
-const STATUS_BADGES: Record<
-  string,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  uploaded: "secondary",
-  mapped: "secondary",
-  validated: "default",
-  failed: "destructive",
-  imported: "default",
-  cancelled: "outline",
+/**
+ * An import job's lifecycle, in tones.
+ *
+ * `uploaded` and `mapped` are unfinished work — the job is sitting there
+ * waiting for somebody to carry on with it, which is exactly what the
+ * Continue button is for. `validated` is not done either: the rows passed
+ * their checks but nothing has been written yet.
+ */
+const STATUS_TONES: Record<string, StatusTone> = {
+  uploaded: "warn",
+  mapped: "warn",
+  validated: "info",
+  failed: "critical",
+  imported: "good",
+  cancelled: "neutral",
 };
 
 export default async function ImportsPage() {
@@ -105,127 +106,106 @@ export default async function ImportsPage() {
         </Button>
       </PageHeader>
 
-      {rows.length === 0 ? (
-        <EmptyState
-          title="No imports yet"
-          description="Start a new import to bulk-load employees, qualifications, skills, or dependants from CSV or Excel."
-        >
+      <DataTable
+        columns={[
+          {
+            key: "file",
+            header: "File",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <span
+                className="block max-w-[240px] truncate font-medium"
+                title={r.job.file_name}
+              >
+                {r.job.file_name}
+              </span>
+            ),
+          },
+          { key: "kind", header: "Kind", cell: (r) => r.kindLabel },
+          {
+            key: "status",
+            header: "Status",
+            cell: (r) => (
+              <StatusBadge
+                status={r.job.status}
+                tone={STATUS_TONES[r.job.status] ?? "neutral"}
+              />
+            ),
+          },
+          {
+            key: "rows",
+            header: "Rows",
+            cell: (r) => (
+              <span className="text-muted-foreground">
+                {r.totals.rows} rows
+                {r.totals.valid > 0 ? ` · ${r.totals.valid} valid` : ""}
+                {r.totals.invalid > 0 ? ` · ${r.totals.invalid} invalid` : ""}
+                {r.totals.imported > 0 ? ` · ${r.totals.imported} imported` : ""}
+              </span>
+            ),
+          },
+          {
+            key: "created",
+            header: "Created",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="text-muted-foreground">
+                {new Date(r.job.created_at).toLocaleString("en-GB")}
+              </span>
+            ),
+          },
+          {
+            key: "actions",
+            header: "Actions",
+            align: "right",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <div className="flex flex-wrap justify-end gap-2">
+                {r.continueHref ? (
+                  <Button asChild size="sm" variant="secondary">
+                    <Link href={r.continueHref}>
+                      Continue
+                      <ArrowRight className="size-4" aria-hidden />
+                    </Link>
+                  </Button>
+                ) : null}
+                {r.showErrors ? (
+                  <DownloadErrorsButton
+                    jobId={r.job.id}
+                    fileName={`${r.job.file_name.replace(/\.[^.]+$/, "")}-errors.csv`}
+                  />
+                ) : null}
+                {r.cancellable ? (
+                  <CancelJobButton jobId={r.job.id} fileName={r.job.file_name} />
+                ) : null}
+              </div>
+            ),
+          },
+        ]}
+        rows={rows}
+        rowKey={(r) => r.job.id}
+        params={{
+          page: 1,
+          pageSize: Math.max(rows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/employees/imports"
+        total={rows.length}
+        caption="Employee import jobs"
+        emptyTitle="No imports yet"
+        emptyDescription="Start a new import to bulk-load employees, qualifications, skills, or dependants from CSV or Excel."
+        emptyAction={
           <Button asChild>
             <Link href="/employees/imports/new">
               <Plus className="size-4" aria-hidden />
               New import
             </Link>
           </Button>
-        </EmptyState>
-      ) : (
-        <>
-          {/* Desktop table */}
-          <div className="hidden overflow-x-auto rounded-lg border md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>File</TableHead>
-                  <TableHead>Kind</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Rows</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map(({ job, totals, kindLabel, continueHref, showErrors, cancellable }) => (
-                  <TableRow key={job.id}>
-                    <TableCell className="max-w-[240px] truncate font-medium" title={job.file_name}>
-                      {job.file_name}
-                    </TableCell>
-                    <TableCell>{kindLabel}</TableCell>
-                    <TableCell>
-                      <Badge variant={STATUS_BADGES[job.status] ?? "secondary"}>
-                        {job.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {totals.rows} rows
-                      {totals.valid > 0 ? ` · ${totals.valid} valid` : ""}
-                      {totals.invalid > 0 ? ` · ${totals.invalid} invalid` : ""}
-                      {totals.imported > 0 ? ` · ${totals.imported} imported` : ""}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {new Date(job.created_at).toLocaleString("en-GB")}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex justify-end gap-2">
-                        {continueHref ? (
-                          <Button asChild size="sm" variant="secondary">
-                            <Link href={continueHref}>
-                              Continue
-                              <ArrowRight className="size-4" aria-hidden />
-                            </Link>
-                          </Button>
-                        ) : null}
-                        {showErrors ? (
-                          <DownloadErrorsButton
-                            jobId={job.id}
-                            fileName={`${job.file_name.replace(/\.[^.]+$/, "")}-errors.csv`}
-                          />
-                        ) : null}
-                        {cancellable ? (
-                          <CancelJobButton jobId={job.id} fileName={job.file_name} />
-                        ) : null}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Mobile cards */}
-          <div className="grid gap-2 md:hidden">
-            {rows.map(({ job, totals, kindLabel, continueHref, showErrors, cancellable }) => (
-              <div key={job.id} className="rounded-lg border p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="truncate font-medium" title={job.file_name}>
-                    {job.file_name}
-                  </p>
-                  <Badge variant={STATUS_BADGES[job.status] ?? "secondary"}>
-                    {job.status}
-                  </Badge>
-                </div>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {kindLabel} · {totals.rows} rows
-                  {totals.invalid > 0 ? ` · ${totals.invalid} invalid` : ""}
-                  {totals.imported > 0 ? ` · ${totals.imported} imported` : ""}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {new Date(job.created_at).toLocaleString("en-GB")}
-                </p>
-                {continueHref || showErrors || cancellable ? (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {continueHref ? (
-                      <Button asChild size="sm" variant="secondary">
-                        <Link href={continueHref}>
-                          Continue
-                          <ArrowRight className="size-4" aria-hidden />
-                        </Link>
-                      </Button>
-                    ) : null}
-                    {showErrors ? (
-                      <DownloadErrorsButton
-                        jobId={job.id}
-                        fileName={`${job.file_name.replace(/\.[^.]+$/, "")}-errors.csv`}
-                      />
-                    ) : null}
-                    {cancellable ? (
-                      <CancelJobButton jobId={job.id} fileName={job.file_name} />
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </>
-      )}
+        }
+      />
     </div>
   );
 }
