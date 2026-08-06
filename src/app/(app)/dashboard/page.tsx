@@ -29,6 +29,7 @@ import { DashboardCharts } from "@/components/charts/dashboard-charts";
 import { CHART, decorativeHue, type ChartHue } from "@/lib/charts/palette";
 import { ProfileRail } from "@/components/shell/profile-rail";
 import { QuickActions } from "@/components/shell/quick-actions";
+import { MonthCalendar } from "@/components/shell/month-calendar";
 import { getAccessContext } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getActiveCompany } from "@/lib/company-context";
@@ -909,8 +910,9 @@ export default async function DashboardPage() {
           two extra queries it makes never hold up the metric cards — same
           reasoning as the charts. Sticky on tall viewports so it stays with
           you as the dashboard scrolls. */}
-      <aside className="xl:sticky xl:top-20">
+      <aside className="grid gap-4 xl:sticky xl:top-20">
         <ProfileRail />
+        <MonthCalendar />
       </aside>
     </div>
   );
