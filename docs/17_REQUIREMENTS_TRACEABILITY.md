@@ -85,3 +85,30 @@ Allowed statuses: `Not started`, `In progress`, `Implemented`, `Tested`, `Comple
 | AI-004 refusals | `ai_refusal_patterns` as data; `ai_check_request` | pgTAP 26 (14 refusal and allow assertions); migration 80 self-checks |
 | AI-005 conversation privacy | RLS: a conversation is the asker's own | pgTAP 26 (a super administrator cannot read another's conversation) |
 | NTF-001 preferences | `notification_categories`; `app.notification_channels`; `notify_user` rewritten | pgTAP 25 (mandatory states a reason; channels respected) |
+
+## UI refresh (2026-08-09)
+
+Interface requirements from the refresh brief. No functional requirement ID
+changed status as a result of this work — it altered presentation only.
+
+| Requirement | Implementation | Test evidence | Status |
+|---|---|---|---|
+| §1 Design direction v2 | `src/app/globals.css` tokens; `components/shell/sidebar-nav`, `mobile-nav` | Deployed build serves `--sidebar:#202a70` and all ten `--status-*` tokens | Completed |
+| §2 Reserved status tokens | five `--status-*` pairs, both themes | Contrast measured both themes, worst text pair 4.60:1 — accessibility report §2 | Completed |
+| §3 One status treatment | `components/ui/status-badge`; 21 domain `format.ts` modules | `tests/unit/status-badge.test.ts` (13), `domain-status-tones.test.ts` (35) | Completed |
+| §4 One callout treatment | `components/ui/callout`; 47 banners replaced | `tests/unit/callout.test.ts` (7); no hand-rolled banner remains in the tree | Completed |
+| §5 One table treatment | `components/data/data-table`; 26 list pages | `tests/unit/table-params.test.ts`; every page rendered against a production build with row *and* card counts asserted | Completed |
+| §6 Responsive to 375px | card layout below `sm` from the same column list | `/assets` 3 rows + 3 cards; `/my/team` 10 + 10 | Completed |
+| §7 Chart colour system | `src/lib/charts/palette.ts`; seven hues | `tests/unit/chart-palette.test.ts`; CVD ΔE under three simulations | Completed |
+| §11 Dashboard | `src/app/(app)/dashboard/page.tsx`; profile rail, quick actions, month calendar | `tests/unit/month-calendar.test.ts`; hydration suite | Completed |
+| §15 Performance | `auth.getClaims()` in `src/proxy.ts` and `src/lib/permissions` | `docs/FRONTEND_PERFORMANCE_REPORT.md`; dashboard 1899ms → 671ms | Completed |
+| §18 Accessibility | icons on every badge and callout; live regions; table semantics | `docs/ACCESSIBILITY_REPORT.md`; 148 hydration checks, 8 roles | Partial — see below |
+| §20 Documentation | ten documents | This table | Completed |
+
+**§18 is partial, deliberately.** Contrast, colour-independence, live regions
+and table semantics are verified. Automated axe, screen-reader testing, a
+keyboard walk-through of the new drawer, and reduced-motion / forced-colors /
+200%-zoom checks are not done, and are tracked as R-038.
+
+**Not delivered by this work:** §8 backup restore drill and §9 monitoring,
+both blocked on infrastructure access and unchanged by the refresh.

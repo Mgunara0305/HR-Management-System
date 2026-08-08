@@ -502,3 +502,79 @@ candidate is for.
 
 ### Known limitations
 - **No 2026 PAYE schedule has been supplied, so none is commissioned.** No statutory or travel figure in this repository is authorised.
+
+## [0.9.2] — 2026-08-09 — UI refresh
+
+Interface work only. No schema change, no permission change, no payroll
+behaviour change. The 17 payroll commissioning blockers remain enforced.
+
+### Added
+- Design direction v2: navy sidebar, grey canvas, white panels, colour carried
+  in icon tiles and status pills. `docs/UI_DESIGN_SYSTEM.md`.
+- Five reserved `--status-*` token pairs and seven `--chart-*` hues, in both
+  themes, distinct from one another.
+- `StatusBadge` — one status treatment, always with an icon and the word, now
+  in 73 files.
+- `Callout` — one standing-notice treatment, 35 files. Not a live region by
+  default; takes `live` for the cases that appear after an action.
+- `DataTable` — server-rendered table with link-based sorting and paging, and
+  stacked cards below `sm` built from the same column list. 26 list pages.
+- `rowClassName` on `DataTable`, applied to the card as well as the row.
+- Dashboard: three-column layout, stat cards with solid icon tiles,
+  permission-filtered quick actions, and a self-scoped profile rail and month
+  calendar.
+- Chart palette module: semantic `SERIES` map, six-hue categorical ceiling that
+  throws rather than cycling, and `NEEDS_SECOND_CHANNEL` for pairs that
+  converge under colour vision deficiency.
+- Documentation: component guide, navigation guide, dashboard design guide,
+  chart colour guide, responsive design guide, accessibility report, this
+  refresh's implementation report.
+- 45 unit tests across the tone mapping, the palette, table params, the
+  calendar and the callout primitive.
+
+### Fixed
+- **The `filled` status badge failed AA in dark mode** — 2.03–2.84:1 across all
+  five tones. It paired the ink with a literal white, which works only in the
+  theme it was checked in. Now paired with the surface token, 4.60–6.75:1 in
+  both themes, and guarded by a test.
+- **`--chart-2` through `--chart-5` were greyscale.** Four chart series
+  rendering as four indistinguishable greys.
+- **Eleven banners carried `role="alert"` on load-time content** — an assertive
+  live region announcing what was already in the reading order.
+- **The audit log lost its filters on page 2.** Its pager rebuilt the query
+  string from a hand-written list of filter names.
+- **Change requests could silently drop a row**, leaving the count above
+  disagreeing with the list below.
+- **`todayIso()` was called inside a row body** on improvement plans, so it ran
+  once per plan and could straddle midnight partway down a list.
+- Quadratic row bodies on discipline, recruitment, performance and engagement —
+  full array scans per row, now grouped once.
+- An anchor nested inside an anchor on `/employees`, which broke hydration.
+- `auth.getUser()` on the hot path replaced with `auth.getClaims()`, which
+  verifies locally instead of calling the auth server. Server time roughly
+  halved on every route; dashboard 1899ms → 671ms.
+
+### Changed
+- 21 `format.ts` modules converted from hardcoded palette classes to status
+  tones. `BadgeStyle` is now `{ status, label, tone }`, spreadable straight
+  into `StatusBadge`.
+- 47 hand-rolled callout banners replaced.
+- Seven duplicate mobile-card blocks deleted; one column list now produces both
+  layouts.
+- The uncommissioned-rates payroll disclaimer went from amber to critical and
+  kept its heavier border.
+- A substantiated whistleblowing report reads critical rather than green, with
+  a warning triangle rather than a cross.
+- An unsuccessful job applicant reads neutral, matching the domain's own
+  "Not selected" wording, rather than destructive.
+- The hierarchy-of-control colours on safety inspections are monotonic; a weak
+  control previously looked *less* concerning than a moderate one.
+
+### Known limitations
+- **`components/ui/states.tsx` has zero consumers** and should be deleted.
+- `FilterBar` and `ChartCard` have one consumer each.
+- No automated axe sweep, screen-reader testing, keyboard walk-through of the
+  new drawer, or reduced-motion / forced-colors / 200%-zoom checks.
+- `?page=9999` on `/employees` does not clamp.
+- **The Vercel project has no Git connection.** Pushes do not deploy; releases
+  are a manual `npx vercel --prod` until the GitHub App is authorised.

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { humaniseStatus, toneOf } from "@/components/ui/status-badge";
@@ -101,5 +103,26 @@ describe("statuses inherited from the per-page maps", () => {
     expect(stillNeutral.sort()).toEqual(
       ["archived", "cancelled", "deceased", "draft", "retired"].sort(),
     );
+  });
+
+  /**
+   * The `filled` variant paired the ink with a literal white, which reads at
+   * about 5:1 in light mode and 2.03–2.84:1 in dark, where the ink inverts to
+   * a light colour. It shipped that way because it was contrast-checked in one
+   * theme only.
+   *
+   * Pairing ink with its own surface token is correct by construction in both
+   * themes. A literal colour here is the failure mode, so that is what this
+   * guards — the measured ratios live in the accessibility report.
+   */
+  it("does not pair the filled variant with a literal colour", () => {
+    const src = readFileSync(
+      join(process.cwd(), "src/components/ui/status-badge.tsx"),
+      "utf8",
+    ).replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, "");
+
+    expect(src).toContain("{ background: ink, color: surface }");
+    expect(src).not.toMatch(/color:\s*"#[0-9a-fA-F]{3,8}"/);
+    expect(src).not.toMatch(/color:\s*"(white|black)"/);
   });
 });

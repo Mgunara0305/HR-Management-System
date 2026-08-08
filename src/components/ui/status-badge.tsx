@@ -208,9 +208,20 @@ export function StatusBadge({
         "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap",
         className,
       )}
+      // `filled` pairs the ink with the surface rather than with white.
+      //
+      // White was wrong. In light mode the ink is dark and white on it reads
+      // at about 5:1, which is where that choice came from — but the dark
+      // theme inverts the pair, the ink becomes a *light* colour, and white on
+      // it measured 2.03–2.84:1 across all five tones. Failing, on every
+      // filled badge in the product, in one of two themes.
+      //
+      // The surface token is already the ink's opposite in both themes, so
+      // using it as the foreground is correct by construction rather than by
+      // a value that happened to work in the theme it was checked in.
       style={
         variant === "filled"
-          ? { background: ink, color: "#fff" }
+          ? { background: ink, color: surface }
           : { background: surface, color: ink }
       }
     >

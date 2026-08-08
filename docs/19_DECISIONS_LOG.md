@@ -637,3 +637,72 @@ could approve a run — which is the correct shape for that test, and now proves
 the gate lets a properly commissioned run through as well as blocking one that
 is not. Travel rates gate expense payment separately, because they are company
 policy rather than statute and are fixed by different people.
+
+## ADR-040 — Status tones are declared per domain, not looked up globally
+
+**Context.** Twenty-one `format.ts` modules styled their badges with literal
+Tailwind palette classes — `bg-emerald-600 text-white dark:bg-emerald-700` and
+around 280 others. Fixed palette values ignore the theme, so the navy reskin
+landed on the shell and slid straight off every badge, and none of them had
+been contrast-checked.
+
+The obvious fix was to route them all through the shared `toneOf`, which keys
+on the status word.
+
+**Decision.** Rejected. `toneOf` covers 15 of the 89 domain statuses; the other
+74 would have fallen back to neutral, collapsing three-quarters of the
+vocabulary into one grey pill. Worse, the words are not portable: `not_upheld`
+means the employee was **cleared** in discipline and the complaint was
+**rejected** in grievances, and `upheld` flips inside a single module — a
+finding upheld is critical, an appeal upheld is a good outcome for the same
+person. `active` is good in the shared map and a live sanction in discipline.
+
+Each map therefore declares its own tones. `BadgeStyle` became
+`{ status, label, tone }` — exactly `StatusBadge`'s prop set — so a call site is
+`<StatusBadge {...style} />` and cannot pair one status with another's label.
+
+**Consequences.** A per-domain layer to maintain, in exchange for badges that
+mean what the domain means. The shared map still owns the statuses that are
+genuinely shared, and the icon overrides live there. `upheld` deliberately has
+no shared icon override, because it would be wrong half the time.
+
+## ADR-041 — `Callout` is not built on `Alert`
+
+**Context.** Forty-seven standing notices were written out longhand at their
+call sites, in twenty-eight distinct class strings for one design intent.
+shadcn's `Alert` already existed in the tree.
+
+**Decision.** A new `Callout` primitive rather than adopting `Alert`. `Alert`
+hardcodes `role="alert"` — an assertive live region. That is correct for
+something appearing in response to an action and wrong for a banner present at
+page load, where it either announces nothing useful or interrupts. Eleven of
+the replaced banners carried `role="alert"` on server-rendered load-time
+content.
+
+`Callout` has no role by default and takes `live` for the six cases that
+genuinely appear later. Its icon cannot be removed: colour alone must not carry
+the difference between "this went well" and "this needs attention".
+
+**Consequences.** Two banner components in the tree. `Alert` retains two
+callers and is not worth a migration; new work uses `Callout`.
+
+## ADR-042 — `DataTable` renders both layouts from one column list
+
+**Context.** Seven list pages carried a hand-written mobile-card block beside
+their desktop table. They had drifted — different column order, different
+wording, and on `/assets` a different overdue treatment.
+
+**Decision.** One column list produces the table above `sm` and stacked cards
+below it. A fifteen-column HR table forced into a 375px viewport is unusable
+whether it scrolls sideways or not, so cards are the right answer; writing them
+twice is what made them wrong.
+
+Sorting and paging are links rather than click handlers, so a list page stays a
+server component and does not ship its rows to the browser twice.
+
+**Consequences.** `hideOnMobile` drops a column from the table but keeps it in
+the card, which is the useful asymmetry. `rowHref` must never be set when a
+column already renders a link — an anchor inside an anchor is invalid HTML and
+breaks hydration, which it did once on `/employees`. Detail-page sub-tables
+stay on the raw primitives: paging and search are dead weight on a five-row
+list inside a card.
