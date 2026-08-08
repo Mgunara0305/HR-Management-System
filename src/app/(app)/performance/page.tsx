@@ -16,14 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   calibrationStatusStyle,
@@ -171,6 +164,32 @@ export default async function PerformancePage() {
       (participantCount.get(participant.cycle_id) ?? 0) + 1,
     );
   }
+
+  // Review counts per cycle, grouped once. The old row body filtered every
+  // review in the company per cycle, then filtered that result again for the
+  // finalised count — two full scans a row.
+  const reviewsByCycle = new Map<string, number>();
+  const finalisedByCycle = new Map<string, number>();
+  for (const review of reviewRows) {
+    reviewsByCycle.set(
+      review.cycle_id,
+      (reviewsByCycle.get(review.cycle_id) ?? 0) + 1,
+    );
+    if (review.status === "finalised") {
+      finalisedByCycle.set(
+        review.cycle_id,
+        (finalisedByCycle.get(review.cycle_id) ?? 0) + 1,
+      );
+    }
+  }
+
+  const cycleTableRows = cycleRows.map((cycle) => ({
+    cycle,
+    status: cycleStatusStyle(cycle.status),
+    participants: participantCount.get(cycle.id) ?? 0,
+    reviewCount: reviewsByCycle.get(cycle.id) ?? 0,
+    finalised: finalisedByCycle.get(cycle.id) ?? 0,
+  }));
 
   // Review roll-up across every live cycle, by the status the review is in.
   const liveReviews = reviewRows.filter((review) =>
@@ -324,89 +343,122 @@ export default async function PerformancePage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto rounded-lg border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Cycle</TableHead>
-                      <TableHead>Period</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Weighting</TableHead>
-                      <TableHead className="text-right">Participants</TableHead>
-                      <TableHead className="text-right">Reviews</TableHead>
-                      <TableHead>Due dates</TableHead>
-                      <TableHead className="w-20 text-right">Open</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {cycleRows.map((cycle) => {
-                      const status = cycleStatusStyle(cycle.status);
-                      const cycleReviews = reviewRows.filter(
-                        (review) => review.cycle_id === cycle.id,
-                      );
-                      const finalised = cycleReviews.filter(
-                        (review) => review.status === "finalised",
-                      ).length;
-                      return (
-                        <TableRow key={cycle.id}>
-                          <TableCell>
-                            <Link
-                              href={`/performance/cycles/${cycle.id}`}
-                              className="font-medium underline-offset-4 hover:underline"
-                            >
-                              {cycle.name}
-                            </Link>
-                            <span className="block font-mono text-xs text-muted-foreground">
-                              {cycle.code}
-                            </span>
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap">
-                            {formatDate(cycle.period_start)} –{" "}
-                            {formatDate(cycle.period_end)}
-                          </TableCell>
-                          <TableCell>
-                            <StatusBadge {...status} />
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
-                            {formatPercent(cycle.goal_weight_percent, 0)} goals ·{" "}
-                            {formatPercent(cycle.competency_weight_percent, 0)}{" "}
-                            competencies
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {participantCount.get(cycle.id) ?? 0}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {finalised}/{cycleReviews.length}
-                          </TableCell>
-                          <TableCell>
-                            <div className="grid gap-0.5">
-                              <DueDate
-                                label="Self-assessment"
-                                value={cycle.self_assessment_due}
-                              />
-                              <DueDate
-                                label="Manager review"
-                                value={cycle.manager_review_due}
-                              />
-                              <DueDate
-                                label="Calibration"
-                                value={cycle.calibration_due}
-                              />
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <Button asChild variant="outline" size="xs">
-                              <Link href={`/performance/cycles/${cycle.id}`}>
-                                Open
-                              </Link>
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
+              <DataTable
+                columns={[
+                  {
+                    key: "cycle",
+                    header: "Cycle",
+                    hideLabelInCard: true,
+                    cell: (r) => (
+                      <>
+                        <Link
+                          href={`/performance/cycles/${r.cycle.id}`}
+                          className="font-medium underline-offset-4 hover:underline"
+                        >
+                          {r.cycle.name}
+                        </Link>
+                        <span className="block font-mono text-xs text-muted-foreground">
+                          {r.cycle.code}
+                        </span>
+                      </>
+                    ),
+                  },
+                  {
+                    key: "period",
+                    header: "Period",
+                    cell: (r) => (
+                      <span className="whitespace-nowrap">
+                        {formatDate(r.cycle.period_start)} –{" "}
+                        {formatDate(r.cycle.period_end)}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "status",
+                    header: "Status",
+                    cell: (r) => <StatusBadge {...r.status} />,
+                  },
+                  {
+                    key: "weighting",
+                    header: "Weighting",
+                    hideOnMobile: true,
+                    cell: (r) => (
+                      <span className="whitespace-nowrap text-sm text-muted-foreground">
+                        {formatPercent(r.cycle.goal_weight_percent, 0)} goals ·{" "}
+                        {formatPercent(r.cycle.competency_weight_percent, 0)}{" "}
+                        competencies
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "participants",
+                    header: "Participants",
+                    align: "right",
+                    cell: (r) => (
+                      <span className="tabular-nums">{r.participants}</span>
+                    ),
+                  },
+                  {
+                    key: "reviews",
+                    header: "Reviews",
+                    align: "right",
+                    cell: (r) => (
+                      <span className="tabular-nums">
+                        {r.finalised}/{r.reviewCount}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "due_dates",
+                    header: "Due dates",
+                    hideOnMobile: true,
+                    cell: (r) => (
+                      <div className="grid gap-0.5">
+                        <DueDate
+                          label="Self-assessment"
+                          value={r.cycle.self_assessment_due}
+                        />
+                        <DueDate
+                          label="Manager review"
+                          value={r.cycle.manager_review_due}
+                        />
+                        <DueDate
+                          label="Calibration"
+                          value={r.cycle.calibration_due}
+                        />
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "open",
+                    header: "Open",
+                    align: "right",
+                    hideLabelInCard: true,
+                    cell: (r) => (
+                      <Button asChild variant="outline" size="xs">
+                        <Link href={`/performance/cycles/${r.cycle.id}`}>
+                          Open
+                        </Link>
+                      </Button>
+                    ),
+                  },
+                ]}
+                rows={cycleTableRows}
+                rowKey={(r) => r.cycle.id}
+                params={{
+                  page: 1,
+                  pageSize: Math.max(cycleTableRows.length, 1),
+                  query: "",
+                  sort: null,
+                  direction: "asc",
+                }}
+                searchParams={undefined}
+                pathname="/performance"
+                total={cycleTableRows.length}
+                caption="Performance cycles"
+                emptyTitle="No cycles"
+                emptyDescription="No performance cycle has been set up for this company yet."
+              />
             </CardContent>
           </Card>
 

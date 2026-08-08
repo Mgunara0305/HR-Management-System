@@ -11,14 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   acknowledgementMethodLabel,
@@ -103,6 +96,17 @@ export default async function MyPoliciesPage() {
   );
 
   const overdueCount = outstandingRows.filter((row) => row.is_overdue).length;
+
+  // The version and its policy resolved once per acknowledgement, rather than
+  // two chained map lookups inside the first cell of every row.
+  const acknowledgementTableRows = acknowledgementRows.map((row) => {
+    const version = acknowledgedVersionById.get(row.version_id);
+    return {
+      row,
+      version,
+      policy: version ? policyById.get(version.policy_id) : undefined,
+    };
+  });
 
   return (
     <div className="grid gap-6">
@@ -203,65 +207,92 @@ export default async function MyPoliciesPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {acknowledgementRows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              You have not acknowledged a policy yet.
-            </p>
-          ) : (
-            <div className="overflow-x-auto rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Policy</TableHead>
-                    <TableHead className="w-20">Version</TableHead>
-                    <TableHead>In force from</TableHead>
-                    <TableHead>Acknowledged</TableHead>
-                    <TableHead>How</TableHead>
-                    <TableHead>Note</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {acknowledgementRows.map((row) => {
-                    const version = acknowledgedVersionById.get(row.version_id);
-                    const policy = version
-                      ? policyById.get(version.policy_id)
-                      : undefined;
-                    return (
-                      <TableRow key={row.id}>
-                        <TableCell className="font-medium">
-                          {policy ? (
-                            <>
-                              <span className="font-mono text-xs text-muted-foreground">
-                                {policy.code}
-                              </span>{" "}
-                              {policy.title}
-                            </>
-                          ) : (
-                            "A policy"
-                          )}
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {version?.version_number ?? "—"}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          {formatDate(version?.effective_from)}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap">
-                          {formatDateTime(row.acknowledged_at)}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {acknowledgementMethodLabel(row.method)}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {row.note ?? "—"}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
+          <DataTable
+            columns={[
+              {
+                key: "policy",
+                header: "Policy",
+                hideLabelInCard: true,
+                cell: (r) => (
+                  <span className="font-medium">
+                    {r.policy ? (
+                      <>
+                        <span className="font-mono text-xs text-muted-foreground">
+                          {r.policy.code}
+                        </span>{" "}
+                        {r.policy.title}
+                      </>
+                    ) : (
+                      "A policy"
+                    )}
+                  </span>
+                ),
+              },
+              {
+                key: "version",
+                header: "Version",
+                cell: (r) => (
+                  <span className="tabular-nums">
+                    {r.version?.version_number ?? "—"}
+                  </span>
+                ),
+              },
+              {
+                key: "in_force",
+                header: "In force from",
+                cell: (r) => (
+                  <span className="whitespace-nowrap">
+                    {formatDate(r.version?.effective_from)}
+                  </span>
+                ),
+              },
+              {
+                key: "acknowledged",
+                header: "Acknowledged",
+                cell: (r) => (
+                  <span className="whitespace-nowrap">
+                    {formatDateTime(r.row.acknowledged_at)}
+                  </span>
+                ),
+              },
+              {
+                key: "how",
+                header: "How",
+                hideOnMobile: true,
+                cell: (r) => (
+                  <span className="text-muted-foreground">
+                    {acknowledgementMethodLabel(r.row.method)}
+                  </span>
+                ),
+              },
+              {
+                key: "note",
+                header: "Note",
+                hideOnMobile: true,
+                cell: (r) => (
+                  <span className="text-muted-foreground">
+                    {r.row.note ?? "—"}
+                  </span>
+                ),
+              },
+            ]}
+            rows={acknowledgementTableRows}
+            rowKey={(r) => r.row.id}
+            params={{
+              page: 1,
+              pageSize: Math.max(acknowledgementTableRows.length, 1),
+              query: "",
+              sort: null,
+              direction: "asc",
+            }}
+            searchParams={undefined}
+            pathname="/my/policies"
+            paramPrefix="ack"
+            total={acknowledgementTableRows.length}
+            caption="Policies you have acknowledged"
+            emptyTitle="Nothing acknowledged yet"
+            emptyDescription="You have not acknowledged a policy yet."
+          />
         </CardContent>
       </Card>
     </div>

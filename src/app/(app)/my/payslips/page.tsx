@@ -18,14 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import { PayslipDialog, type PayslipView } from "./payslip-dialog";
 import {
@@ -327,54 +320,76 @@ export default async function MyPayslipsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {views.length === 0 ? (
-            <EmptyState
-              title="Nothing to show yet"
-              description="No payslips have been published yet."
-            />
-          ) : (
-            <div className="overflow-x-auto rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Period</TableHead>
-                    <TableHead>Payslip number</TableHead>
-                    <TableHead>Published</TableHead>
-                    <TableHead className="text-right">Net pay</TableHead>
-                    <TableHead className="w-px" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {views.map((view) => (
-                    <TableRow key={view.id}>
-                      <TableCell className="whitespace-nowrap">
-                        <span className="font-medium">
-                          {view.periodName ?? view.periodCode}
-                        </span>
-                        {view.periodName ? (
-                          <span className="ml-2 text-xs text-muted-foreground">
-                            {view.periodCode}
-                          </span>
-                        ) : null}
-                      </TableCell>
-                      <TableCell className="font-mono text-xs">
-                        {view.payslipNumber}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">
-                        {formatDateTime(view.publishedAt)}
-                      </TableCell>
-                      <TableCell className="text-right font-medium whitespace-nowrap tabular-nums">
-                        {formatMoney(view.netPay, view.currency)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <PayslipDialog payslip={view} />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
+          <DataTable
+            columns={[
+              {
+                key: "period",
+                header: "Period",
+                hideLabelInCard: true,
+                cell: (view) => (
+                  <span className="whitespace-nowrap">
+                    <span className="font-medium">
+                      {view.periodName ?? view.periodCode}
+                    </span>
+                    {view.periodName ? (
+                      <span className="ml-2 text-xs text-muted-foreground">
+                        {view.periodCode}
+                      </span>
+                    ) : null}
+                  </span>
+                ),
+              },
+              {
+                key: "number",
+                header: "Payslip number",
+                cell: (view) => (
+                  <span className="font-mono text-xs">{view.payslipNumber}</span>
+                ),
+              },
+              {
+                key: "published",
+                header: "Published",
+                hideOnMobile: true,
+                cell: (view) => (
+                  <span className="whitespace-nowrap text-muted-foreground">
+                    {formatDateTime(view.publishedAt)}
+                  </span>
+                ),
+              },
+              {
+                key: "net_pay",
+                header: "Net pay",
+                align: "right",
+                cell: (view) => (
+                  <span className="font-medium whitespace-nowrap tabular-nums">
+                    {formatMoney(view.netPay, view.currency)}
+                  </span>
+                ),
+              },
+              {
+                key: "open",
+                header: "",
+                align: "right",
+                hideLabelInCard: true,
+                cell: (view) => <PayslipDialog payslip={view} />,
+              },
+            ]}
+            rows={views}
+            rowKey={(view) => view.id}
+            params={{
+              page: 1,
+              pageSize: Math.max(views.length, 1),
+              query: "",
+              sort: null,
+              direction: "asc",
+            }}
+            searchParams={undefined}
+            pathname="/my/payslips"
+            total={views.length}
+            caption="Your published payslips"
+            emptyTitle="Nothing to show yet"
+            emptyDescription="No payslips have been published yet."
+          />
         </CardContent>
       </Card>
 

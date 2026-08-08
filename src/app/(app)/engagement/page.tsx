@@ -18,14 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import {
   DECLARED_ATTRIBUTE_LABELS,
@@ -145,6 +138,18 @@ export default async function EngagementPage() {
     ),
   );
 
+  // The badge style, the response count and the declared-attribute filter
+  // resolved once per survey. The split list in particular walked the whole
+  // attribute catalogue inside the cell.
+  const surveyTableRows = surveyRows.map((survey) => ({
+    survey,
+    status: surveyStatusStyle(survey.status),
+    responses: responseCounts.get(survey.id) ?? 0,
+    splits: DECLARED_ATTRIBUTE_LABELS.filter(
+      (attribute) => survey[attribute.key],
+    ),
+  }));
+
   const employeeIds = [
     ...new Set(
       [
@@ -217,94 +222,125 @@ export default async function EngagementPage() {
           title="Surveys"
           description="What each survey collects, how many responses it has, and the smallest group it will report on."
         >
-          {surveyRows.length === 0 ? (
-            <EmptyState
-              title="No survey yet"
-              description="Nothing has been asked of anybody at this company."
-            />
-          ) : (
-            <div className="overflow-x-auto rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Code</TableHead>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Responses</TableHead>
-                    <TableHead>Anonymity</TableHead>
-                    <TableHead>Reports split by</TableHead>
-                    <TableHead>Open</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="w-24 text-right">Results</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {surveyRows.map((survey) => {
-                    const status = surveyStatusStyle(survey.status);
-                    const splits = DECLARED_ATTRIBUTE_LABELS.filter(
-                      (attribute) => survey[attribute.key],
-                    );
-                    return (
-                      <TableRow key={survey.id}>
-                        <TableCell className="font-mono text-xs">
-                          <Link
-                            href={`/engagement/surveys/${survey.id}`}
-                            className="underline-offset-4 hover:underline"
-                          >
-                            {survey.code}
-                          </Link>
-                        </TableCell>
-                        <TableCell className="max-w-sm">
-                          <span className="font-medium">{survey.title}</span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {titleise(survey.survey_type)}
-                          </span>
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {responseCounts.get(survey.id) ?? 0}
-                        </TableCell>
-                        <TableCell>
-                          {survey.is_anonymous ? (
-                            <Badge variant="secondary">
-                              <EyeOff className="size-3" aria-hidden />
-                              Anonymous
-                            </Badge>
-                          ) : (
-                            <Badge variant="outline">Named</Badge>
-                          )}
-                          <span className="mt-1 block text-xs text-muted-foreground">
-                            withheld below {survey.minimum_responses_to_report}
-                          </span>
-                        </TableCell>
-                        <TableCell className="max-w-[12rem]">
-                          {splits.length === 0 ? (
-                            <span className="text-xs text-muted-foreground">
-                              Nothing — one figure for everybody
-                            </span>
-                          ) : (
-                            <span className="text-xs">
-                              {splits.map((split) => split.label).join(", ")}
-                            </span>
-                          )}
-                        </TableCell>
-                        <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
-                          {survey.opens_on ? formatDate(survey.opens_on) : "—"}
-                          {survey.closes_on ? ` to ${formatDate(survey.closes_on)}` : ""}
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge {...status} />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button asChild variant="outline" size="xs">
-                            <Link href={`/engagement/surveys/${survey.id}`}>Open</Link>
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
+          <DataTable
+            columns={[
+              {
+                key: "code",
+                header: "Code",
+                cell: (r) => (
+                  <Link
+                    href={`/engagement/surveys/${r.survey.id}`}
+                    className="font-mono text-xs underline-offset-4 hover:underline"
+                  >
+                    {r.survey.code}
+                  </Link>
+                ),
+              },
+              {
+                key: "title",
+                header: "Title",
+                hideLabelInCard: true,
+                cell: (r) => (
+                  <div className="max-w-sm">
+                    <span className="font-medium">{r.survey.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {titleise(r.survey.survey_type)}
+                    </span>
+                  </div>
+                ),
+              },
+              {
+                key: "responses",
+                header: "Responses",
+                cell: (r) => <span className="tabular-nums">{r.responses}</span>,
+              },
+              {
+                // Anonymity is how the survey was set up, not a status, so it
+                // stays a plain badge — and the withholding threshold sits
+                // under it, because the two are the same promise.
+                key: "anonymity",
+                header: "Anonymity",
+                cell: (r) => (
+                  <>
+                    {r.survey.is_anonymous ? (
+                      <Badge variant="secondary">
+                        <EyeOff className="size-3" aria-hidden />
+                        Anonymous
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline">Named</Badge>
+                    )}
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      withheld below {r.survey.minimum_responses_to_report}
+                    </span>
+                  </>
+                ),
+              },
+              {
+                key: "splits",
+                header: "Reports split by",
+                hideOnMobile: true,
+                cell: (r) => (
+                  <div className="max-w-[12rem]">
+                    {r.splits.length === 0 ? (
+                      <span className="text-xs text-muted-foreground">
+                        Nothing — one figure for everybody
+                      </span>
+                    ) : (
+                      <span className="text-xs">
+                        {r.splits.map((split) => split.label).join(", ")}
+                      </span>
+                    )}
+                  </div>
+                ),
+              },
+              {
+                key: "open",
+                header: "Open",
+                hideOnMobile: true,
+                cell: (r) => (
+                  <span className="whitespace-nowrap text-xs text-muted-foreground">
+                    {r.survey.opens_on ? formatDate(r.survey.opens_on) : "—"}
+                    {r.survey.closes_on
+                      ? ` to ${formatDate(r.survey.closes_on)}`
+                      : ""}
+                  </span>
+                ),
+              },
+              {
+                key: "status",
+                header: "Status",
+                cell: (r) => <StatusBadge {...r.status} />,
+              },
+              {
+                key: "results",
+                header: "Results",
+                align: "right",
+                hideLabelInCard: true,
+                cell: (r) => (
+                  <Button asChild variant="outline" size="xs">
+                    <Link href={`/engagement/surveys/${r.survey.id}`}>Open</Link>
+                  </Button>
+                ),
+              },
+            ]}
+            rows={surveyTableRows}
+            rowKey={(r) => r.survey.id}
+            params={{
+              page: 1,
+              pageSize: Math.max(surveyTableRows.length, 1),
+              query: "",
+              sort: null,
+              direction: "asc",
+            }}
+            searchParams={undefined}
+            pathname="/engagement"
+            paramPrefix="sv"
+            total={surveyTableRows.length}
+            caption="Engagement surveys"
+            emptyTitle="No survey yet"
+            emptyDescription="Nothing has been asked of anybody at this company."
+          />
         </SectionCard>
 
         {/* (b) Suggestions awaiting review */}

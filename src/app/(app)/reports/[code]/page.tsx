@@ -15,14 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import { ExportButton } from "./export-button";
 
@@ -97,6 +90,7 @@ export default async function ReportPage({
   }
 
   const filters = FILTERS[code] ?? [];
+  const keyedRows = rows.map((row, index) => ({ index, row }));
 
   return (
     <div>
@@ -179,37 +173,45 @@ export default async function ReportPage({
           title="The report could not run"
           description={failure}
         />
-      ) : rows.length === 0 ? (
-        <EmptyState
-          title="Nothing to show"
-          description="This report returned no rows for you. That may mean there is nothing to report, or that the records it covers are outside what you can see."
-        />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  {columns.map((c) => (
-                    <TableHead key={c} className="whitespace-nowrap capitalize">
-                      {c.replaceAll("_", " ")}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row, i) => (
-                  <TableRow key={i}>
-                    {columns.map((c) => (
-                      <TableCell key={c} className="whitespace-nowrap">
-                        {formatCell(row[c])}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+          {/* A report's shape is not known until it runs, so the columns are
+              built from the result rather than written out. Everything is a
+              plain value — no status vocabulary to tone, and no row links. */}
+          <DataTable
+            columns={columns.map((c) => ({
+              key: c,
+              header: (
+                <span className="whitespace-nowrap capitalize">
+                  {c.replaceAll("_", " ")}
+                </span>
+              ),
+              cell: (r: { index: number; row: Record<string, unknown> }) => (
+                <span className="whitespace-nowrap">{formatCell(r.row[c])}</span>
+              ),
+            }))}
+            rows={keyedRows}
+            // Report rows carry no id of their own, so position is the only
+            // stable key. It is stamped on once rather than found per row —
+            // `rows.indexOf(row)` inside the key would be quadratic, and this
+            // list runs to REPORT_ROW_CAP.
+            rowKey={(r) => String(r.index)}
+            // The cap is applied by the query, and `rowCount` is the true
+            // total, so the range label below tells the truth about both.
+            params={{
+              page: 1,
+              pageSize: Math.max(keyedRows.length, 1),
+              query: "",
+              sort: null,
+              direction: "asc",
+            }}
+            searchParams={undefined}
+            pathname={`/reports/${code}`}
+            total={keyedRows.length}
+            caption={`${report.name} results`}
+            emptyTitle="Nothing to show"
+            emptyDescription="This report returned no rows for you. That may mean there is nothing to report, or that the records it covers are outside what you can see."
+          />
           <p className="mt-3 text-sm text-muted-foreground">
             {truncated
               ? `Showing the first ${REPORT_ROW_CAP} of ${rowCount} rows. Export to get all of them.`
