@@ -159,20 +159,96 @@ hydration fails with #418.
 
 ---
 
-## 9. Not covered
+## 9. Automated sweep, keyboard, motion, zoom, forced colours
 
-Stated so the gaps are not mistaken for passes.
+`scripts/verify-accessibility.mjs` — 30 assertions, all passing at commit
+`6cf1185`.
 
-- **No automated axe/WAVE sweep** was run against the refreshed pages. The
-  earlier accessibility work predates the reskin.
-- **No screen-reader testing.** The semantics above are correct by
-  construction and by markup inspection, not by listening to NVDA or VoiceOver.
-- **Keyboard navigation was not systematically re-walked** after the shell
-  changed to a navy sidebar and drawer. Focus-visible rings are defined against
-  the sidebar token, but tab order through the new drawer has not been traced
-  end to end.
-- **Reduced-motion and forced-colors modes** are untested.
-- **Zoom to 200%** is untested.
+### axe-core 4.12.1
 
-These are the obvious next items for an accessibility pass, and none of them is
-blocked by anything.
+Rules `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` across six pages chosen for
+shape rather than coverage — shell, a table, a card list, a form, charts, a
+page with dialogs — in **both themes**.
+
+| | Violations |
+|---|---|
+| light × 6 pages | 0 |
+| dark × 6 pages | 0 |
+
+### Keyboard — the mobile drawer
+
+The shell changed to a navy sidebar and drawer during the refresh, and the
+drawer had never been walked. Eight assertions, all passing:
+
+- a menu trigger exists at 375px and takes focus
+- Enter opens the drawer
+- focus moves *into* the drawer
+- the drawer has an accessible name
+- focus stays trapped across 40 Tab presses
+- Escape closes it
+- focus returns to the trigger
+
+The first tab stop on a list page shows a visible focus outline.
+
+### Reduced motion
+
+**A real gap, now fixed.** The interface carried around forty transitions and
+several animations — dialog and drawer enter/exit, a spinner, a skeleton pulse
+— and nothing asked whether the reader wanted movement. There was no
+`prefers-reduced-motion` rule anywhere in the stylesheet.
+
+`globals.css` now neutralises animation and transition duration under the
+preference. Near-zero rather than `none`: a `0s` duration makes some engines
+skip `transitionend` entirely, and components that wait for it to unmount would
+never finish closing.
+
+Verified: with the preference set, no element on the dashboard reports a
+non-trivial animation or transition duration.
+
+### Zoom to 200%
+
+`/dashboard` and `/employees` at a 640px viewport — the content width a 1280px
+window gives at 200% zoom — produce no horizontal document overflow.
+
+### Forced colours
+
+A status badge under `forced-colors: active` renders black on white from the
+system palette, its inline token colours correctly overridden, **and keeps its
+icon**. That is the claim `StatusBadge` and `Callout` both make in their doc
+comments, now measured rather than asserted.
+
+---
+
+## 10. Still not covered
+
+- **No screen-reader testing.** The audit reads the same accessibility tree a
+  screen reader consumes, which catches missing names and wrong roles — and
+  found none. It cannot tell you whether the result is *comprehensible* to
+  somebody listening to it. That needs a person with NVDA or VoiceOver.
+- **axe covers six pages, not all 70+.** They were picked to span the distinct
+  layouts; a page with an unusual shape could still differ.
+- **No testing with real assistive technology beyond the browser** — voice
+  control, switch access, magnification software.
+
+---
+
+## 11. A caution about the harness
+
+Three findings in the first run of this audit were artefacts of the test code,
+not the application. They are recorded because each looked entirely credible:
+
+**A 2.58:1 contrast failure on the dark dashboard.** Toggling the `dark` class
+from `page.evaluate` does not settle before the next `evaluate` reads computed
+styles, so the measurement was a theme behind — light-mode card, dark-mode text.
+The audit now switches theme through `localStorage` and a reload, the way
+`next-themes` does, and asserts the class actually applied before measuring.
+
+**"4 elements still moving" under reduced motion, and a missing status badge
+under forced colours.** Both were measuring the *login page*: the dev auth link
+is single-use, and the audit had opened three browser contexts with the same
+one. The second and third were never signed in. Fixed by using
+`page.emulateMedia` on the already-authenticated page.
+
+The reduced-motion gap was real regardless — but it was found by reading the
+stylesheet, not by that check, which at the time could not have told the
+difference.

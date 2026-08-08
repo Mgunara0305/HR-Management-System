@@ -102,13 +102,14 @@ changed status as a result of this work — it altered presentation only.
 | §7 Chart colour system | `src/lib/charts/palette.ts`; seven hues | `tests/unit/chart-palette.test.ts`; CVD ΔE under three simulations | Completed |
 | §11 Dashboard | `src/app/(app)/dashboard/page.tsx`; profile rail, quick actions, month calendar | `tests/unit/month-calendar.test.ts`; hydration suite | Completed |
 | §15 Performance | `auth.getClaims()` in `src/proxy.ts` and `src/lib/permissions` | `docs/FRONTEND_PERFORMANCE_REPORT.md`; dashboard 1899ms → 671ms | Completed |
-| §18 Accessibility | icons on every badge and callout; live regions; table semantics | `docs/ACCESSIBILITY_REPORT.md`; 148 hydration checks, 8 roles | Partial — see below |
+| §18 Accessibility | icons on every badge and callout; live regions; table semantics; `prefers-reduced-motion` in `globals.css` | `scripts/verify-accessibility.mjs` — 30 assertions: axe-core clean on 6 pages × 2 themes, drawer keyboard walk-through, reduced motion, 200% zoom, forced colours. Plus 148 hydration checks across 8 roles | Completed |
 | §20 Documentation | ten documents | This table | Completed |
 
-**§18 is partial, deliberately.** Contrast, colour-independence, live regions
-and table semantics are verified. Automated axe, screen-reader testing, a
-keyboard walk-through of the new drawer, and reduced-motion / forced-colors /
-200%-zoom checks are not done, and are tracked as R-038.
+**§18 is complete except for one thing that cannot be automated.** Testing with
+a real screen reader, and with a person who uses one, is tracked as R-039. The
+audit reads the same accessibility tree a screen reader consumes and finds no
+missing names or wrong roles, but it cannot judge whether the result is
+comprehensible aloud.
 
 **Not delivered by this work:** §8 backup restore drill and §9 monitoring,
 both blocked on infrastructure access and unchanged by the refresh.

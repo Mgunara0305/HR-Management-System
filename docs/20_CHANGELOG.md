@@ -576,13 +576,23 @@ behaviour change. The 17 payroll commissioning blockers remain enforced.
 - The hierarchy-of-control colours on safety inspections are monotonic; a weak
   control previously looked *less* concerning than a moderate one.
 
+### Accessibility
+- `prefers-reduced-motion` is now honoured. The interface carried around forty
+  transitions and several animations — dialog and drawer enter/exit, a spinner,
+  a skeleton pulse — and no rule anywhere asked whether the reader wanted
+  movement. Neutralised to a near-zero duration rather than `none`, so
+  `transitionend` still fires and components waiting on it still unmount.
+- `scripts/verify-accessibility.mjs` — 30 assertions: axe-core across six page
+  shapes in both themes (0 violations), the mobile drawer keyboard walk-through,
+  reduced motion, 200% zoom and forced colours.
+
 ### Removed
 - `components/ui/states.tsx` — `RestrictedState` and `ErrorState`, added during
   this refresh and never called. `EmptyState` covered every case that arose.
 
 ### Known limitations
 - `FilterBar` and `ChartCard` have one consumer each.
-- No automated axe sweep, screen-reader testing, keyboard walk-through of the
-  new drawer, or reduced-motion / forced-colors / 200%-zoom checks.
+- No testing with a real screen reader, or with a person who uses one (R-039).
+  The automated audit checks the accessibility tree, not comprehensibility.
 - **The Vercel project has no Git connection.** Pushes do not deploy; releases
   are a manual `npx vercel --prod` until the GitHub App is authorised.

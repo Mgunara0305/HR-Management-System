@@ -276,3 +276,29 @@
     background: transparent;
   }
 }
+/**
+ * Honour a stated preference for less motion.
+ *
+ * The interface carries around forty transitions and a handful of animations —
+ * dialog and drawer enter/exit, a spinner, a skeleton pulse — and none of them
+ * asked whether the reader wanted movement. For somebody with a vestibular
+ * disorder that is not a cosmetic detail.
+ *
+ * Near-zero rather than `none`: a duration of `0s` makes some engines skip the
+ * `transitionend`/`animationend` event entirely, and components that wait for
+ * one to unmount would then never finish closing. 0.01ms completes on the next
+ * frame and still fires.
+ *
+ * `!important` because these override utility classes generated per element,
+ * which a plain rule cannot outrank.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

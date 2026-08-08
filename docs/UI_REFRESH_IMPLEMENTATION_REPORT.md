@@ -180,9 +180,10 @@ Until then: **deploy manually after pushing.**
 
 **Documentation and testing**
 
-- No automated axe sweep, no screen-reader testing, no keyboard walk-through of
-  the new drawer, no reduced-motion / forced-colors / 200%-zoom checks. Listed
-  in the accessibility report.
+- Screen-reader testing with a person who uses one (R-039). Everything else
+  R-038 listed is now covered by `scripts/verify-accessibility.mjs` — 30
+  assertions, all passing. It found one real gap, `prefers-reduced-motion`,
+  which the stylesheet had never handled.
 
 **Code**
 
