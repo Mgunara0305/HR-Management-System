@@ -69,7 +69,14 @@ export default async function EmployeesPage({
   });
   const page = table.page;
 
-  const [{ rows, total, pageSize }, { data: departments }] = await Promise.all([
+  // `effectivePage` comes back clamped when the requested page is past the end
+  // of the result — a hand-typed `?page=9999` lands on the last real page. The
+  // table must be laid out around what was fetched, not around what was asked
+  // for, or Previous walks back from 9999.
+  const [
+    { rows, total, pageSize, page: effectivePage },
+    { data: departments },
+  ] = await Promise.all([
     fetchEmployeeDirectory({
       companyId: activeCompany.id,
       search: params.q,
@@ -88,17 +95,6 @@ export default async function EmployeesPage({
       .eq("is_archived", false)
       .order("name"),
   ]);
-
-  // KNOWN LIMITATION: a hand-typed `?page=9999` shows the empty state rather
-  // than the last real page. `pageInfo` clamps what is *displayed*, which is
-  // not the same as clamping the offset the query asks for.
-  //
-  // Two attempts at a server-side redirect here did not fire, and the reason
-  // is not yet understood — `fetchEmployeeDirectory` also reports `total: 0`
-  // for an out-of-range range, so the obvious guard has nothing to test
-  // against. Left unfixed and visible rather than shipped as code that looks
-  // like a fix and is not. The behaviour is unchanged from before this
-  // migration; it is reachable only by editing the URL.
 
   type Row = (typeof rows)[number];
 
@@ -235,7 +231,7 @@ export default async function EmployeesPage({
         columns={columns}
         rows={rows}
         rowKey={(e) => e.id}
-        params={{ ...table, pageSize }}
+        params={{ ...table, page: effectivePage, pageSize }}
         searchParams={params}
         pathname="/employees"
         total={total}

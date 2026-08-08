@@ -84,6 +84,15 @@ leave the count above disagreeing with the list below.
 **`todayIso()` was being called inside a row body** on improvement plans, so it
 ran once per plan and could in principle straddle midnight partway down a list.
 
+**The employee directory swallowed query errors.** `?page=9999` was recorded as
+an unexplained known limitation. It is not mysterious: PostgREST answers a range
+it cannot satisfy with `416 PGRST103` and both `data` and `count` come back
+null, so `count ?? rows.length` read as a total of zero. The destructure ignored
+`error`, so *any* failure on that query — not only an out-of-range one — reported
+to the reader as "0 employees", which on the employee directory is a bad thing
+to be wrong about. The page now clamps to the last real page and rethrows
+anything that is not a range error. Checked by `scripts/verify-pagination.mjs`.
+
 **Performance:** `auth.getUser()` on the hot path cost a round trip to the auth
 server per request. Replaced with `auth.getClaims()`, which verifies locally.
 Server time roughly halved on every route — dashboard 1899ms → 671ms. Detail in
@@ -179,8 +188,6 @@ Until then: **deploy manually after pushing.**
 
 - `FilterBar` and `ChartCard` have one consumer each — either adopt more widely
   or fold back into the caller.
-- `?page=9999` on `/employees` does not clamp. Documented in source as a known
-  limitation; unexplained.
 
 **Infrastructure, unchanged by this work**
 

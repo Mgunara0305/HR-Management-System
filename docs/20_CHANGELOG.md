@@ -547,6 +547,12 @@ behaviour change. The 17 payroll commissioning blockers remain enforced.
   disagreeing with the list below.
 - **`todayIso()` was called inside a row body** on improvement plans, so it ran
   once per plan and could straddle midnight partway down a list.
+- **The employee directory reported "0 employees" for a page past the end**, and
+  would have done the same for any other query failure. PostgREST answers an
+  unsatisfiable range with `416 PGRST103` and nulls both `data` and `count`; the
+  destructure ignored `error`. Now clamps to the last real page, and rethrows
+  anything that is not a range error rather than reporting it as an empty
+  workforce. `scripts/verify-pagination.mjs`.
 - Quadratic row bodies on discipline, recruitment, performance and engagement —
   full array scans per row, now grouped once.
 - An anchor nested inside an anchor on `/employees`, which broke hydration.
@@ -578,6 +584,5 @@ behaviour change. The 17 payroll commissioning blockers remain enforced.
 - `FilterBar` and `ChartCard` have one consumer each.
 - No automated axe sweep, screen-reader testing, keyboard walk-through of the
   new drawer, or reduced-motion / forced-colors / 200%-zoom checks.
-- `?page=9999` on `/employees` does not clamp.
 - **The Vercel project has no Git connection.** Pushes do not deploy; releases
   are a manual `npx vercel --prod` until the GitHub App is authorised.
