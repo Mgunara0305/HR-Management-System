@@ -14,14 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import { RequestLeaveDialog, type LeaveTypeOption } from "./request-leave-dialog";
 import { LeaveLedgerDialog, type LedgerRowView } from "./leave-ledger-dialog";
@@ -263,91 +256,111 @@ export default async function MyLeavePage() {
       )}
 
       {/* My requests */}
-      <Card>
-        <CardHeader>
-          <CardTitle>My requests</CardTitle>
-          <CardDescription>
-            Your leave requests, newest first. Returned requests should be
-            corrected and resubmitted as a new request.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {(requests ?? []).length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No leave requests yet. Use “Request leave” to submit your first
-              one.
-            </p>
-          ) : (
-            <div className="overflow-x-auto rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Dates</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Decision note</TableHead>
-                    <TableHead className="w-px" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {(requests ?? []).map((r) => (
-                    <TableRow key={r.id}>
-                      <TableCell className="font-medium">
-                        {r.leave_types?.name ?? "—"}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {formatDate(r.start_date)}
-                        {r.end_date !== r.start_date
-                          ? ` – ${formatDate(r.end_date)}`
-                          : ""}
-                        {r.start_half === "pm" ? (
-                          <Badge variant="outline" className="ml-1.5">
-                            Starts PM
-                          </Badge>
-                        ) : null}
-                        {r.end_half === "am" ? (
-                          <Badge variant="outline" className="ml-1.5">
-                            Ends AM
-                          </Badge>
-                        ) : null}
-                      </TableCell>
-                      <TableCell className="tabular-nums">
-                        {r.unit === "hours" && r.hours !== null
-                          ? `${formatDays(Number(r.hours))} h`
-                          : `${formatDays(Number(r.total_chargeable))} d`}
-                      </TableCell>
-                      <TableCell>
-                        {/* Domain wording is kept — "Returned for correction"
-                            says more than "Returned" — while the tone, icon
-                            and colour now come from the shared mapping. */}
-                        <StatusBadge
-                          status={r.status}
-                          label={LEAVE_STATUS_LABELS[r.status] ?? humanise(r.status)}
-                        />
-                        {r.status === "returned" ? (
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            Cancel this one, then submit a corrected request.
-                          </p>
-                        ) : null}
-                      </TableCell>
-                      <TableCell className="max-w-56 truncate text-muted-foreground">
-                        {r.decision_note ?? "—"}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        <LeaveRequestRowActions
-                          requestId={r.id}
-                          status={r.status}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <h2 className="mb-1 text-lg font-semibold tracking-tight">My requests</h2>
+      <p className="mb-4 text-sm text-muted-foreground">
+        Your leave requests, newest first. Returned requests should be
+        corrected and resubmitted as a new request.
+      </p>
+
+      <DataTable
+        columns={[
+          {
+            key: "type",
+            header: "Type",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <span className="font-medium">{r.leave_types?.name ?? "—"}</span>
+            ),
+          },
+          {
+            key: "dates",
+            header: "Dates",
+            cell: (r) => (
+              <span className="whitespace-nowrap">
+                {formatDate(r.start_date)}
+                {r.end_date !== r.start_date
+                  ? ` – ${formatDate(r.end_date)}`
+                  : ""}
+                {r.start_half === "pm" ? (
+                  <Badge variant="outline" className="ml-1.5">
+                    Starts PM
+                  </Badge>
+                ) : null}
+                {r.end_half === "am" ? (
+                  <Badge variant="outline" className="ml-1.5">
+                    Ends AM
+                  </Badge>
+                ) : null}
+              </span>
+            ),
+          },
+          {
+            key: "amount",
+            header: "Amount",
+            cell: (r) => (
+              <span className="tabular-nums">
+                {r.unit === "hours" && r.hours !== null
+                  ? `${formatDays(Number(r.hours))} h`
+                  : `${formatDays(Number(r.total_chargeable))} d`}
+              </span>
+            ),
+          },
+          {
+            key: "status",
+            header: "Status",
+            // Domain wording is kept — "Returned for correction" says more
+            // than "Returned" — while the tone, icon and colour come from the
+            // shared mapping.
+            cell: (r) => (
+              <>
+                <StatusBadge
+                  status={r.status}
+                  label={LEAVE_STATUS_LABELS[r.status] ?? humanise(r.status)}
+                />
+                {r.status === "returned" ? (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Cancel this one, then submit a corrected request.
+                  </p>
+                ) : null}
+              </>
+            ),
+          },
+          {
+            key: "decision_note",
+            header: "Decision note",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="block max-w-56 truncate text-muted-foreground">
+                {r.decision_note ?? "—"}
+              </span>
+            ),
+          },
+          {
+            key: "actions",
+            header: "Actions",
+            align: "right",
+            hideLabelInCard: true,
+            cell: (r) => (
+              <LeaveRequestRowActions requestId={r.id} status={r.status} />
+            ),
+          },
+        ]}
+        rows={requests ?? []}
+        rowKey={(r) => r.id}
+        params={{
+          page: 1,
+          pageSize: Math.max((requests ?? []).length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/leave"
+        total={(requests ?? []).length}
+        caption="Your leave requests"
+        emptyTitle="No leave requests yet"
+        emptyDescription="Use “Request leave” to submit your first one."
+      />
     </div>
   );
 }

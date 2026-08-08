@@ -5,7 +5,7 @@ import { getAccessContext } from "@/lib/permissions";
 import { PERMISSIONS } from "@/lib/permissions/keys";
 import { getServerSupabase } from "@/lib/database/server";
 import { employeeDisplayName } from "@/domains/employees/queries";
-import { formatDate, humanise } from "@/domains/employees/format";
+import { formatDate } from "@/domains/employees/format";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -14,14 +14,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/shell/page-header";
 import { ExportTeamButton } from "./export-team-button";
 import {
@@ -31,15 +25,6 @@ import {
 } from "./team-change-request";
 
 export const metadata: Metadata = { title: "My team" };
-
-const STATUS_BADGES: Record<string, "default" | "secondary" | "destructive"> = {
-  active: "default",
-  probation: "secondary",
-  on_leave: "secondary",
-  suspended: "destructive",
-  notice: "secondary",
-  terminated: "secondary",
-};
 
 function isoDaysFromNow(days: number): string {
   const date = new Date();
@@ -416,97 +401,86 @@ export default async function MyTeamPage() {
         </Card>
       </div>
 
-      {/* Direct reports — desktop table */}
-      <div className="hidden overflow-x-auto rounded-lg border md:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Number</TableHead>
-              <TableHead>Job title</TableHead>
-              <TableHead>Department</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Contract end</TableHead>
-              <TableHead>Contact</TableHead>
-              <TableHead className="w-28 text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {teamRows.map((r) => (
-              <TableRow key={r.employee.id}>
-                <TableCell className="font-medium">
-                  <Link
-                    href={`/employees/${r.employee.id}`}
-                    className="hover:underline"
-                  >
-                    {r.name}
-                  </Link>
-                </TableCell>
-                <TableCell className="font-mono text-xs">
-                  {r.employee.employee_number ?? "—"}
-                </TableCell>
-                <TableCell>{r.jobTitle ?? "—"}</TableCell>
-                <TableCell>{r.departmentName ?? "—"}</TableCell>
-                <TableCell>
-                  <Badge
-                    variant={
-                      STATUS_BADGES[r.employee.employment_status] ?? "secondary"
-                    }
-                  >
-                    {humanise(r.employee.employment_status)}
-                  </Badge>
-                </TableCell>
-                <TableCell className="whitespace-nowrap">
-                  {contractEndCell(r)}
-                </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {r.employee.work_email ?? r.employee.phone ?? "—"}
-                </TableCell>
-                <TableCell className="text-right">
-                  <TeamRequestChangeDialog
-                    member={toMember(r)}
-                    targets={targets}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      {/* Direct reports — mobile cards */}
-      <div className="grid gap-2 md:hidden">
-        {teamRows.map((r) => (
-          <div key={r.employee.id} className="rounded-lg border p-4">
-            <div className="flex items-center justify-between gap-2">
+      <DataTable
+        columns={[
+          {
+            key: "name",
+            header: "Name",
+            hideLabelInCard: true,
+            cell: (r) => (
               <Link
                 href={`/employees/${r.employee.id}`}
                 className="font-medium hover:underline"
               >
                 {r.name}
               </Link>
-              <Badge
-                variant={
-                  STATUS_BADGES[r.employee.employment_status] ?? "secondary"
-                }
-              >
-                {humanise(r.employee.employment_status)}
-              </Badge>
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {r.employee.employee_number ?? "—"} · {r.jobTitle ?? "—"}
-              {r.departmentName ? ` · ${r.departmentName}` : ""}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {r.employee.work_email ?? r.employee.phone ?? "No contact details"}
-            </p>
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="text-sm">Contract end: {contractEndCell(r)}</span>
+            ),
+          },
+          {
+            key: "number",
+            header: "Number",
+            cell: (r) => (
+              <span className="font-mono text-xs">
+                {r.employee.employee_number ?? "—"}
+              </span>
+            ),
+          },
+          { key: "job_title", header: "Job title", cell: (r) => r.jobTitle ?? "—" },
+          {
+            key: "department",
+            header: "Department",
+            cell: (r) => r.departmentName ?? "—",
+          },
+          {
+            // Employment status is the vocabulary the shared tone map was
+            // built from, so this needs no per-page override.
+            key: "status",
+            header: "Status",
+            cell: (r) => <StatusBadge status={r.employee.employment_status} />,
+          },
+          {
+            key: "contract_end",
+            header: "Contract end",
+            cell: (r) => (
+              <span className="whitespace-nowrap">{contractEndCell(r)}</span>
+            ),
+          },
+          {
+            key: "contact",
+            header: "Contact",
+            hideOnMobile: true,
+            cell: (r) => (
+              <span className="text-muted-foreground">
+                {r.employee.work_email ?? r.employee.phone ?? "—"}
+              </span>
+            ),
+          },
+          {
+            key: "actions",
+            header: "Actions",
+            align: "right",
+            hideLabelInCard: true,
+            cell: (r) => (
               <TeamRequestChangeDialog member={toMember(r)} targets={targets} />
-            </div>
-          </div>
-        ))}
-      </div>
+            ),
+          },
+        ]}
+        rows={teamRows}
+        rowKey={(r) => r.employee.id}
+        params={{
+          page: 1,
+          pageSize: Math.max(teamRows.length, 1),
+          query: "",
+          sort: null,
+          direction: "asc",
+        }}
+        searchParams={undefined}
+        pathname="/my/team"
+        total={teamRows.length}
+        caption="Your direct reports"
+        emptyTitle="No direct reports"
+        emptyDescription="Nobody currently reports to you."
+      />
 
       {/* Indirect reports */}
       <Card>
