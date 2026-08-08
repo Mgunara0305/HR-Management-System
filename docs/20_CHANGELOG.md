@@ -570,8 +570,11 @@ behaviour change. The 17 payroll commissioning blockers remain enforced.
 - The hierarchy-of-control colours on safety inspections are monotonic; a weak
   control previously looked *less* concerning than a moderate one.
 
+### Removed
+- `components/ui/states.tsx` — `RestrictedState` and `ErrorState`, added during
+  this refresh and never called. `EmptyState` covered every case that arose.
+
 ### Known limitations
-- **`components/ui/states.tsx` has zero consumers** and should be deleted.
 - `FilterBar` and `ChartCard` have one consumer each.
 - No automated axe sweep, screen-reader testing, keyboard walk-through of the
   new drawer, or reduced-motion / forced-colors / 200%-zoom checks.

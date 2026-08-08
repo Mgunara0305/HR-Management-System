@@ -181,13 +181,16 @@ it.
 
 ## 7. Known gaps
 
-**`components/ui/states.tsx` has zero consumers.** `RestrictedState` and
-`ErrorState` were added during this refresh and never adopted; the existing
-`EmptyState` in `page-header` covers the cases that came up. It is dead code
-and should be deleted rather than left to look like part of the system.
-
 **`FilterBar` has one consumer** (`/employees`). It works, but a primitive with
 a single caller is not yet a primitive — either the other list pages need
 filtering and should get it, or this should fold back into that page.
 
 **`ChartCard` has one consumer.** Same question, lower stakes.
+
+**Removed:** `components/ui/states.tsx` exported `RestrictedState` and
+`ErrorState`, added during this refresh and never adopted. `EmptyState` in
+`page-header` covered every case that came up. Deleted rather than left to look
+like part of the system. The distinction it was reaching for is still worth
+making in wording — "no records", "not yours to see" and "this failed" imply
+different actions — but that belongs in the copy passed to `EmptyState`, not in
+components nobody calls.

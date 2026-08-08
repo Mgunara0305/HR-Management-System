@@ -114,9 +114,10 @@ passed; the page 500'd with "Cannot access 'U' before initialization". This is
 the strongest argument for rendering each migrated page rather than trusting
 the typecheck.
 
-**Dead code was added and left.** `components/ui/states.tsx` exports
-`RestrictedState` and `ErrorState`; both have zero consumers. It should be
-deleted.
+**Dead code was added.** `components/ui/states.tsx` exported `RestrictedState`
+and `ErrorState`, neither of which was ever called — `EmptyState` in
+`page-header` already covered every case that came up. Deleted once the sweep
+that would have used it turned out not to need it.
 
 **A routing check executed 15 real cron jobs**, accruing July leave for 51
 employees and breaking 5 pgTAP assertions. Repaired with a SQL script; the
@@ -176,7 +177,6 @@ Until then: **deploy manually after pushing.**
 
 **Code**
 
-- Delete `components/ui/states.tsx` (zero consumers).
 - `FilterBar` and `ChartCard` have one consumer each — either adopt more widely
   or fold back into the caller.
 - `?page=9999` on `/employees` does not clamp. Documented in source as a known
