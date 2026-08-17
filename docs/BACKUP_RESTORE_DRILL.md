@@ -213,6 +213,8 @@ fixed. Re-measure at production volume before quoting an RTO to anybody.
 - Row counts match the source on **all 181 populated tables**
 - 285 tables restored against 285 in source
 - **916 row-level-security policies** restored against 916
+- 243 functions restored against 243 — *after the fix below; 242 on the first run*
+- 1 event trigger restored against 1 — *a check added because of that finding*
 - Row level security is on for **every** restored table
 
 That last one is not a formality. A restore that brings the rows back without
@@ -232,7 +234,7 @@ Every one of these would have derailed a real restore attempted under pressure.
 | One failure looked like two hundred | The first bad insert aborted the transaction; everything after it failed with 25P02 | A savepoint per table |
 | Connection dropped mid-run, twice | The connection string points at Supabase's **session pooler**, which drops long sessions. 285 sequential queries did not survive it | Batch the reads and the counts; reconnect and retry on reset. Export went from 77s to 15.6s as a side effect |
 
-### The one finding that is not about the harness
+### The one finding that is not about the harness — R-040
 
 **`public.rls_auto_enable` exists in the live database and in no migration.**
 
@@ -250,10 +252,42 @@ This is exactly the class of thing a restore drill exists to surface, and it
 was invisible to every other check in the project because every other check
 runs against the live database, where the trigger is present.
 
-Tracked as **R-040**. The fix is a migration creating the function and the
-trigger, so the repository reproduces what the database actually has. That is a
-change to RLS infrastructure and has been left for a decision rather than
+Tracked as **R-040**, and **fixed the same day** in migration 111 once the
+decision was taken — it is a change to RLS infrastructure, so it was not
 applied unasked.
+
+Three things about the fix are deliberate:
+
+- **The body is reproduced byte for byte**, not improved. A better version here
+  would leave the rebuilt database still differing from the running one, only
+  in a way nobody had written down.
+- **It is numbered 111, not 001.** Creating the trigger before the other
+  migrations would enable RLS at `create table` time rather than where each of
+  a hundred migrations says to — a silent rewrite of the whole set to patch a
+  drift. At 111 it guards every table created from here on, which is the job.
+- **The trigger creation is guarded** by an existence check, because it has to
+  apply cleanly to the development database, which already has it.
+
+Verified three ways, because "the migration ran" is not evidence that the guard
+works:
+
+| | |
+|---|---|
+| The drill | 243/243 functions, 1/1 event triggers |
+| pgTAP suite 31 | 11 assertions — and the last one creates a table *without* asking for RLS and checks that something else did |
+| A rebuilt database | `relrowsecurity = true` on a new public table, where the identical probe returned `false` before |
+
+### The drill did not check event triggers at all
+
+Worth separating from the finding itself. This was caught only because the
+*function* was missing too. Event triggers are database-scoped and belong to no
+schema, so the inventory — which counted tables, policies and functions by
+schema — could not see them. **Had the function existed and the trigger not,
+this drill would have reported a clean restore of a database with no RLS guard
+on new tables.**
+
+The inventory now counts event triggers, excluding Supabase's own
+`supabase_admin`-owned platform triggers, and names any that are missing.
 
 ### Verdict
 

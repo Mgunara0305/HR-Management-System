@@ -125,7 +125,8 @@ access — a drill needs a harness, and a threshold needs a query.
 | Requirement | Evidence | State |
 |---|---|---|
 | §8 A restore can be rehearsed | `scripts/backup-restore-drill.mjs`; `docs/BACKUP_RESTORE_DRILL.md` §6 — 224.9s, 3617 rows, 181 tables reconciled, 285/285 tables, 916/916 policies, RLS on everywhere | **Partial.** Logical export, not a platform backup |
-| §8 A restored database is verifiably complete | Reconcile phase compares row counts per table and object counts by class | **Met**, with one genuine miss: `public.rls_auto_enable` (R-040) |
+| §8 A restored database is verifiably complete | Reconcile phase compares row counts per table and object counts by class, now including event triggers | **Met.** One genuine miss on the first run, `public.rls_auto_enable`, fixed in migration 111; drill now reconciles 243/243 functions and 1/1 event triggers (R-040 closed) |
+| §8 A rebuilt database enforces RLS on new tables | Migration 111; pgTAP suite 31 assertion 11; probe against `ihrms_rehearsal` returning `relrowsecurity = true` | **Met.** The identical probe returned false before the migration |
 | §8 The platform's backups are restorable | — | **Not evidenced.** Needs a person, a scratch project, the dashboard |
 | §8 An RPO/RTO target is met | — | **Not evidenced.** No target has been agreed, so no drill can fail |
 | §9 Availability is observable | `GET /api/health`, `?deep=1`; 503 on an unreachable database | **Met** (signals 1–2) |

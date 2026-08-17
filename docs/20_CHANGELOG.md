@@ -644,16 +644,45 @@ what was built.
   WCAG AA — twenty-odd of them marking overdue dates in tables. Now 5.23 /
   4.84 / 4.80, and white-on-destructive buttons improve from 4.77 to 5.23.
 
+### Found and fixed — R-040
+
+- **Migration 111 creates `public.rls_auto_enable` and the `ensure_rls` event
+  trigger**, which existed in the live database and in no migration. A
+  `SECURITY DEFINER` function on `ddl_command_end` that enables row level
+  security on any new `public` table; without it, a database rebuilt from this
+  repository loses the guard and the next table created without an explicit
+  `enable row level security` is readable by anyone. Invisible to every other
+  check in the project, because they all run against the live database where
+  it is present.
+
+  The body is reproduced byte for byte rather than improved — a better version
+  would leave the rebuilt database still differing from the running one, only
+  in a way nobody had written down. Numbered 111 rather than early, because
+  creating the trigger first would change how a hundred existing migrations
+  behave. The trigger creation is guarded, so it applies cleanly to a database
+  that already has it.
+- **pgTAP suite 31**, 11 assertions. Ten check that the function and trigger
+  exist, are enabled, are bound to each other, are `SECURITY DEFINER` with a
+  pinned `search_path`, and are not executable by `anon` or `authenticated`.
+  The eleventh creates a table without asking for RLS and checks that
+  something else did — the only one of them that would have caught R-040 in a
+  rebuilt database, since the old one had the function and trigger too.
+  Confirmed load-bearing: with the trigger dropped in a rolled-back
+  transaction, the same probe returns false. 709 assertions to 720.
+- **The drill now counts event triggers.** It caught R-040 only because the
+  *function* was missing as well. Event triggers are database-scoped and belong
+  to no schema, so an inventory of tables, policies and functions cannot see
+  them — a missing trigger with the function present would have reported a
+  clean restore of a database with no RLS guard. Supabase's own
+  `supabase_admin`-owned platform triggers are excluded.
+
+  Drill after the fix: 243/243 functions, 1/1 event triggers, 285/285 tables,
+  916/916 policies, row counts matching on all 181 populated tables, 238.0s.
+  A database rebuilt from migrations alone now returns `relrowsecurity = true`
+  on a new public table, where the identical probe returned false before.
+
 ### Found, not fixed
 
-- **`public.rls_auto_enable` exists only in the live database.** A
-  `SECURITY DEFINER` event-trigger function on `ddl_command_end` that enables
-  row level security on any new `public` table. In no migration, so a database
-  rebuilt from this repository does not have it and the next table created
-  without an explicit `enable row level security` would be readable by anyone.
-  Invisible to every other check in the project, because they all run against
-  the live database where it is present. Recorded as **R-040**; left for a
-  decision rather than applied, because it changes RLS infrastructure.
 - **No point-in-time recovery.** The Management API reports `pitr_enabled:
   false`, seven daily backups, seven-day retention, and one observed 48-hour
   gap in the nightly cadence. Worst-case RPO is a day of leave requests,

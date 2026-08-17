@@ -218,7 +218,18 @@ const OBJECT_COUNTS = `
        where n.nspname in ('public','app')
          and not exists (
            select 1 from pg_depend d
-           where d.objid = p.oid and d.deptype = 'e')) as functions
+           where d.objid = p.oid and d.deptype = 'e')) as functions,
+    -- Event triggers are database-scoped and belong to no schema, so nothing
+    -- above sees them. R-040 was caught only because its *function* was also
+    -- missing; had the function existed and the trigger not, this drill would
+    -- have reported a clean restore of a database with no RLS guard on new
+    -- tables. Supabase's own platform triggers are owned by supabase_admin and
+    -- are not the migration set's to reproduce.
+    (select count(*) from pg_event_trigger e
+       where pg_get_userbyid(e.evtowner) <> 'supabase_admin'
+         and not exists (
+           select 1 from pg_depend d
+           where d.objid = e.oid and d.deptype = 'e')) as event_triggers
 `;
 const { rows: srcObjects } = await batchQuery(OBJECT_COUNTS);
 await conn.end().catch(() => {});
@@ -373,7 +384,7 @@ try {
   );
 
   const { rows: dstObjects } = await drill.query(OBJECT_COUNTS);
-  for (const key of ["tables", "policies", "functions"]) {
+  for (const key of ["tables", "policies", "functions", "event_triggers"]) {
     note(
       Number(srcObjects[0][key]) === Number(dstObjects[0][key]),
       `${key} match`,
@@ -403,6 +414,24 @@ try {
     console.log(`        ${missing.length} not reproduced by the migrations:`);
     for (const f of missing.slice(0, 12)) console.log(`          ${f}`);
     if (missing.length > 12) console.log(`          … and ${missing.length - 12} more`);
+  }
+
+  // Naming the event triggers costs one query and turns "1 vs 2" into
+  // something actionable, the same way the function list does above.
+  if (Number(srcObjects[0].event_triggers) !== Number(dstObjects[0].event_triggers)) {
+    const listSql = `
+      select e.evtname from pg_event_trigger e
+      where pg_get_userbyid(e.evtowner) <> 'supabase_admin'
+        and not exists (
+          select 1 from pg_depend d where d.objid = e.oid and d.deptype = 'e')
+      order by 1`;
+    const restored = new Set((await drill.query(listSql)).rows.map((r) => r.evtname));
+    const fresh = await connect(null);
+    const inSource = (await fresh.query(listSql)).rows.map((r) => r.evtname);
+    await fresh.end().catch(() => {});
+    const missing = inSource.filter((e) => !restored.has(e));
+    console.log(`        ${missing.length} not reproduced by the migrations:`);
+    for (const e of missing) console.log(`          ${e}`);
   }
 
   // Row-level security is the whole confidentiality model. A restore that
