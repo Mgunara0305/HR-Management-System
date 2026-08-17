@@ -113,3 +113,26 @@ comprehensible aloud.
 
 **Not delivered by this work:** §8 backup restore drill and §9 monitoring,
 both blocked on infrastructure access and unchanged by the refresh.
+
+---
+
+## §8 backup restore drill and §9 monitoring (2026-08-17)
+
+The two items the entry above lists as not delivered. Both turned out to be
+blocked on something missing from the codebase, not only on infrastructure
+access — a drill needs a harness, and a threshold needs a query.
+
+| Requirement | Evidence | State |
+|---|---|---|
+| §8 A restore can be rehearsed | `scripts/backup-restore-drill.mjs`; `docs/BACKUP_RESTORE_DRILL.md` §6 — 224.9s, 3617 rows, 181 tables reconciled, 285/285 tables, 916/916 policies, RLS on everywhere | **Partial.** Logical export, not a platform backup |
+| §8 A restored database is verifiably complete | Reconcile phase compares row counts per table and object counts by class | **Met**, with one genuine miss: `public.rls_auto_enable` (R-040) |
+| §8 The platform's backups are restorable | — | **Not evidenced.** Needs a person, a scratch project, the dashboard |
+| §8 An RPO/RTO target is met | — | **Not evidenced.** No target has been agreed, so no drill can fail |
+| §9 Availability is observable | `GET /api/health`, `?deep=1`; 503 on an unreachable database | **Met** (signals 1–2) |
+| §9 Thresholds are computable | `scripts/check-signals.mjs` — 9 of 15 signals against their stated thresholds | **Met** for 3–9, 12, 13, 15 |
+| §9 Signals 10, 11, 14 | — | **Not met.** Auth and PostgREST logs; `pg_stat_statements` |
+| §9 Alerts reach a named person | — | **Not evidenced.** No service, no routing, no acknowledged test alert |
+
+Both go-live gates stay `not_evidenced`. What changed is that they are now
+blocked only on the parts that genuinely need a person, rather than on missing
+engineering that was being described as an infrastructure problem.

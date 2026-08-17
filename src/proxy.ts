@@ -19,6 +19,11 @@ function isPublicPath(pathname: string): boolean {
   // finalisation, report schedules — was answered with a redirect and never
   // ran. The SQL functions were all tested directly, so nothing noticed.
   if (pathname.startsWith("/api/jobs/")) return true;
+  // The availability probe, for the same reason: a monitor has no session, and
+  // answering it with a redirect to the sign-in page would report the system
+  // as healthy no matter what state it was actually in. It exposes nothing
+  // beyond whether the process and the database are answering.
+  if (pathname === "/api/health") return true;
   return false;
 }
 

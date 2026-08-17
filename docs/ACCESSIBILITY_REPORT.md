@@ -252,3 +252,83 @@ one. The second and third were never signed in. Fixed by using
 The reduced-motion gap was real regardless — but it was found by reading the
 stylesheet, not by that check, which at the time could not have told the
 difference.
+
+---
+
+## 12. Two more failures, found on 2026-08-17
+
+Both were present when §2–§11 above were written and reported as passing. The
+reason each was missed is the more useful part of this section.
+
+### 12.1 `--destructive` fails AA on two of the three light surfaces
+
+`text-destructive` at 12px measured **4.41:1** on `--background` and **4.38:1**
+on `--muted`. It passes only on `--card`, at 4.77:1 — and §2 measured contrast
+on cards.
+
+That is roughly twenty call sites, almost all of them the small red "Passed" or
+"Overdue" marker under a target date in a table. Tables sit on `--background`.
+
+Darkened from the shadcn default of L=0.577 to **L=0.545**:
+
+| Surface | Was | Now |
+|---|---|---|
+| `--card` (white) | 4.77:1 | 5.23:1 |
+| `--background` | 4.41:1 | 4.84:1 |
+| `--muted` | 4.38:1 | 4.80:1 |
+| White on it (destructive buttons) | 4.77:1 | 5.23:1 |
+
+Fixed in the token rather than at the call sites: twenty pages using a colour
+that fails off-white is one wrong colour, not twenty wrong pages. The visible
+change is #e7000b to #db0000.
+
+**Why §2 missed it.** It sampled representative text against the surface it
+usually sits on, and for body text that surface is a card. A token used on
+three surfaces needs measuring on three surfaces.
+
+### 12.2 The loading skeleton was named, and ARIA prohibits naming it
+
+`app/(app)/loading.tsx` rendered:
+
+```html
+<div class="grid gap-6" aria-busy="true" aria-label="Loading">
+```
+
+A bare `div` is `generic`, and a generic element **cannot carry an accessible
+name**. So this was a WCAG failure *and* silently useless: nothing announced
+that the page was loading, which is exactly what the author was trying to do.
+Now `role="status"`, making it the polite live region the label was reaching
+for.
+
+**Why every earlier audit missed it.** The markup only exists while a page is
+streaming. axe caught it on two of six routes in one run and on none in the
+next. Read as flake, it was a real defect appearing intermittently.
+
+### 12.3 What that flake was actually telling us
+
+Chased rather than dismissed, the intermittency turned out to indict the
+harness as much as the markup: `waitUntil: "domcontentloaded"` returns while
+the skeleton is still on screen, so **axe was sometimes auditing a skeleton
+instead of a page**. Every "no violations" recorded for a route in that state
+was meaningless — a skeleton has almost no content to violate anything.
+
+`verify-accessibility.mjs` now waits for `[aria-busy="true"]` to detach before
+measuring, and both it and `verify-hydration.mjs` raise Playwright's 30s
+navigation ceiling to 90s. The dashboard makes many round trips to a remote
+Supabase instance through the session pooler; under load a timeout there
+aborted the entire run before one check had been made, and presented as a
+harness failure rather than as the slow database it was.
+
+Four consecutive runs now pass with no variation. That stability is the actual
+evidence — a suite that passes intermittently was never evidence of anything.
+
+### 12.4 The one that makes the rest suspect
+
+The dev server on port 3000 was `next start`, a **production** server serving a
+build made hours earlier. The first fix above was applied, measured, and
+reported as still failing — because every measurement was against baked CSS,
+not against the source. Nothing in the tooling said so.
+
+Any UI verification in this project is only as current as the last
+`npm run build`. This is the same failure as the undeployed Vercel work
+recorded in §11: a change believed to be live, measured against something else.

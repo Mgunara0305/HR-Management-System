@@ -160,3 +160,125 @@ Before go-live, and then **every quarter**, and after any change to the backup
 configuration. A restore procedure decays: people leave, credentials rotate,
 the storage layout changes. The drill is how you find that out on a Tuesday
 rather than during an outage.
+
+---
+
+## 6. Drill of 2026-08-17 — logical restore path
+
+Run with `node scripts/backup-restore-drill.mjs` against the development
+project (`IHRMS Development`, eu-west-1, PostgreSQL 17.6.1).
+
+**This is half the drill.** It measures whether the data is restorable and
+complete, and exercises the fallback route — rebuild from migrations, reload
+the data — if Supabase's own restore is unavailable. It does **not** restore a
+Supabase physical backup into a fresh project, which is the half that measures
+true RTO because it includes the human steps. See §7.
+
+### Backup configuration, as found
+
+Read from the Supabase Management API, not from the dashboard by eye.
+
+| | |
+|---|---|
+| Point-in-time recovery | **Disabled** |
+| Physical backups (WAL-G) | Enabled |
+| Retention window | 7 days |
+| Backups held | 7, all `COMPLETED` |
+| Newest at time of reading | 4.2 hours old |
+| Observed cadence | 24h — **except one 48h gap** |
+
+**Worst-case RPO is therefore about 24 hours, and was 48 hours at least once.**
+With PITR disabled there is no finer recovery point than the last nightly
+backup. For a system holding leave requests, attendance and approvals, that is
+up to a day of HR transactions lost, and the gap shows the schedule is not
+guaranteed. Enabling PITR is the single highest-value change available here and
+it is a paid-tier setting, not an engineering task.
+
+### Measured
+
+| Phase | Elapsed |
+|---|---|
+| Export all application data | 15.6s |
+| Rebuild empty database, replay 110 migrations | 42.4s |
+| Load the data back | 156.5s |
+| Reconcile against source | 10.4s |
+| **Total** | **224.9s (3m 45s)** |
+
+Scale: 285 tables, 181 populated, 3,617 rows. This is development data. The
+load phase is row-volume dependent and will grow; the other three are roughly
+fixed. Re-measure at production volume before quoting an RTO to anybody.
+
+### Verified
+
+- Row counts match the source on **all 181 populated tables**
+- 285 tables restored against 285 in source
+- **916 row-level-security policies** restored against 916
+- Row level security is on for **every** restored table
+
+That last one is not a formality. A restore that brings the rows back without
+the policies is a data breach rather than a recovery.
+
+### What went wrong, and what it teaches
+
+Recorded because a drill where nothing went wrong was not measured honestly.
+Every one of these would have derailed a real restore attempted under pressure.
+
+| Problem | Why | Fix |
+|---|---|---|
+| Duplicate keys on catalogue tables | Migrations *seed* reference data, so a freshly migrated database is not empty. Loading on top produced doubles — `role_permissions` reached 1,332 against a source of 666 | Truncate every target before loading |
+| A third of tables ended empty | Truncating table-by-table with `CASCADE` follows foreign keys and wiped rows already loaded | One `TRUNCATE` naming all tables, before any load |
+| `shift_templates` rejected every row | It has a generated column; offering a value is an error, not a no-op | Skip generated and identity-always columns |
+| `system_settings` rejected every row | A `json` column holding the scalar `"USD"` was sent as raw `USD`, which is not valid json | Encode every non-null json value, scalars included |
+| One failure looked like two hundred | The first bad insert aborted the transaction; everything after it failed with 25P02 | A savepoint per table |
+| Connection dropped mid-run, twice | The connection string points at Supabase's **session pooler**, which drops long sessions. 285 sequential queries did not survive it | Batch the reads and the counts; reconnect and retry on reset. Export went from 77s to 15.6s as a side effect |
+
+### The one finding that is not about the harness
+
+**`public.rls_auto_enable` exists in the live database and in no migration.**
+
+It is a `SECURITY DEFINER` event-trigger function, bound to an enabled event
+trigger named `ensure_rls` on `ddl_command_end`, which automatically enables
+row level security on any table created in `public`.
+
+A database rebuilt from this repository does not have it. R-033 was closed on
+the basis that migration 82 forces RLS on all *existing* tables; this trigger
+is the standing guard for *future* ones. Rebuild from migrations and the guard
+is silently absent — the next table created without an explicit
+`enable row level security` would be readable by anyone.
+
+This is exactly the class of thing a restore drill exists to surface, and it
+was invisible to every other check in the project because every other check
+runs against the live database, where the trigger is present.
+
+Tracked as **R-040**. The fix is a migration creating the function and the
+trigger, so the repository reproduces what the database actually has. That is a
+change to RLS infrastructure and has been left for a decision rather than
+applied unasked.
+
+### Verdict
+
+- [ ] RTO within the agreed target — *no target has been agreed; see §1*
+- [ ] RPO within the agreed target — *no target agreed. Measured worst case is
+      ~24h, observed 48h once*
+- [x] Data restorable and complete by the logical path
+- [ ] All four components restored — *database only; see §7*
+
+The `backup_restore_drill` gate stays `not_evidenced`. This drill is real
+evidence for one half of it and must not be read as more than that.
+
+---
+
+## 7. What still needs a person
+
+None of this is blocked by engineering.
+
+1. **Agree the RPO and RTO targets**, so a drill can fail. §1 has been empty
+   since this document was written.
+2. **Decide on PITR.** Disabled today; worst-case RPO is a day of HR data.
+3. **Restore a physical backup into a scratch project**, with the clock
+   running from the decision to restore. This is the RTO measurement, and it
+   needs the Supabase dashboard, a spare project and somebody's authority — a
+   script must not overwrite a live project to find out.
+4. **Restore the other three components** — storage objects, auth users and
+   environment configuration. This drill covers the database only.
+5. **Attest the gate** once 1–4 are done.

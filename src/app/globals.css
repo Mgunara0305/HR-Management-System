@@ -83,7 +83,14 @@
   --muted-foreground: oklch(0.512 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  /* Darkened from the shadcn default of L=0.577. That value is only legible on
+     white: measured 4.77:1 on `--card` but 4.41:1 on `--background` and 4.38:1
+     on `--muted`, so every use of `text-destructive` outside a card failed AA —
+     and there are twenty-odd of them marking overdue dates in tables. L=0.545
+     measures 5.23 / 4.84 / 4.80 across the same three surfaces, and improves
+     white-on-destructive buttons from 4.77:1 to 5.23:1 as well. The visible
+     difference is #e7000b against #db0000. */
+  --destructive: oklch(0.545 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.546 0.223 262.9);

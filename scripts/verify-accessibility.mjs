@@ -37,6 +37,20 @@ const PAGES = [
   "/my/concerns",
 ];
 
+/**
+ * Wait for the streamed page, not just the document.
+ *
+ * `domcontentloaded` fires while `app/(app)/loading.tsx` is still on screen, so
+ * axe was auditing a skeleton on whichever routes happened to be slow that
+ * run — two of six in one run, none in the next, which read as flake. Every
+ * "no violations" for a route measured in that state was meaningless.
+ */
+async function settle(page) {
+  await page
+    .waitForSelector('[aria-busy="true"]', { state: "detached", timeout: 15000 })
+    .catch(() => {});
+}
+
 let failures = 0;
 const note = (ok, label, detail) => {
   if (!ok) failures++;
@@ -56,6 +70,11 @@ const browser = await chromium.launch({ headless: !HEADED });
 
 try {
   const context = await browser.newContext();
+  // Playwright's 30s default is too tight for the dashboard, which makes many
+  // round trips to a remote Supabase instance through the session pooler. A
+  // timeout there aborts the whole run before a single check has been made,
+  // which reads as a harness failure rather than as the slow database it is.
+  context.setDefaultNavigationTimeout(90_000);
   const page = await context.newPage();
   await page.goto(link, { waitUntil: "domcontentloaded" });
   // Let the session settle before anything is measured.
@@ -76,6 +95,7 @@ try {
 
     for (const route of PAGES) {
       await page.goto(APP + route, { waitUntil: "domcontentloaded" });
+      await settle(page);
       const applied = await page.evaluate(() =>
         document.documentElement.classList.contains("dark") ? "dark" : "light",
       );
@@ -118,6 +138,8 @@ try {
   console.log("\n# keyboard — mobile drawer");
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(`${APP}/dashboard`, { waitUntil: "domcontentloaded" });
+
+  await settle(page);
 
   const trigger = page.getByRole("button", { name: /menu|navigation/i }).first();
   const hasTrigger = (await trigger.count()) > 0;
@@ -182,6 +204,7 @@ try {
   console.log("\n# keyboard — visible focus");
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto(`${APP}/employees`, { waitUntil: "domcontentloaded" });
+  await settle(page);
   await page.keyboard.press("Tab");
   const focusRing = await page.evaluate(() => {
     const el = document.activeElement;
@@ -209,6 +232,7 @@ try {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${APP}/dashboard`, { waitUntil: "domcontentloaded" });
+  await settle(page);
   note(
     await page.evaluate(() => !!document.querySelector("main, [data-slot]")),
     "still signed in for the reduced-motion pass",
@@ -242,6 +266,7 @@ try {
   await page.setViewportSize({ width: 640, height: 720 });
   for (const route of ["/dashboard", "/employees"]) {
     await page.goto(APP + route, { waitUntil: "domcontentloaded" });
+    await settle(page);
     const overflow = await page.evaluate(() => ({
       doc: document.documentElement.scrollWidth,
       win: window.innerWidth,
@@ -258,6 +283,8 @@ try {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto(`${APP}/relations/grievances`, { waitUntil: "domcontentloaded" });
+
+  await settle(page);
 
   const fc = await page.evaluate(() => {
     // A status badge sets its colours inline; forced-colors should override.

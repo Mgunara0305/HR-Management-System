@@ -596,3 +596,83 @@ behaviour change. The 17 payroll commissioning blockers remain enforced.
   The automated audit checks the accessibility tree, not comprehensibility.
 - **The Vercel project has no Git connection.** Pushes do not deploy; releases
   are a manual `npx vercel --prod` until the GitHub App is authorised.
+
+## [0.9.3] — 2026-08-17 — Restore drill and monitoring
+
+The two infrastructure blockers from the go-live register. No schema change, no
+permission change, no payroll behaviour change. The 17 payroll commissioning
+blockers remain enforced. **Neither gate is closed by this work** — both needed
+something that did not exist before they could even be attempted, and that is
+what was built.
+
+### Added
+
+- `scripts/backup-restore-drill.mjs` — a logical restore drill in four phases:
+  export the source, rebuild an empty database from the 110 migrations, load
+  the export back, reconcile. Measured 224.9s end to end for 3617 rows across
+  181 populated tables; row counts matched on all 181, tables 285 vs 285,
+  policies 916 vs 916, row level security on for every restored table.
+- `scripts/check-signals.mjs` — computes nine of the fifteen signals in
+  `MONITORING.md` against their stated thresholds. Exit 1 when any is firing,
+  `--json` for a monitor. Signal 4 derives each job's expected cadence from
+  `vercel.json`, refusing any cron shape it does not recognise rather than
+  guessing a period and manufacturing a false alert.
+- `GET /api/health` (liveness) and `/api/health?deep=1` (readiness). Readiness
+  answers **503**, not 200 with a sad body, because most monitors alert on
+  status code and never parse a response. Exempted from the auth proxy for the
+  same reason the job routes are: a monitor has no session, and a redirect to
+  the sign-in page would report the system healthy in any state whatever.
+- `scripts/lib/platform-baseline.mjs` — the platform-object baseline, now
+  imported by both the migration rehearsal and the restore drill. The drill's
+  private copy had already drifted and lost the storage tables.
+
+### Fixed
+
+- `role="status"` on the streaming skeleton in `app/(app)/loading.tsx`. It
+  carried `aria-busy` and `aria-label` on a bare div, which ARIA prohibits
+  naming — so it was both a WCAG failure and silently ineffective: nothing
+  announced that the page was loading. Missed by every earlier audit because
+  the markup only exists mid-stream.
+- The accessibility harness waited on `domcontentloaded` and so sometimes
+  audited the skeleton rather than the page; it now waits for `aria-busy` to
+  detach. Both browser harnesses raise Playwright's 30s navigation ceiling to
+  90s — a timeout there aborted the run before any check and looked like a
+  product failure. Four consecutive clean runs.
+- `--destructive` darkened from L=0.577 to L=0.545. The shadcn default is only
+  legible on white: 4.77:1 on `--card` but **4.41:1 on `--background` and
+  4.38:1 on `--muted`**, so every `text-destructive` outside a card failed
+  WCAG AA — twenty-odd of them marking overdue dates in tables. Now 5.23 /
+  4.84 / 4.80, and white-on-destructive buttons improve from 4.77 to 5.23.
+
+### Found, not fixed
+
+- **`public.rls_auto_enable` exists only in the live database.** A
+  `SECURITY DEFINER` event-trigger function on `ddl_command_end` that enables
+  row level security on any new `public` table. In no migration, so a database
+  rebuilt from this repository does not have it and the next table created
+  without an explicit `enable row level security` would be readable by anyone.
+  Invisible to every other check in the project, because they all run against
+  the live database where it is present. Recorded as **R-040**; left for a
+  decision rather than applied, because it changes RLS infrastructure.
+- **No point-in-time recovery.** The Management API reports `pitr_enabled:
+  false`, seven daily backups, seven-day retention, and one observed 48-hour
+  gap in the nightly cadence. Worst-case RPO is a day of leave requests,
+  attendance and approvals. Recorded as **R-041**; enabling PITR is a paid-tier
+  setting, not an engineering task, and no RPO or RTO target has been agreed.
+
+### Known limitations
+
+- The drill restores from a **logical export**, not from a Supabase physical
+  backup. It proves the migrations reconstruct the schema and that the data
+  round-trips; it does not prove the platform's backups are restorable. That
+  half needs a person, a scratch project and the dashboard.
+- No RPO or RTO target has ever been agreed, so no drill can currently *fail*.
+- `check-signals.mjs` is not scheduled and its output reaches nobody. Signals
+  1, 2, 10, 11 and 14 remain outside it — 10 and 11 live in Supabase auth and
+  PostgREST logs, 14 needs `pg_stat_statements`.
+- Against the development database the check reports 6 ok and 3 firing; all
+  three are environmental. Vercel crons do not run against it, so every job is
+  268–316 hours stale (signal 4) and the export sweep has consequently left 8
+  artefacts past expiry (signals 7 and 15, which agree exactly).
+- Both `backup_restore_drill` and `monitoring_and_alerting` stay
+  `not_evidenced`.

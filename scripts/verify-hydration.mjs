@@ -139,6 +139,12 @@ try {
     console.log(`\n# ${role.label}`);
 
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    // `networkidle` on the dashboard waits out every round trip to a remote
+    // Supabase instance through the session pooler, and Playwright's 30s
+    // default is not enough for that under load. Timing out here aborts the
+    // whole role before a single check runs, which looks like a hydration
+    // failure and is not one.
+    context.setDefaultNavigationTimeout(90_000);
     const page = await context.newPage();
 
     // Console errors and page exceptions, collected across every navigation.
