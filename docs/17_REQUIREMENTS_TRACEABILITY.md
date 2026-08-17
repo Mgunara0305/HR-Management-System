@@ -129,6 +129,8 @@ access — a drill needs a harness, and a threshold needs a query.
 | §8 A rebuilt database enforces RLS on new tables | Migration 111; pgTAP suite 31 assertion 11; probe against `ihrms_rehearsal` returning `relrowsecurity = true` | **Met.** The identical probe returned false before the migration |
 | §8 The platform's backups are restorable | — | **Not evidenced.** Needs a person, a scratch project, the dashboard |
 | §8 An RPO/RTO target is met | — | **Not evidenced.** No target has been agreed, so no drill can fail |
+| §8 The recovery point is known and watched | `scripts/check-backups.mjs`, 6 assertions; MONITORING.md signal 16; 8 unit tests | **Met.** Measured worst case is 48h, not the 24h the schedule implies; the gap was previously undetected (R-041) |
+| §8 The recovery point is acceptable | — | **Not met.** PITR disabled; a paid-tier decision with a budget owner, recommendation on file |
 | §9 Availability is observable | `GET /api/health`, `?deep=1`; 503 on an unreachable database | **Met** (signals 1–2) |
 | §9 Thresholds are computable | `scripts/check-signals.mjs` — 9 of 15 signals against their stated thresholds | **Met** for 3–9, 12, 13, 15 |
 | §9 Signals 10, 11, 14 | — | **Not met.** Auth and PostgREST logs; `pg_stat_statements` |

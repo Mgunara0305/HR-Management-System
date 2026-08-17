@@ -681,13 +681,49 @@ what was built.
   A database rebuilt from migrations alone now returns `relrowsecurity = true`
   on a new public table, where the identical probe returned false before.
 
+### Measured and monitored, decision outstanding — R-041
+
+- **`scripts/check-backups.mjs`** reads the Supabase Management API and asserts
+  six things about the backup posture: backups exist, PITR state, the newest is
+  within cadence, all completed, no gap in the series, retention depth. Exit 1
+  on failure, `--json` for a monitor, project reference redacted so the output
+  is safe to paste into a ticket. Added to `MONITORING.md` as **signal 16**.
+
+  Two of the six fail today: **PITR is disabled**, and there is a **48-hour gap**
+  between 2026-08-10 and 2026-08-12. That gap is the point. Seven backups in a
+  seven-day window reads as seven days of coverage, so the measured worst-case
+  recovery point is 48 hours against the 24 the schedule implies — and nothing
+  detected the miss. A person found it by hand while investigating something
+  else.
+
+  **Kept a separate script from `check-signals.mjs` on purpose.** It needs
+  `SUPABASE_ACCESS_TOKEN`, a personal access token for the whole Supabase
+  account. Folding that into the signals check would put an account-wide
+  credential wherever that ends up scheduled, to run a check that needs to run
+  once a day.
+- **8 unit tests** in `tests/unit/backup-posture.test.ts`. Only the gap
+  assertion has ever fired against real data; a check whose alarm nobody has
+  heard is exactly what `MONITORING.md` §3 warns about. The others are
+  exercised against synthetic series — a stalled schedule, a merely-late backup
+  that must *not* fire, a `FAILED` backup occupying a retention slot, a shrunken
+  window, and an empty series. 223 unit tests to 231.
+- **`BACKUP_RESTORE_DRILL.md` §1 is no longer empty.** It now records what the
+  current configuration actually gives you and what a lost day costs: one
+  attendance record per active employee per working day — which feeds payroll,
+  cannot be reconstructed from memory, and whose source data has already left
+  the biometric device — plus every leave approval people have acted on, and
+  the audit trail, which cannot be rebuilt because rebuilding it is precisely
+  what it exists to prevent.
+
 ### Found, not fixed
 
-- **No point-in-time recovery.** The Management API reports `pitr_enabled:
-  false`, seven daily backups, seven-day retention, and one observed 48-hour
-  gap in the nightly cadence. Worst-case RPO is a day of leave requests,
-  attendance and approvals. Recorded as **R-041**; enabling PITR is a paid-tier
-  setting, not an engineering task, and no RPO or RTO target has been agreed.
+- **Point-in-time recovery is still off, and that is a decision, not a task.**
+  Enabling it is a paid-tier setting on the Supabase project with a budget
+  owner. No RPO or RTO target has been agreed either, so no drill can currently
+  fail. Recommendation recorded: enable PITR before production payroll runs,
+  because a payroll cycle is where "we lost a day" stops being an inconvenience
+  and becomes a group of people not paid the right amount. **R-041 stays
+  open.**
 
 ### Known limitations
 

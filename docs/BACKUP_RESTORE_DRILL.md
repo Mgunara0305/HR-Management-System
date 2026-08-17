@@ -36,6 +36,68 @@ Agree the targets before drilling, so the result can fail:
 | Maximum acceptable RPO | | | |
 | Maximum acceptable RTO | | | |
 
+### What the current configuration gives you, whether or not a target is agreed
+
+Measured 2026-08-17 by `node scripts/check-backups.mjs`, against the Supabase
+Management API. Two of its six checks fail.
+
+| | |
+|---|---|
+| Point-in-time recovery | **Disabled** |
+| Physical backups | Daily, ~05:55–06:00 UTC, WAL-G |
+| Retention | 7 days (oldest 7.4 days back) |
+| Newest backup | 8.5h old — within cadence |
+| All backups completed | Yes, 7 of 7 |
+| **Widest gap in the series** | **48h** — no backup on 2026-08-11 |
+
+Two separate problems, and they compound.
+
+**PITR is off, so the recovery point is structural.** Whatever the cadence, the
+best achievable recovery point is the last nightly backup. An RPO under 24
+hours is not something better operations can reach from here; it needs the
+setting turned on.
+
+**And the cadence is not guaranteed.** Seven backups in a seven-day window
+looks like seven days of coverage. It is not, if two of them are 48 hours
+apart. **The measured worst case is 48 hours, not the 24 the schedule
+implies** — and nothing detected the miss. A person found it by reading the
+list by hand while investigating something else.
+
+### What 24 to 48 hours of loss actually is
+
+Not an abstraction. Per lost day, at production scale:
+
+- **One attendance record per active employee per working day.** This is the
+  one that hurts. Attendance feeds payroll, nobody can reconstruct it from
+  memory, and the clock-in data has already left the biometric device.
+- Every leave request raised, approved or rejected that day — including
+  approvals people have already acted on and gone home for.
+- Expense claims, helpdesk tickets, disciplinary and grievance case notes,
+  document uploads, and the audit trail of all of it.
+
+The audit log is worth separating out. Losing a day of `audit_logs` does not
+just lose records; it loses the *evidence* of who changed what, which is the
+thing a labour officer or an auditor asks for. It cannot be reconstructed at
+all, because reconstructing it is precisely what it exists to prevent.
+
+### The decision this needs
+
+Enabling PITR is a paid-tier setting on the Supabase project, not an
+engineering change, so it is not something this repository can do:
+
+| Option | RPO | Who decides |
+|---|---|---|
+| Leave as is | Up to 48h measured | — |
+| Fix the cadence gap only | Up to 24h | Supabase support / operations |
+| Enable PITR | Minutes | **Requires a plan change and a budget owner** |
+
+Recommendation: **enable PITR before production payroll runs.** A payroll cycle
+is the point at which "we lost a day" stops being an inconvenience and starts
+being a group of people not paid the right amount. But the cost sits with the
+business, and no RPO target has been agreed to weigh it against — which is why
+the two rows above this section are still empty. They are the first thing to
+fill in.
+
 ---
 
 ## 2. What must be restored

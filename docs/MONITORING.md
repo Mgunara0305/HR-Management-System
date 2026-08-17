@@ -1,6 +1,7 @@
 # Monitoring and alerting
 
-Fifteen signals. For each: what it means, what threshold should fire, and — the
+Sixteen signals — fifteen specified up front, and signal 16 added on
+2026-08-17 after a missed backup went unnoticed. For each: what it means, what threshold should fire, and — the
 part usually left out — **who is woken up and what they can actually do**.
 
 An alert with no named recipient is not monitoring. An alert routed to an
@@ -69,6 +70,16 @@ itself: "when did this job last succeed."
 | 11 | Permission-denied spike | 42501 errors rise sharply above baseline | IT administrator + engineer | Somebody is probing, or a release broke a grant |
 | 12 | Role assignment changed | Any insert into `user_roles` for a role holding `roles.manage`, `payroll.approve` or `users.manage` | Group HR director | Confirm it was intended |
 | 13 | Sensitive export taken | A `report_exports` row whose data category is payroll, medical or disciplinary | HR director | Confirm it was expected |
+
+### Recoverability
+
+| # | Signal | Fires when | Woken | They can |
+|---|---|---|---|---|
+| 16 | **A nightly backup was missed** | Any gap wider than 30h in the backup series, or the newest backup older than 30h | On-call engineer + operations | Raise it with Supabase; know the real recovery point before anyone needs it |
+
+Signal 16 was added after the fact. The series had a 48-hour gap and a person
+found it by hand. A count of seven backups in a seven-day window reads as seven
+days of coverage right up until you need the day that is missing.
 
 ### Capacity
 
@@ -220,7 +231,33 @@ much as to a log drain, so its output is safe to ship to a monitoring service.
 
 Not computable here: 1 and 2 (the health probe above), 10 and 11 (Supabase auth
 and PostgREST logs, not the database), 14 (needs `pg_stat_statements` compared
-against the budgets in `LOAD_TEST_RESULTS.md`).
+against the budgets in `LOAD_TEST_RESULTS.md`), 16 (separate script, below).
+
+### The backup check — signal 16
+
+```bash
+node scripts/check-backups.mjs          # human-readable
+node scripts/check-backups.mjs --json   # for a monitor
+```
+
+Six checks against the Supabase Management API: backups exist, PITR state, the
+newest backup is within cadence, all backups completed, no gap in the series,
+retention depth. Exit 1 on any failure. The project reference is redacted, so
+the output is safe to paste into a ticket.
+
+**It is a separate script on purpose, and should stay one.** It needs
+`SUPABASE_ACCESS_TOKEN`, a personal access token for the **whole Supabase
+account** — it can read and change every project on it. Folding that into the
+signals check would put an account-wide credential wherever that gets
+scheduled, to run a check that needs to run once a day. If you do schedule it,
+schedule it somewhere you would be willing to keep an account credential.
+
+Only the gap check has ever fired against real data. The other five are
+exercised by `tests/unit/backup-posture.test.ts` against synthetic series — a
+stalled schedule, a merely-late backup that must *not* fire, a `FAILED` backup
+occupying a slot, a shrunken retention window, and an empty series. A check
+whose alarm nobody has heard is the thing §3 warns about; these have at least
+been heard in a test.
 
 #### Reading against the development database, 2026-08-17
 
