@@ -133,7 +133,8 @@ every query failed, because that page renders without touching the database.
 |---|---|---|
 | Path | `/api/health` | `/api/health?deep=1` |
 | Proves | the process is answering | the database is answering too |
-| Measured | 86ms | ~1.5s against the hosted dev database |
+| Measured, local | 86ms | ~1.5s against the hosted dev database |
+| Measured, deployed | 2.40s cold, then <100ms | 0.98s total, 461ms in the database |
 | On failure | — | **HTTP 503**, not 200 with a sad body |
 
 Deliberately thin and unauthenticated: it reports whether the system is
@@ -159,6 +160,11 @@ mistake had already broken every scheduled job in this project once.
 
 Poll readiness less often than liveness. It costs a database round trip, and at
 monitoring frequency the probe becomes a load source.
+
+**Do not set the timeout below 5 seconds.** The first request to a cold
+serverless function took 2.40s on the deployment, against under 100ms warm.
+A 2s timeout would page somebody every time the function had been idle, and
+alerts that fire for a non-problem stop being read.
 
 ### The signals check — 4–9, 12, 13, and partly 3 and 15
 
