@@ -135,6 +135,10 @@ access — a drill needs a harness, and a threshold needs a query.
 | §9 Thresholds are computable | `scripts/check-signals.mjs` — 9 of 15 signals against their stated thresholds | **Met** for 3–9, 12, 13, 15 |
 | §9 Signals 10, 11, 14 | — | **Not met.** Auth and PostgREST logs; `pg_stat_statements` |
 | §9 Alerts reach a named person | — | **Not evidenced.** No service, no routing, no acknowledged test alert |
+| Load test measures what the application runs | `scripts/load-test.mjs` operations checked against the screens that issue them | **Met 2026-08-20.** Four of sixteen did not and were rewritten; one had no consumer at all |
+| Load test measures against populated tables | Generator builds leave, notifications and payslips | **Met.** Five operations previously answered from empty tables in 0.1ms |
+| p50/p95/p99 per operation against declared thresholds | LOAD_TEST_RESULTS.md §2, 30 iterations, 3 volumes | **Met.** 16 of 16 within budget; p95 distinct from p99 in all 48 measurements |
+| Performance evidenced at target volume | — | **Not evidenced.** Single-threaded, read-only, generated data, one company. See §6 |
 
 Both go-live gates stay `not_evidenced`. What changed is that they are now
 blocked only on the parts that genuinely need a person, rather than on missing

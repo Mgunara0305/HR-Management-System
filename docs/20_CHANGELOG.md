@@ -597,6 +597,87 @@ behaviour change. The 17 payroll commissioning blockers remain enforced.
 - **The Vercel project has no Git connection.** Pushes do not deploy; releases
   are a manual `npx vercel --prod` until the GitHub App is authorised.
 
+## [0.9.4] — 2026-08-20 — The load test was measuring the wrong queries
+
+No schema change beyond the load-test generator, no permission change, no
+payroll behaviour change. The 17 payroll commissioning blockers remain enforced
+and were worked *inside* rather than around.
+
+`load_tested_at_target_volume` is one of only two blocking go-live gates that
+are engineering's own and unevidenced. Going to close it turned up that the
+evidence it would have been closed on was partly fictional.
+
+### Found
+
+- **Four of the sixteen operations ran a query the application does not.**
+  `pending_approvals` filtered `status = 'submitted'`, a value the table's CHECK
+  constraint does not permit — it could not have matched a row at any volume,
+  against any quantity of data, and it reported 0.1ms as a pass three times.
+  `employee_payslips` read a whole company's payslips where `/my/payslips` reads
+  one employee's published ones. `on_leave_today_tile` counted where the
+  dashboard selects. And `attendance_month_summary` aggregated a company's month
+  — which no screen and no report function does at all.
+- **Five operations read tables the generator never populated**, answering from
+  empty in ~0.1ms. The document said outright they were "not evidence" and then
+  listed them in the results table beside the real ones with the same `ok`.
+- **At 12 iterations, p95 and p99 were the same number.** `ceil(0.95 × 12)` and
+  `ceil(0.99 × 12)` are both 12, so both columns reported the slowest of twelve.
+  The document has claimed to report p50/p95/p99 since it was written.
+- **A month-boundary artefact.** `attendance_month_summary` was first measured
+  on 2026-08-04, when only three days of generated attendance fell inside the
+  current month. The same query on the 20th aggregates six times the rows. It
+  read 0.1ms then and 4440ms now with nothing about the system having changed.
+
+### Fixed
+
+- All four operations rewritten against the screens that issue them.
+  `attendance_month_summary` replaced by the query `/attendance` runs, with a
+  250ms budget **declared before the replacement was first measured** — a new
+  threshold for a new operation, not an adjusted one for an old.
+- Generator builds leave, notifications and payslips. At 10,000 employees:
+  10,000 leave requests over a 90-day window with a realistic status mix, 500
+  unread notifications, 60,000 payslips across six monthly periods.
+- Iterations 12 → 30. p95 and p99 are now distinct in all 48 measurements.
+- Teardown extended to the six new tables, and verified empty afterwards rather
+  than assumed. It also stopped printing "company removed" when it had removed
+  nothing.
+
+### Measured — 2026-08-20, 30 iterations, three volumes
+
+**16 of 16 within budget at 1,000, 5,000 and 10,000 employees.** Full
+p50/p95/p99 table in `LOAD_TEST_RESULTS.md` §2.
+
+Two rows there are not a clean pass and are called out as such: `attendance_day`
+meets its p95 budget at 409ms but has a p99 of 609ms against a 500ms budget, and
+it is what an attendance administrator hits every morning. `employee_payslips`
+returns 0.1ms because it **correctly returns nothing** — publication is a
+commissioning blocker, so no published payslip can exist. The generator loads
+60,000 unpublished ones so the scan runs through a real index against a
+populated table, but that operation stays partially unevidenced by design.
+
+### Found, not fixed — R-042
+
+- **The aggregate nothing runs is the expensive one.** 4440ms p95 at 10,000
+  employees against a 1500ms budget: three row-level-security subqueries
+  evaluated once per row, 252,439 buffer hits on a 13,000-row scan. All three
+  predicates take a column, so unlike the employee policies in migration 104
+  they cannot be hoisted, and the costliest — a `STABLE SECURITY DEFINER`
+  four-way join — sits last in the `OR` chain, so for an administrator all three
+  run for every row. Kept in `LOAD_TEST_RESULTS.md` §7 as a warning for whoever
+  builds a company-wide attendance report. Not fixed: reordering the `OR`
+  cheapest-first is semantics-preserving and would help, but it changes an RLS
+  policy and no screen is waiting on it.
+
+### Known limitations
+
+- The gate stays `not_evidenced`. Nothing fails, but this is single-threaded,
+  read-only, against generated data in one company with one department.
+  Concurrency, write throughput, real data skew and the application layer are
+  all unmeasured.
+- A load test measures the queries you give it. For six weeks this one reported
+  sixteen green operations, four of which no screen runs and five of which read
+  empty tables, and every check in the project agreed with it.
+
 ## [0.9.3] — 2026-08-17 — Restore drill and monitoring
 
 The two infrastructure blockers from the go-live register. No schema change, no
