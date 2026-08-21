@@ -597,6 +597,71 @@ behaviour change. The 17 payroll commissioning blockers remain enforced.
 - **The Vercel project has no Git connection.** Pushes do not deploy; releases
   are a manual `npx vercel --prod` until the GitHub App is authorised.
 
+## [0.9.5] — 2026-08-21 — The group is a tree
+
+The real Ensign Holdings structure replaces three fictional companies, and the
+schema learns that a group has levels.
+
+### Added
+
+- **Migration 112: `companies.parent_company_id` and `company_closure`.** The
+  schema had one relationship — `organisation_id` — so every company was a
+  sibling of every other and Ensign → Tarand Investments → Flora Gas could not
+  be expressed. Four levels are now possible and two branches use them.
+- **A scope on a parent company reaches its descendants.** This is a deliberate
+  widening and the point of the migration: switching to Ensign Holdings shows
+  the whole group, Tarand Investments shows its five, Ecomatt Foods shows its
+  three. Nobody loses access; some gain the subtree below where they already
+  were. Safe to apply before any parent is set — with a flat structure every
+  closure is the company itself and behaviour is unchanged.
+- **Closure table rather than a recursive query.** `in_company_scope` and
+  `has_permission_in_company` are the only two functions that resolve company
+  scope, and row level security calls them **once per row**. A recursive CTE
+  inside them would walk the tree for every row read — the exact shape
+  migrations 103, 104 and the load test each had to undo. The closure is
+  rebuilt by trigger and read with one indexed join.
+- **A cycle guard.** A parent that would make a company its own ancestor is
+  refused. A cycle in an access-control tree is not a data-quality problem, it
+  is an outage.
+- **`scripts/seed-group-structure.mjs`** — 22 companies, idempotent on company
+  code. A script rather than a migration because company records are
+  operational data HR maintains through `/organisation/companies`; a migration
+  would fight the screen. Migrations own the shape, this owns the content.
+- **pgTAP suite 32**, 18 assertions. Half of them assert the widening; the
+  other half assert that it reaches **nothing else** — not a sibling branch,
+  not the parent above. A widening of an access rule is only correct if the
+  refusal is tested beside it.
+- The company switcher renders the tree, indented by depth. A flat
+  alphabetical list was fine for three companies; at twenty-two across four
+  levels, "Ecomatt Butcheries" between "Ecomatt Farm" and "Flora Gas" tells you
+  nothing about which business it belongs to.
+
+### Three defects caught before they shipped
+
+- **The blanket revoke took the application down.** `revoke all ... from
+  authenticated` on the two scope functions looked like hardening. A row level
+  security policy is evaluated as the **querying** role, and these two appear
+  in policies on nearly every table — so every read failed with "permission
+  denied for function in_company_scope". `has_permission` and `is_active_user`
+  had always been granted to `authenticated` for exactly this reason.
+- **A data-modifying CTE cannot see its own sibling.** `rebuild_company_closure`
+  had the delete and the insert as branches of one CTE. Both read the same
+  snapshot, so the insert never saw the delete and the second rebuild failed on
+  the primary key. Two statements.
+- **A new table in `public` starts wide open.** Supabase's default privileges
+  grant ALL on it to `anon` and `authenticated`, TRUNCATE and REFERENCES
+  included. The security suite's "anon holds no table privilege anywhere in
+  public" caught it.
+
+### Known limitations
+
+- **Nobody works at any of these companies yet.** The structure exists and is
+  empty. The 80 fictional employees still belong to the three demonstration
+  companies, which are left in place rather than deleted.
+- Group-wide staff — HR, IT, the finance director — are modelled by an employee
+  record at Ensign Holdings plus a scope there, which the tree then extends
+  over the whole group. That works today and has not been populated.
+
 ## [0.9.4] — 2026-08-20 — The load test was measuring the wrong queries
 
 No schema change beyond the load-test generator, no permission change, no

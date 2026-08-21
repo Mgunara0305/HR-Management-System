@@ -2758,6 +2758,7 @@ export type Database = {
           name: string
           nssa_number: string | null
           organisation_id: string
+          parent_company_id: string | null
           payslip_footer: string | null
           phone: string | null
           registration_number: string | null
@@ -2780,6 +2781,7 @@ export type Database = {
           name: string
           nssa_number?: string | null
           organisation_id: string
+          parent_company_id?: string | null
           payslip_footer?: string | null
           phone?: string | null
           registration_number?: string | null
@@ -2802,6 +2804,7 @@ export type Database = {
           name?: string
           nssa_number?: string | null
           organisation_id?: string
+          parent_company_id?: string | null
           payslip_footer?: string | null
           phone?: string | null
           registration_number?: string | null
@@ -2816,6 +2819,46 @@ export type Database = {
             columns: ["organisation_id"]
             isOneToOne: false
             referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "companies_parent_company_id_fkey"
+            columns: ["parent_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_closure: {
+        Row: {
+          ancestor_id: string
+          depth: number
+          descendant_id: string
+        }
+        Insert: {
+          ancestor_id: string
+          depth: number
+          descendant_id: string
+        }
+        Update: {
+          ancestor_id?: string
+          depth?: number
+          descendant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_closure_ancestor_id_fkey"
+            columns: ["ancestor_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_closure_descendant_id_fkey"
+            columns: ["descendant_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]

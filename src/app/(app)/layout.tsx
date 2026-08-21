@@ -57,6 +57,7 @@ export default async function AppLayout({
               id: c.id,
               name: c.name,
               code: c.code,
+              parentCompanyId: c.parent_company_id,
             }))}
             activeCompanyId={activeCompany?.id ?? null}
           />
