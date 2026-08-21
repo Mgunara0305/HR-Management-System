@@ -63,6 +63,23 @@ try {
   console.log("\n# Employee directory pagination");
 
   const first = await read("/employees");
+
+  // Every assertion below needs employees to page through. With none in the
+  // system they would all fail, and five red lines that mean "there is no
+  // data" are indistinguishable from five that mean "paging is broken".
+  //
+  // So say which it is, and still exit non-zero: paging has not been verified,
+  // and a green run here would claim it had been. This resolves itself the
+  // moment somebody adds staff.
+  if (first.rows === 0) {
+    console.log("");
+    console.log("  NOT VERIFIED — the employee directory is empty.");
+    console.log("  These checks need employees to page through. Nothing is");
+    console.log("  broken and nothing has been proved.");
+    console.log("");
+    process.exit(1);
+  }
+
   check("page 1 returns rows", first.rows > 0, `${first.rows} rows`);
   const total = Number(first.pager.match(/of (\d+)/)?.[1] ?? 0);
   check("page 1 reports a total", total > 0, first.pager);

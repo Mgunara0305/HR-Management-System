@@ -597,6 +597,72 @@ behaviour change. The 17 payroll commissioning blockers remain enforced.
 - **The Vercel project has no Git connection.** Pushes do not deploy; releases
   are a manual `npx vercel --prod` until the GitHub App is authorised.
 
+## [0.9.6] — 2026-08-21 — Only the real group remains
+
+### Changed
+
+- The three demonstration companies are **archived**, not deleted, and every
+  operational row belonging to them is gone: attendance, leave, payroll runs,
+  exports, notifications, assignments and contracts. 22 real companies are the
+  only ones visible anywhere.
+- **The default company is now the top of the viewer's tree**, not whatever
+  sorts first by name. `companies[0]` was arbitrary and harmless across three
+  companies; against the group it opened everybody on Continental Treasures
+  Mining — a subsidiary four levels down — when they could see all 22. Now a
+  group-scoped user opens on Ensign Holdings and a Tarand-scoped user opens on
+  Tarand Investments, which is correctly their whole world.
+- The nine development accounts are re-scoped to Ensign Holdings, which the
+  closure turns into access across all 22. They have no employee records,
+  because there are no employees — so every one of them exercises the
+  "administrator with no employee record" shape.
+
+### Why the companies are archived rather than deleted
+
+Deletion was requested and **the system refuses it**, correctly.
+
+`audit_logs` carries a `forbid_change` trigger — append-only, no update or
+delete path, by design. The demonstration companies have 101 audit rows
+between them and `audit_logs.company_id` is a foreign key to `companies` with
+no delete action. So `delete from companies` cannot succeed unless that trigger
+is disabled, and disabling it would mean an audit log an administrator can
+erase, which is not an audit log.
+
+The 80 employee rows are blocked the same way. They sit in archived companies,
+so they appear in no screen, no switcher and no query — but they are still
+there, and anybody with database access can see them.
+
+That is the correct behaviour and it is worth stating plainly: **a record of
+who changed what should outlive the thing it describes.** Deleting a company is
+exactly the event somebody would later want the trail for.
+
+### Added
+
+- `scripts/remove-demo-companies.mjs` — fixed company list rather than a
+  command-line argument, refuses on production, requires `--confirm`, and
+  writes a full export first to an absolute path outside the repository.
+  Deletes by fixpoint over the foreign-key graph rather than a hand-maintained
+  table order.
+- `scripts/scope-dev-accounts.mjs` — development only, refuses on production.
+
+### Two harnesses can no longer verify anything
+
+- `verify-pagination.mjs` needs employees to page through. All five assertions
+  failed with "0 rows", which is indistinguishable from paging being broken. It
+  now reports **NOT VERIFIED — the employee directory is empty** and still
+  exits non-zero, because a green run would claim paging had been proved.
+- The forced-colors check in `verify-accessibility.mjs` needs a status badge,
+  which needs a grievance. Same treatment.
+
+Neither was weakened to pass on empty data. A test that goes green without
+testing anything is worse than one that fails.
+
+### Known limitations
+
+- **The walkthrough video and the published walkthrough page are now stale.**
+  Both show Acacia Retail and 32 fictional employees. Re-record with
+  `record-walkthrough.mjs` once there is real data.
+- Nobody works at any of the 22 companies. Every screen is correctly empty.
+
 ## [0.9.5] — 2026-08-21 — The group is a tree
 
 The real Ensign Holdings structure replaces three fictional companies, and the

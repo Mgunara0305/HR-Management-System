@@ -302,7 +302,16 @@ try {
       same: s.backgroundColor === s.color,
     };
   });
-  note(fc.found, "a status badge renders under forced colors", fc.text ?? "");
+  // The badge only exists when there is a grievance to badge. An empty system
+  // is not a forced-colors failure, and reporting it as one trains people to
+  // ignore the line.
+  note(
+    fc.found,
+    fc.found
+      ? "a status badge renders under forced colors"
+      : "NOT VERIFIED: no status badge on the page to test — is there any data?",
+    fc.text ?? "",
+  );
   if (fc.found) {
     note(fc.hasIcon, "it still carries its icon", "colour is not the only channel");
     note(!fc.same, "its text is not the same colour as its background", `${fc.fg} on ${fc.bg}`);
