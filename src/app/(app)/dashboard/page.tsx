@@ -43,6 +43,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -496,7 +497,7 @@ export default async function DashboardPage() {
     PERMISSIONS.EMPLOYEES_APPROVE_CHANGES,
   );
 
-  const [branches, departments, users, notifications, coreHr] =
+  const [branches, departments, users, notifications, coreHr, railEmployee] =
     await Promise.all([
       companyFilter
         ? supabase
@@ -526,7 +527,22 @@ export default async function DashboardPage() {
       canReadEmployees && companyFilter
         ? loadCoreHr(companyFilter, canApproveChanges)
         : Promise.resolve(null),
+      // Whether the right-hand rail will render anything at all.
+      //
+      // Both `ProfileRail` and `MonthCalendar` are self-scoped and return null
+      // when the viewer has no employee record — an IT administrator or an
+      // external auditor has none. The grid below reserved a fixed 20rem
+      // column for them regardless, so those users got 320px of dead space
+      // down the side of the dashboard and no way to tell it was intentional.
+      //
+      // In the batch rather than awaited on its own: it is one cheap RPC and
+      // it should not add a round trip to the critical path.
+      supabase.rpc("current_employee_id"),
     ]);
+
+  // The rail's contents are conditional, so the column that holds them has to
+  // be too.
+  const showRail = Boolean(railEmployee.data);
 
   // Phase 3: today's time & leave picture (RLS scopes what each viewer sees).
   const timeToday = companyFilter
@@ -712,7 +728,17 @@ export default async function DashboardPage() {
     //
     // `items-start` so the rail does not stretch to the height of the content —
     // otherwise a short card grows a long empty tail beside a full dashboard.
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+    //
+    // The second column only exists when something will occupy it. It used to
+    // be unconditional, and for anyone without an employee record — every
+    // administrator — that reserved 320px beside the content and put nothing
+    // in it.
+    <div
+      className={cn(
+        "grid items-start gap-6",
+        showRail && "xl:grid-cols-[minmax(0,1fr)_20rem]",
+      )}
+    >
       <div className="grid gap-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
@@ -910,10 +936,12 @@ export default async function DashboardPage() {
           two extra queries it makes never hold up the metric cards — same
           reasoning as the charts. Sticky on tall viewports so it stays with
           you as the dashboard scrolls. */}
-      <aside className="grid gap-4 xl:sticky xl:top-20">
-        <ProfileRail />
-        <MonthCalendar />
-      </aside>
+      {showRail ? (
+        <aside className="grid gap-4 xl:sticky xl:top-20">
+          <ProfileRail />
+          <MonthCalendar />
+        </aside>
+      ) : null}
     </div>
   );
 }
