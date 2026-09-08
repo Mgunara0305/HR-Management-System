@@ -44,8 +44,14 @@ if (!NARR_DIR || !OUT) {
 const APP = "http://localhost:3000";
 const W = 1600;
 const H = 900;
-/** Breathing room after each line so the next does not tread on it. */
-const GAP_MS = 900;
+/**
+ * Breathing room after each line so the next does not tread on it.
+ *
+ * 450, not 900. Across thirty-three scenes the longer gap was fifteen seconds
+ * of silence in a video that has to come in under eight minutes, and it bought
+ * nothing — the clips already end on a natural pause.
+ */
+const GAP_MS = 450;
 
 const manifest = JSON.parse(readFileSync(join(NARR_DIR, "manifest.json"), "utf8"));
 const durations = new Map(manifest.scenes.map((s) => [s.key, s.seconds * 1000]));
@@ -107,7 +113,7 @@ async function signInOffCamera(email) {
   await scratch.close();
 }
 
-async function typeInto(selector, value, delay = 40) {
+async function typeInto(selector, value, delay = 22) {
   const el = page.locator(selector).first();
   if ((await el.count()) === 0) return;
   await el.scrollIntoViewIfNeeded().catch(() => {});
@@ -172,7 +178,7 @@ const DIALOGS = {
 async function runDialog(name) {
   const spec = DIALOGS[name];
   await page.getByRole("button", { name: spec.trigger }).first().click();
-  await wait(900);
+  await wait(650);
   for (const [selector, value] of Object.entries(spec.fields)) {
     const el = page.locator(`[role="dialog"] ${selector}`).first();
     if ((await el.count()) === 0) continue;
@@ -189,13 +195,13 @@ async function runDialog(name) {
       await el.click().catch(() => {});
       await el.fill("");
       if (typeof el.pressSequentially === "function") {
-        await el.pressSequentially(String(value), { delay: 45 }).catch(() => {});
+        await el.pressSequentially(String(value), { delay: 25 }).catch(() => {});
       }
       if ((await el.inputValue().catch(() => "")) !== String(value)) await el.fill(String(value));
     }
-    await wait(320);
+    await wait(220);
   }
-  await wait(500);
+  await wait(350);
   await page
     .locator('[role="dialog"]')
     .getByRole("button", { name: /create|save|add/i })
@@ -219,8 +225,8 @@ async function runWizard(stage) {
     await go("/employees/new?draft=start&step=1");
     await typeInto("input#f-first_name", DEMO.employee.first);
     await typeInto("input#f-surname", DEMO.employee.surname);
-    await typeInto("input#f-work_email", DEMO.employee.email, 22);
-    await typeInto("input#f-phone", DEMO.employee.phone, 22);
+    await typeInto("input#f-work_email", DEMO.employee.email, 14);
+    await typeInto("input#f-phone", DEMO.employee.phone, 14);
   } else if (stage === 2) {
     await nextStep(page);
     await furnish();
@@ -228,8 +234,8 @@ async function runWizard(stage) {
     await choose("select#f-department_id", DEMO.department.name);
     await choose("select#f-position_id", DEMO.position.title);
     await choose("select#f-job_grade_id", DEMO.grade.name);
-    await typeInto("input#f-job_title", DEMO.position.title, 28);
-    await typeInto("input#f-start_date", "2026-09-01", 35);
+    await typeInto("input#f-job_title", DEMO.position.title, 18);
+    await typeInto("input#f-start_date", "2026-09-01", 20);
   } else if (stage === 345) {
     await nextStep(page);
     await furnish();

@@ -26,9 +26,13 @@ import { join } from "node:path";
 
 import { NARRATION } from "./lib/narration.mjs";
 
-const OUT = process.argv[2] ?? "narration";
+const OUT = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "narration";
 const VOICE = "Microsoft Hazel Desktop";
-const RATE = -1;
+// SAPI rate runs -10 to +10. Default (0) gallops for somebody learning; -1 was
+// clear but pushed the finished video past twenty minutes. Adjustable so the
+// length can be measured rather than guessed.
+const rateIdx = process.argv.indexOf("--rate");
+const RATE = rateIdx >= 0 ? Number(process.argv[rateIdx + 1]) : -1;
 
 mkdirSync(OUT, { recursive: true });
 

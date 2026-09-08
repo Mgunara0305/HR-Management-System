@@ -2,24 +2,28 @@
  * The spoken script for the HR training video.
  *
  * Written to be *heard*, not read: short sentences, no parentheticals, no
- * semicolons, and nothing that depends on seeing punctuation. Numbers are
- * spelled where a synthesiser would otherwise run them together.
+ * semicolons, and nothing that depends on seeing punctuation.
  *
  * The video is paced to this, not the other way round — each scene is held for
- * exactly as long as its line takes to say. That is why the text lives in its
- * own file: change a line here and the video's timing follows.
+ * exactly as long as its line takes to say. Change a line here and the video's
+ * timing follows.
  *
- * `caption` is what appears burned into the frame. It is deliberately shorter
- * than the narration — a caption that repeats a whole paragraph is unreadable
- * at the speed it is spoken.
+ * ## Length is a constraint, not an afterthought
+ *
+ * The first version ran to twenty minutes because it explained every module at
+ * equal length. Nobody watches twenty minutes of training before starting, so
+ * it explained everything and taught nothing.
+ *
+ * This one is about eight. The rule used for cutting: **the things HR does on
+ * day one are kept in full, the things they will discover later are named and
+ * left**. Setting up a company, registering somebody, and the three warnings
+ * that matter are unabridged. Recruitment through to letters is a sentence
+ * each, grouped, because knowing a module exists is enough to go and open it.
  *
  * ## What is deliberately not filmed
  *
- * Grievances, disciplinary cases, whistleblowing and medical records are
- * described but their detail screens are never opened. The system is empty at
- * the time of recording, so even the list pages hold nothing — but the habit
- * matters more than this one recording, because a video is the most
- * forwardable artefact there is.
+ * Grievances, disciplinary cases and whistleblowing are named but their detail
+ * screens are never opened, and the narration says why.
  */
 
 export const NARRATION = [
@@ -29,19 +33,16 @@ export const NARRATION = [
     caption: "Getting started with IHRMS",
     text:
       "Welcome to the Ensign Holdings human resources system. " +
-      "This video walks through every part of the system, in the order you will use it. " +
-      "It is worth watching once all the way through before you start. " +
-      "Everything you see is the real system, not a demonstration mock-up. " +
-      "Your sign in details are sent to you separately. Never share them with anyone.",
+      "This is everything you need to start using it. " +
+      "Your sign in details come separately. Never share them.",
   },
   {
     key: "signin",
     route: "/login",
     caption: "Signing in",
     text:
-      "You sign in with your work email address and the password sent to you. " +
-      "There is no public sign up. Accounts are created for you by the administrator. " +
-      "If you forget your password, use the forgot password link and it will be reset to your work address.",
+      "Sign in with your work email and the password sent to you. " +
+      "There is no public sign up. Accounts are created for you.",
   },
   {
     key: "switcher",
@@ -49,41 +50,33 @@ export const NARRATION = [
     caption: "The company switcher",
     ring: '[aria-label="Switch company"]',
     text:
-      "This control at the top left is the most important one on the screen. " +
+      "This is the most important control on the screen. " +
       "It sets which company you are working in. " +
-      "Every number, every list and every report below it answers for that company alone.",
+      "Every number and every list below it answers for that company alone.",
   },
   {
     key: "group",
     caption: "Ensign Holdings covers the whole group",
     openSwitcher: true,
     text:
-      "The group is arranged as a tree. " +
-      "Ensign Holdings sits at the top and shows you everything. " +
-      "Below it are Tarand Investments, Redeem Resources Africa, Granite Haven and Prumac Connect. " +
-      "Choose one of those and you see that business and everything beneath it. " +
-      "Choose a single company such as Flora Gas and you see only Flora Gas.",
+      "The group is a tree. Ensign Holdings at the top shows everything. " +
+      "Choose a parent and you see everything under it. Choose one company and you see only that.",
   },
   {
     key: "switch",
     caption: "Switch to the company you are working in",
     switchTo: true,
-    text:
-      "Start by switching to the company you are working in. " +
-      "For the rest of this video that is Granite Haven Hardware. " +
-      "Everything from here belongs to that company.",
+    text: "Always start by switching to the company you are working in.",
   },
   {
     key: "dashboard",
     route: "/dashboard",
     caption: "The dashboard",
-    scroll: 420,
+    scroll: 400,
     text:
-      "The dashboard is your morning summary. " +
-      "The first row is time and leave today. Who is present, who is late, who is absent, and who is on leave. " +
-      "Below that is your people picture. Headcount, new starters, contracts expiring, and probations ending. " +
-      "Every tile is a link. Click one and it opens the list it counted. " +
-      "The small letter i on each tile explains exactly what that number counts and what it leaves out.",
+      "The dashboard is your morning summary. Who is in, who is absent, who is on leave. " +
+      "Below that, headcount and contracts expiring. " +
+      "Every tile is a link to the list it counted.",
   },
 
   // ------------------------------------------------------- setting up ----
@@ -92,49 +85,40 @@ export const NARRATION = [
     caption: "Before you can add anybody",
     text:
       "A new company starts empty, and you cannot add a person to nothing. " +
-      "So the first job is to build the structure. " +
-      "You need a branch, a department, a grade, and a position. " +
-      "We will create all four now, and then add an employee to them.",
+      "You need a branch, a department, a grade and a position first. " +
+      "We will make all four now.",
   },
   {
     key: "branch",
     route: "/organisation/branches",
-    caption: "One — create a branch",
+    caption: "One — a branch",
     dialog: "branch",
-    text:
-      "A branch is a place the company operates from. A shop, a depot, a head office. " +
-      "Give it a name and a short code. The code has to be unique inside the company.",
+    text: "A branch is a place the company operates from. Give it a name and a short code.",
   },
   {
     key: "department",
     route: "/organisation/departments",
-    caption: "Two — create a department",
+    caption: "Two — a department",
     dialog: "department",
-    text:
-      "A department is a functional unit. Sales, Finance, Operations. " +
-      "You can place it under a branch, which is what we are doing here. " +
-      "Departments can also sit under other departments if your structure needs that.",
+    text: "A department is a functional unit. Sales, Finance, Operations. Place it under the branch.",
   },
   {
     key: "grade",
     route: "/organisation/grades",
-    caption: "Three — create a grade",
+    caption: "Three — a grade",
     dialog: "grade",
     text:
-      "A grade ranks posts against each other. " +
-      "It carries the salary band, the notice period, and any leave entitlement that differs from the company default. " +
-      "Level rank decides the order. A lower number is a more senior grade.",
+      "A grade ranks posts and carries the salary band and notice period. " +
+      "A lower level number is more senior.",
   },
   {
     key: "position",
     route: "/organisation/positions",
-    caption: "Four — create a position",
+    caption: "Four — a position",
     dialog: "position",
     text:
-      "A position is an established post in the structure. " +
-      "You appoint people to positions, and that is how the organisation chart draws itself. " +
-      "Choose the department and the grade you just made. " +
-      "Reports to sets the manager, which builds the reporting line.",
+      "A position is a post in the structure. " +
+      "People are appointed to positions, and that is how the organisation chart draws itself.",
   },
 
   // --------------------------------------------------- adding a person ----
@@ -143,283 +127,154 @@ export const NARRATION = [
     route: "/employees",
     caption: "Now you can add people",
     text:
-      "This is the employee directory, and it is empty until you add somebody. " +
-      "The New employee button starts a registration in six steps. " +
-      "You can stop after any step and come back to the draft later.",
+      "The directory is empty until you add somebody. " +
+      "New employee starts a registration in six steps. You can stop after any step.",
   },
   {
     key: "reg1",
-    caption: "Registration, one of six — personal details",
+    caption: "One of six — personal details",
     wizard: 1,
     text:
-      "Step one is who the person is. " +
-      "Only the first name and surname are required. Everything else can follow later. " +
-      "When you save, the system checks for duplicates using the national identity number, the passport, the email, the phone, and the name together with the date of birth. " +
-      "That is what stops the same person being entered twice.",
+      "Step one is who the person is. Only first name and surname are required. " +
+      "On save it checks for duplicates against identity number, passport, email and phone.",
   },
   {
     key: "reg2",
-    caption: "Two of six — where they work and on what terms",
+    caption: "Two of six — the job",
     wizard: 2,
     text:
-      "Step two is the job. " +
-      "Branch, department, position and grade, all of which you created a moment ago. " +
-      "This is why the setup comes first. " +
-      "Then the employment type and the start date. " +
-      "If it is a fixed term contract, add the end date and the probation end date here as well.",
+      "Step two is the job. Branch, department, position and grade, all of which you just created. " +
+      "This is why the setup comes first. Then employment type and start date.",
   },
   {
     key: "reg345",
-    caption: "Three, four and five — qualifications, family, documents",
+    caption: "Three, four and five — all optional",
     wizard: 345,
     text:
-      "Steps three, four and five are qualifications and skills, family members and beneficiaries, and documents. " +
-      "All three are optional. " +
-      "You can add them now, or later from the person's profile. " +
-      "The registration does not wait for them.",
+      "Steps three, four and five are qualifications, family and documents. " +
+      "All optional. Add them now or later from the profile.",
   },
   {
     key: "reg6",
-    caption: "Six of six — review and confirm",
+    caption: "Six of six — review",
     wizard: 6,
-    text:
-      "Step six shows you everything you entered, in one place, before it becomes real.",
+    text: "Step six shows everything you entered before it becomes real.",
   },
   {
     key: "finalise",
     caption: "Finalise",
     wizard: "finalise",
     text:
-      "Finalising allocates the employee number, activates the record, and opens their employment history. " +
-      "The system asks you to confirm, because this is not a draft save. " +
-      "From this point the person is a live employee.",
+      "Finalising allocates the employee number and activates the record. " +
+      "It asks you to confirm, because this is not a draft save.",
   },
   {
     key: "profile",
     caption: "Registered",
     wizard: "profile",
-    scroll: 360,
+    scroll: 340,
     text:
-      "And there they are. " +
-      "The employee number is allocated automatically. " +
-      "This profile is the centre of everything else. Their leave, their attendance, their documents, their history. " +
-      "Any change you make here is recorded, with your name against it.",
+      "And there they are, with a number allocated automatically. " +
+      "This profile is the centre of everything else about them.",
   },
   {
     key: "directory",
     route: "/employees",
     caption: "The directory",
     text:
-      "Back in the directory, you can search, filter and sort. " +
-      "Everything you choose is kept in the web address, so you can send a colleague a link to exactly the view you are looking at. " +
-      "They will see it filtered by their own permissions, not yours.",
+      "Search, filter and sort. Your choices stay in the web address, so you can send a colleague the exact view.",
   },
   {
     key: "orgchart",
     route: "/employees/org-chart",
     caption: "The organisation chart",
     text:
-      "The organisation chart is drawn from the positions people hold. " +
-      "There is no separate diagram to keep up to date, so it can never disagree with the directory. " +
-      "Vacant posts are shown too, because a gap in a structure is worth seeing.",
+      "The organisation chart is drawn from the positions people hold, so it can never disagree with the directory.",
   },
   {
     key: "imports",
     route: "/employees/imports",
     caption: "Adding many people at once",
     text:
-      "If you are loading a whole company, do not use the six step wizard for each person. " +
-      "Use Imports. " +
-      "You upload a spreadsheet, map your columns to the system's fields, and it validates every row before anything is saved. " +
-      "Rows that fail are reported back to you with the reason. Nothing is half loaded.",
+      "For a whole company, do not use the wizard for each person. Use Imports. " +
+      "Upload a spreadsheet, map your columns, and every row is validated before anything is saved.",
   },
 
   // ------------------------------------------------------ time and leave --
   {
     key: "leave-admin",
     route: "/leave/admin",
-    caption: "Leave administration",
+    caption: "Leave",
     text:
-      "Leave has two sides. This is the administration side. " +
-      "Here you set the leave types, the entitlement for each grade, and the working calendar including public holidays. " +
-      "Balances are not typed in by hand. They accrue automatically each month against these rules, and every movement is recorded as a line you can read back. " +
-      "When somebody disputes their balance, and they will, you have a line by line answer.",
-  },
-  {
-    key: "leave-calendar",
-    route: "/leave/calendar",
-    caption: "The leave calendar",
-    text:
-      "The leave calendar shows you who is away and when, across the company. " +
-      "Use it before approving a request, to see whether the team is already short that week.",
+      "Here you set leave types, entitlement per grade and the working calendar. " +
+      "Balances are never typed in. They accrue automatically, and every movement is a line you can read back.",
   },
   {
     key: "approvals",
     route: "/approvals",
-    caption: "The approvals queue",
+    caption: "Approvals",
     text:
-      "The approvals queue is everything waiting for a decision from you. " +
-      "Leave requests, cancellations, attendance corrections and change requests, all in one place. " +
-      "You do not have to remember which part of the system has something pending. " +
-      "Every decision is recorded with your name, the time, and the reason you gave.",
+      "Everything waiting on you, in one place. Leave, cancellations, attendance corrections, change requests. " +
+      "Every decision is recorded with your name and the reason.",
   },
   {
     key: "attendance",
     route: "/attendance/admin",
-    caption: "Attendance administration",
+    caption: "Attendance",
     text:
-      "Attendance administration shows the whole company for one day. " +
-      "Overnight, the system detects absences and finalises the previous day by itself, so you start from a list of exceptions rather than a blank page. " +
-      "Employees cannot edit their own attendance. They raise a correction, and you approve it.",
-  },
-  {
-    key: "rosters",
-    route: "/attendance/rosters",
-    caption: "Rosters and shifts",
-    text:
-      "Rosters and shifts is where you plan who works when. " +
-      "Shift patterns define the working hours, and the roster assigns people to them. " +
-      "Attendance is then measured against the shift the person was rostered on.",
+      "The whole company for one day. Absences are detected overnight. " +
+      "Staff cannot edit their own attendance. They raise a correction and you approve it.",
   },
 
   // ------------------------------------------------------------ payroll --
   {
     key: "payroll",
     route: "/payroll",
-    caption: "Payroll",
+    caption: "Payroll — read this one carefully",
     text:
-      "Payroll reads the attendance and leave you have just seen, applies the statutory rules, and produces a run. " +
-      "Please listen to this part carefully. " +
-      "Payroll can calculate, but it cannot be approved, locked, paid, or turned into payslips. " +
-      "Seventeen commissioning controls prevent it, because the twenty twenty six tax tables have not been authorised yet. " +
-      "That is deliberate. The system will not commit the group to a figure nobody has signed off.",
+      "Payroll reads attendance and leave and produces a run. " +
+      "Listen to this part. Payroll can calculate, but it cannot be approved, locked, paid or turned into payslips. " +
+      "Seventeen controls prevent it, because the twenty twenty six tax tables have not been authorised. " +
+      "That is deliberate.",
   },
 
-  // ------------------------------------------------------------- talent --
+  // ------------------------------------------------- the rest, grouped ----
   {
-    key: "recruitment",
+    key: "talent",
     route: "/recruitment",
-    caption: "Recruitment",
+    caption: "Recruitment, onboarding, performance, training, succession",
     text:
-      "Recruitment runs from a vacancy through to an offer. " +
-      "Vacancies are the same positions you saw in the structure, so a role you are recruiting for is the same object as the gap in the organisation chart. " +
-      "Candidate records have their own retention rules, because somebody who applied and was not hired has not agreed to be kept for ever.",
-  },
-  {
-    key: "onboarding",
-    route: "/onboarding",
-    caption: "Onboarding",
-    text:
-      "Onboarding turns a new starter into a checklist. " +
-      "Templates define what has to happen before and after the first day, and the system chases the outstanding items for you.",
-  },
-  {
-    key: "performance",
-    route: "/performance",
-    caption: "Performance",
-    text:
-      "Performance holds review cycles, objectives and ratings. " +
-      "You set a cycle, it opens for managers and employees, and reminders go out automatically as the closing date approaches.",
-  },
-  {
-    key: "training",
-    route: "/training",
-    caption: "Training",
-    text:
-      "Training records courses, sessions and attendance, and it tracks certificates that expire. " +
-      "The system warns you before a certificate lapses, which matters most for the safety qualifications.",
-  },
-  {
-    key: "succession",
-    route: "/succession",
-    caption: "Succession",
-    text:
-      "Succession identifies critical roles and who could step into them. " +
-      "It is the answer to the question of what happens if a key person leaves tomorrow.",
-  },
-
-  // -------------------------------------------------- relations, safety --
-  {
-    key: "policies",
-    route: "/policies",
-    caption: "Policies",
-    text:
-      "Policies holds the documents staff have to read and acknowledge. " +
-      "The system records who has acknowledged which version, and that record cannot be edited afterwards.",
+      "Five modules follow a person through their career. " +
+      "Recruitment runs a vacancy to an offer. Onboarding is a checklist for a new starter. " +
+      "Performance holds review cycles. Training warns you before certificates expire. " +
+      "And succession names who could step into a critical role.",
   },
   {
     key: "relations",
     route: "/relations/grievances",
-    caption: "Employee relations",
+    caption: "Policies, relations and safety",
     text:
-      "Employee relations covers grievances, disciplinary cases and whistleblowing reports. " +
-      "These are the most sensitive records in the system, and access to them is tightly restricted. " +
-      "Only the people handling a case can open it. " +
-      "This video does not show any case detail, and neither should any screen share.",
+      "Policies records who acknowledged which version. " +
+      "Employee relations covers grievances, discipline and whistleblowing. These are the most restricted records in the system, and this video does not show any. " +
+      "Safety records incidents and inspections, and anyone can report a concern anonymously.",
   },
   {
-    key: "safety",
-    route: "/safety",
-    caption: "Health and safety",
-    text:
-      "Health and safety records incidents, injuries, inspections and the actions that follow from them. " +
-      "Anybody can report a concern from the self service menu, including anonymously.",
-  },
-
-  // ------------------------------------------------------- operations ----
-  {
-    key: "assets",
+    key: "operations",
     route: "/assets",
-    caption: "Assets",
+    caption: "Assets, expenses, helpdesk, offboarding, letters",
     text:
-      "Assets is the company property register. " +
-      "Laptops, phones, vehicles, tools. " +
-      "Each item has one holder at a time, the employee acknowledges receipt, and when they leave, anything still held shows up in offboarding.",
+      "Assets is the property register, and anything still held shows up when somebody leaves. " +
+      "Expenses handles claims at the rate that applied on the day. " +
+      "Helpdesk is where staff ask you questions. " +
+      "Offboarding manages an exit. And Letters generates confirmations and contracts.",
   },
-  {
-    key: "expenses",
-    route: "/expenses",
-    caption: "Expenses",
-    text:
-      "Expenses handles claims, per diem and mileage. " +
-      "The rates are effective dated, so a claim is always calculated at the rate that applied on the day of travel, not today's rate.",
-  },
-  {
-    key: "helpdesk",
-    route: "/helpdesk",
-    caption: "Helpdesk",
-    text:
-      "The helpdesk is where staff raise questions for HR, and where you answer them. " +
-      "It keeps the conversation attached to the person rather than scattered across email.",
-  },
-  {
-    key: "offboarding",
-    route: "/offboarding",
-    caption: "Offboarding",
-    text:
-      "Offboarding manages an exit. " +
-      "Notice, the final working day, the clearance checklist, company property to be returned, and the exit interview. " +
-      "It will not let you close an exit while assets are still outstanding.",
-  },
-  {
-    key: "letters",
-    route: "/letters",
-    caption: "Letters",
-    text:
-      "Letters generates the documents HR is always asked for. " +
-      "Employment confirmations, contracts, and warning letters, filled from the employee's own record so the details are always right.",
-  },
-
-  // ------------------------------------------------------------ reports --
   {
     key: "reports",
     route: "/reports",
     caption: "Reports",
     text:
-      "Reports produce the numbers other people ask you for. " +
       "Headcount, joiners and leavers, contracts expiring, leave balances. " +
-      "Every report runs as you, so it can only ever contain rows you are allowed to see. " +
-      "Large exports are prepared in the background, and the download link expires after a day.",
+      "Every report runs as you, so it can only contain rows you are allowed to see.",
   },
 
   // -------------------------------------------------------- administration --
@@ -428,52 +283,43 @@ export const NARRATION = [
     route: "/admin/users",
     caption: "Users and access",
     text:
-      "This is how somebody gets access. " +
-      "Create the account, give it a role, and scope it to a company. " +
-      "The role decides what a person can do. The scope decides which companies they can see. " +
-      "Granting a senior role raises an alert, because who can approve payroll is a governance question, not a technical one.",
+      "Create the account, give it a role, scope it to a company. " +
+      "The role decides what somebody can do. The scope decides which companies they see.",
   },
   {
     key: "audit",
     route: "/admin/audit",
     caption: "The audit log",
     text:
-      "Every sensitive change in the system is written here, permanently. " +
-      "It cannot be edited or deleted by anybody, including you, including the IT administrator. " +
-      "This is the screen an auditor or a labour officer will ask for. " +
-      "It is also the reason to be careful. Everything you do is recorded with your name on it.",
+      "Every sensitive change is written here permanently. " +
+      "It cannot be edited or deleted by anybody, including you. " +
+      "That is your protection, and it is also why to be careful. Everything you do carries your name.",
   },
   {
     key: "settings",
     route: "/settings",
     caption: "Settings",
     text:
-      "Settings holds the values the system calculates with. " +
-      "Tax rates, thresholds, policy figures. " +
-      "Each one carries the date it takes effect, so last quarter is still calculated correctly after this quarter's rates change. " +
-      "None of these numbers are buried in the software. They are here, and they can be corrected when the law changes.",
+      "Tax rates, thresholds and policy figures, each with the date it takes effect. " +
+      "None of them are buried in the software, so they can be corrected when the law changes.",
   },
   {
     key: "selfservice",
     route: "/my/profile",
     caption: "What your staff see",
     text:
-      "Finally, this is what an ordinary employee sees. " +
-      "Their own profile, their own leave, their own attendance, and their payslips when payroll goes live. " +
-      "They can request leave and raise queries, and nothing else. " +
-      "The same system, the same address, on a phone as well as a computer.",
+      "Finally, the self service menu at the bottom of the sidebar. " +
+      "That is an employee's own view. Their profile, leave, attendance and payslips, and nothing else. " +
+      "It is empty here because an administrator has no employee record. It works the same on a phone.",
   },
   {
     key: "closing",
     kind: "card",
     caption: "Before you start",
     text:
-      "That is the whole system. " +
-      "Four things to remember before you start. " +
-      "Your login details arrive separately. Never share them, and never enter them on a page you did not open yourself. " +
-      "Payroll cannot be approved or paid until the tax tables are authorised. " +
-      "Add people one at a time with New employee, or in bulk with Imports. " +
-      "And everything you change is recorded in the audit log, permanently. " +
-      "If something does not look right, do not work around it. Ask, and it will be fixed.",
+      "Four things. Your login details come separately. Never share them. " +
+      "Payroll cannot be paid until the tax tables are authorised. " +
+      "Add people with New employee, or in bulk with Imports. " +
+      "And everything you change is in the audit log permanently.",
   },
 ];

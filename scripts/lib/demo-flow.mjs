@@ -27,7 +27,7 @@ export const DEMO = {
 
 const APP = "http://localhost:3000";
 
-export async function settle(page, ms = 900) {
+export async function settle(page, ms = 600) {
   await page
     .waitForSelector('[aria-busy="true"]', { state: "detached", timeout: 25_000 })
     .catch(() => {});
