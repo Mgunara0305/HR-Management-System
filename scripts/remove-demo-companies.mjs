@@ -29,14 +29,16 @@
  * A hand-written order over this many tables is wrong the moment somebody adds
  * a table, and wrong silently.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import pg from "pg";
+
+import { resolveTarget } from "./lib/db-target.mjs";
 
 const DRY = process.argv.includes("--dry-run") || !process.argv.includes("--apply");
 const CONFIRMED = process.argv.includes("--confirm");
 const exportIdx = process.argv.indexOf("--export");
 const EXPORT_TO =
-  exportIdx >= 0 ? process.argv[exportIdx + 1] : "demo-companies-export.json";
+  exportIdx >= 0 ? process.argv[exportIdx + 1] : null;
 
 /** Fixed. Not a command-line argument, deliberately. */
 const DEMO_CODES = ["ACACIA", "BAOBAB", "MOPANI"];
@@ -66,18 +68,25 @@ const DEMO_NAMES = ["Acacia Retail", "Baobab Logistics", "Mopani Foods"];
  */
 const IMMUTABLE = ["audit_logs", "policy_acknowledgements"];
 
-const env = readFileSync(new URL("../.env.local", import.meta.url), "utf8");
-const dbUrl = env
-  .split(/\r?\n/)
-  .find((l) => l.startsWith("SUPABASE_DATABASE_URL="))
-  ?.slice("SUPABASE_DATABASE_URL=".length)
-  .trim();
-if (!dbUrl) {
-  console.error("SUPABASE_DATABASE_URL missing in .env.local");
-  process.exit(1);
-}
+const target = resolveTarget();
 
-const client = new pg.Client({ connectionString: dbUrl, ssl: { rejectUnauthorized: false } });
+const client = new pg.Client({
+  connectionString: target.url,
+  ssl: { rejectUnauthorized: false },
+  // The pooler drops a long-running session. Keepalives make that less likely,
+  // and the listener below turns a dropped connection into a reported failure
+  // instead of an unhandled 'error' event that terminates the process.
+  keepAlive: true,
+  keepAliveInitialDelayMillis: 10_000,
+  statement_timeout: 120_000,
+});
+client.on("error", (err) => {
+  console.error("");
+  console.error(`connection to ${target.label} failed: ${err.message}`);
+  console.error("Nothing was committed — the transaction dies with the session.");
+  console.error("");
+  process.exitCode = 1;
+});
 await client.connect();
 
 try {
@@ -194,14 +203,29 @@ try {
   }
 
   // ------------------------------------------------------------- export ----
+  //
+  // Batched into a handful of round trips rather than one per table.
+  //
+  // Staging is reached through Supabase's **session pooler**, which drops a
+  // connection that stays busy too long. Ninety-six sequential selects was
+  // enough to lose it, and the client emitted an unhandled 'error' event that
+  // killed the process outright — after the survey printed, which made it look
+  // like the deletion had started. It had not. This is the same problem, and
+  // the same fix, as the export phase of `backup-restore-drill.mjs`.
   console.log(`\n# Exporting before deleting`);
-  const dump = { exportedAt: null, companies: targets, tables: {} };
-  for (const c of counts) {
-    const { rows } = await client.query(
-      `select * from public.${c.table} where company_id = any($1)`,
-      [ids],
-    );
-    dump.tables[c.table] = rows;
+  const dump = { exportedAt: new Date().toISOString(), companies: targets, tables: {} };
+  const BATCH = 12;
+  for (let i = 0; i < counts.length; i += BATCH) {
+    const slice = counts.slice(i, i + BATCH);
+    const sql = slice
+      .map(
+        (c) =>
+          `select '${c.table}' as t, coalesce(json_agg(x), '[]'::json) as rows
+             from (select * from public.${c.table} where company_id = any($1)) x`,
+      )
+      .join("\n union all\n");
+    const { rows } = await client.query(sql, [ids]);
+    for (const r of rows) dump.tables[r.t] = r.rows;
   }
   writeFileSync(EXPORT_TO, JSON.stringify(dump, null, 1), "utf8");
   console.log(`  ${total.toLocaleString()} rows written to ${EXPORT_TO}`);

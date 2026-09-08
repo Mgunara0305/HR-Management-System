@@ -20,8 +20,10 @@
  * It writes nothing but companies. No employees, no payroll, no statutory
  * rates — those need real data and authority this script does not have.
  */
-import { readFileSync } from "node:fs";
+
 import pg from "pg";
+
+import { resolveTarget } from "./lib/db-target.mjs";
 
 const APPLY = process.argv.includes("--apply");
 const DRY = !APPLY;
@@ -86,18 +88,9 @@ const flatten = (node, parent = null, depth = 0, out = []) => {
 const ROWS = flatten(GROUP);
 
 // ---------------------------------------------------------------------------
-const env = readFileSync(new URL("../.env.local", import.meta.url), "utf8");
-const dbUrl = env
-  .split(/\r?\n/)
-  .find((l) => l.startsWith("SUPABASE_DATABASE_URL="))
-  ?.slice("SUPABASE_DATABASE_URL=".length)
-  .trim();
-if (!dbUrl) {
-  console.error("SUPABASE_DATABASE_URL missing in .env.local");
-  process.exit(1);
-}
+const target = resolveTarget();
 
-const client = new pg.Client({ connectionString: dbUrl, ssl: { rejectUnauthorized: false } });
+const client = new pg.Client({ connectionString: target.url, ssl: { rejectUnauthorized: false } });
 await client.connect();
 
 try {

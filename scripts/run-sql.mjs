@@ -6,26 +6,19 @@
 import { readFileSync } from "node:fs";
 import pg from "pg";
 
-const file = process.argv[2];
+import { resolveTarget } from "./lib/db-target.mjs";
+
+const file = process.argv.slice(2).find((a) => !a.startsWith("--"));
 if (!file) {
   console.error("usage: node scripts/run-sql.mjs <file.sql>");
   process.exit(1);
 }
 
-const env = readFileSync(new URL("../.env.local", import.meta.url), "utf8");
-const dbUrl = env
-  .split(/\r?\n/)
-  .find((l) => l.startsWith("SUPABASE_DATABASE_URL="))
-  ?.slice("SUPABASE_DATABASE_URL=".length)
-  .trim();
-if (!dbUrl) {
-  console.error("SUPABASE_DATABASE_URL missing in .env.local");
-  process.exit(1);
-}
+const target = resolveTarget();
 
 const sql = readFileSync(file, "utf8");
 const client = new pg.Client({
-  connectionString: dbUrl,
+  connectionString: target.url,
   ssl: { rejectUnauthorized: false },
 });
 
@@ -34,7 +27,7 @@ client.on("notice", (n) => console.log("NOTICE:", n.message));
 try {
   await client.connect();
   await client.query(sql);
-  console.log(`OK: executed ${file}`);
+  console.log(`OK: executed ${file} against ${target.label} (${target.project})`);
 } catch (err) {
   console.error(`FAILED: ${err.message}`);
   process.exitCode = 1;

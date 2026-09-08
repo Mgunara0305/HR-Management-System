@@ -24,8 +24,10 @@
  * decision — so these accounts are all "administrator with no employee
  * record", which is a real shape the application has to handle and now does.
  */
-import { readFileSync } from "node:fs";
+
 import pg from "pg";
+
+import { resolveTarget } from "./lib/db-target.mjs";
 
 const APPLY = process.argv.includes("--apply");
 
@@ -42,14 +44,9 @@ const INTENDED = {
   "newstarter@zimgroup.example": "employee",
 };
 
-const env = readFileSync(new URL("../.env.local", import.meta.url), "utf8");
-const dbUrl = env
-  .split(/\r?\n/)
-  .find((l) => l.startsWith("SUPABASE_DATABASE_URL="))
-  ?.slice("SUPABASE_DATABASE_URL=".length)
-  .trim();
+const target = resolveTarget();
 
-const client = new pg.Client({ connectionString: dbUrl, ssl: { rejectUnauthorized: false } });
+const client = new pg.Client({ connectionString: target.url, ssl: { rejectUnauthorized: false } });
 await client.connect();
 
 try {
